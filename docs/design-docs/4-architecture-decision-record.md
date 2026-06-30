@@ -22,6 +22,8 @@
 
 - [Aula 10: Criando potenciais ADRs](#aula-10-criando-potenciais-adrs)
 
+- [Aula 11: Gerando ADRs com IA](#aula-11-gerando-adrs-com-ia)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -610,3 +612,68 @@ Esta aula detalha o **Potential ADR**: o **dossiê intermediário** entre detect
 * **Pasta `potential-adrs`:** Separada por prioridade e por módulo.
 * **Permite inspecionar:** O que merece ADR imediata e o que ainda depende de análise, ajuste de prompt ou fórmula de priorização.
 * **Só então formalizar:** A ADR chega com **contexto reconstruído** e menos espaço para ambiguidade.
+
+## Aula 11: Gerando ADRs com IA
+
+Esta aula apresenta o **ADR Generator**: o agente que converte um **Potential ADR** em **ADR formal (MADR)**. A ordem importa — primeiro evidência, depois formalização — para reduzir especulação. A geração foca em `Must Document`, é controlada por prompt/parâmetros (nível arquitetural, sem dumps de código) e usa o marcador **`Needs Input`** para sinalizar lacunas que **exigem complemento humano** em vez de alucinar. O critério central: distinguir o que é **inferível** do que **depende de contexto de negócio**.
+
+---
+
+### 1. ADR Generator
+* **Intermediário → formal:** Usa o dossiê da Potential ADR como entrada e produz um documento MADR (contexto, decisão, opções, consequências, referências).
+* **Converte evidência em padrão:** Documentação estruturada **sem começar do zero**.
+* **Condição de confiança:** Só é confiável quando a decisão pode ser **inferida** de código, histórico e documentos de apoio.
+
+### 2. Geração formal a partir de artefato intermediário
+* **Menos especulação:** A escrita não parte do codebase cru, mas do dossiê levantado.
+* **O que o agente lê:** Categoria, prioridade, score, datas, decisões extraídas e contexto histórico — reorganizados em template estrito.
+* **Ordem deliberada:** Primeiro levantar evidência, depois formalizar.
+* **Se invertida:** A IA preenche lacunas com texto **plausível, mas não necessariamente verdadeiro**.
+
+### 3. Escopo de geração: Must Document versus Consider
+* **Foco no forte:** A automação pode se limitar a `Must Document`, deixando `Consider` fora do fluxo padrão.
+* **Filtro operacional:** Formaliza primeiro o que já tem evidência forte de impacto arquitetural.
+* **Expansível:** Um parâmetro adicional pode incluir casos intermediários quando necessário.
+* **Efeito:** Evita inflar o acervo com ADRs **fracas ou prematuras**.
+
+### 4. Configuração do gerador e controle do output
+* **Depende de prompt e parâmetros:** Idioma, limite de arquivos de referência, remoção de code blocks e nível de escrita.
+* **Nível arquitetural:** Enfatizar padrões, tecnologias high-level, trade-offs e fatores de negócio.
+* **Por quê:** Impedir que a ADR vire colagem de trechos de código ou descrição local demais.
+* **Resultado esperado:** Um documento legível como **decisão**, não como dump técnico.
+
+### 5. Needs Input
+* **Marcador de lacuna:** Sinaliza, dentro da ADR, onde falta evidência para sustentar o racional.
+* **Onde aparece:** Fatores de negócio, estratégia, stakeholders, iniciativa ou custo.
+* **Em vez de alucinar:** O agente aponta exatamente onde o **complemento humano é obrigatório**.
+* **Ganho:** Transforma incerteza em **item revisável** — mais seguro que esconder a ausência de contexto.
+
+### 6. ADR inferível versus ADR que exige input humano
+* **Inferível:** Código, histórico de Git e documentos deixam claros o problema, a escolha e parte dos trade-offs.
+* **Exige input:** Depende de motivações não materializadas — restrições contratuais, decisões executivas, contexto competitivo ou critérios comerciais da época.
+* **Distinção operacional:** Define se o agente conclui sozinho ou **interrompe com perguntas abertas**.
+* **Evita o erro:** Tratar toda decisão arquitetural como se fosse puramente técnica.
+
+### 7. Uso de datas, Git e contexto histórico
+* **Datas ancoram a decisão:** No momento em que ela fez sentido — não são cosméticas.
+* **O que o Git reconstrói:** First commit, evolução de arquivos e relações temporais — quando a escolha surgiu, o que substituiu e com o que se conecta.
+* **Benefício:** Melhora o contexto e reduz ADRs **anacrônicas**.
+* **Sem histórico:** A formalização perde precisão temporal e parte do racional enfraquece.
+
+### 8. Relações entre ADRs e evolução da decisão
+* **Registra vínculos:** Dependências, substituições e alterações parciais entre decisões.
+* **Exemplo (pagamentos):** Uma decisão inicial baseada em PayPal pode ser parcialmente alterada por outra ligada ao Pagar.me, **preservando a linha evolutiva**.
+* **Decisões complementares:** Auditoria por webhooks ou ajustes de confiabilidade em mensageria.
+* **Efeito:** Transforma ADRs isoladas em **memória arquitetural navegável**.
+
+### 9. Parte prática: como o fluxo de geração funciona
+* **Passos:** Executar o comando → ler as Potential ADRs priorizadas → disparar agentes por candidato → produzir arquivos formais na pasta de saída.
+* **Numeração provisória:** O template pode usar `XXX` enquanto a ordem definitiva do acervo não é consolidada.
+* **Revisão humana:** Verifica contexto, datas, relações, trade-offs e campos `Needs Input`.
+* **Só então:** O documento deixa de ser draft automatizado e vira **ADR confiável**.
+
+### 10. Leitura crítica dos resultados gerados
+* **Projeto pequeno, sem Git:** A IA monta contexto, opções, prós, contras e referências, mas o resultado é mais **raso**.
+* **Repositório com histórico:** A qualidade sobe — recupera datas, decisões relacionadas e sinais de evolução ao longo dos anos.
+* **No RabbitMQ:** A formalização não para na adoção inicial; registra decisões posteriores (ex: confirmações para aumentar confiabilidade).
+* **O limite permanece:** Perguntas como "por que checkout com e-mail corporativo?" ou "qual restrição motivou autenticação básica em 2013?" continuam exigindo **complemento humano**.
