@@ -20,6 +20,8 @@
 
 - [Aula 9: Agente de mapeamento na prática](#aula-9-agente-de-mapeamento-na-prática)
 
+- [Aula 10: Criando potenciais ADRs](#aula-10-criando-potenciais-adrs)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -551,3 +553,60 @@ Esta aula apresenta o **ADR Analyzer**: um agente para **descobrir ADRs em siste
 * **No Rate Limiter:** O primeiro resultado útil é um **mapa** (módulos, storage, middleware, bootstrap, componentes centrais e trade-offs), não uma decisão pronta.
 * **Em sistemas maiores:** Ordena por onde começar, indicando módulos prioritários para análise profunda.
 * **Efeito:** Transforma o legado em uma **fila racional de candidatos**, em vez de depender da memória oral do time.
+
+## Aula 10: Criando potenciais ADRs
+
+Esta aula detalha o **Potential ADR**: o **dossiê intermediário** entre detectar uma decisão e escrever a ADR formal. Mais rico em **evidências, timeline (Git) e perguntas abertas**, ele prepara o julgamento humano e a geração posterior. A análise pode rodar **por módulo em paralelo**, classificando candidatos em `must document` × `consider` e materializando tudo em uma pasta `potential-adrs` — só então faz sentido formalizar.
+
+---
+
+### 1. Potential ADR como artefato intermediário
+* **Entre detecção e formalização:** Dossiê técnico que reduz o salto entre código bruto e documentação final.
+* **Função:** Reunir contexto suficiente para decidir **se** formalizar e **como** escrever.
+* **Mais rico que a ADR final:** Pode ter evidências, perguntas abertas e histórico — porque prepara o julgamento humano e a geração.
+
+### 2. Seleção de módulos e análise paralela
+* **Após o `mapping.md`:** A identificação pode rodar por módulo ou componente.
+* **Paralelismo:** Cada módulo recebe um agente dedicado — acelera e evita misturar decisões de áreas diferentes.
+* **Mais precisão:** Cada agente trabalha com contexto local, caminhos de código e responsabilidades específicas.
+
+### 3. Estrutura do documento potencial
+* **Cabeçalho:** Título da decisão candidata, módulo, categoria arquitetural, prioridade e data de identificação.
+* **Descrição:** O que foi detectado, qual estratégia está em uso e onde ela aparece no código.
+* **Efeito:** Transforma um candidato abstrato em **objeto inspecionável**, com escopo claro e pronto para revisão.
+
+### 4. Evidências de código e rastreabilidade
+* **A força vem das evidências:** Arquivos, trechos, configurações, tabelas e referências cruzadas.
+* **Mostra, não só afirma:** Onde a decisão está materializada e como afeta o comportamento.
+* **Reduz alucinação:** Facilita validar se a interpretação da IA corresponde à arquitetura implementada.
+
+### 5. Timeline via Git e reconstrução de contexto
+* **Origem rastreável:** Aponta quando a decisão surgiu, em qual commit e com que mensagem.
+* **Recupera contexto perdido:** Especialmente em legados onde a motivação original não está em documentos vigentes.
+* **Memória mais confiável:** A decisão é lida como **evolução histórica**, não só estado atual do código.
+
+### 6. Must Document versus Consider
+* **`Must document`:** A evidência já sustenta formalização **prioritária**.
+* **`Consider`:** Há zona cinzenta — o julgamento humano confirma relevância, estabilidade ou impacto.
+* **Equilíbrio:** Evita tanto a omissão de decisões estruturais quanto a inflação com casos marginais.
+
+### 7. Trade-offs, impacto e implicações futuras
+* **Mais que localizar código:** Organiza o raciocínio em torno de impacto, trade-offs, complexidade, conhecimento exigido e consequências.
+* **Exemplo:** Cache orientado por ambiente — simplificar o dev local pode **reduzir a paridade** com produção.
+* **Antes da ADR formal:** Essa tensão precisa aparecer, porque é ela que **justifica** a decisão e orienta a revisão.
+
+### 8. Perguntas abertas para futura formalização
+* **Explicitar o não resolvido:** Um bom documento mostra o que ainda está em aberto.
+* **Exemplos:** "Substitui uma decisão anterior?", "É obrigatório em todos os ambientes?", "Há risco se o fallback divergir de produção?".
+* **Função:** Preparar a ADR final **sem fingir certeza** — funcionam como checklist de validação.
+
+### 9. Leitura prática dos exemplos detectados
+* **No Rate Limiter:** A camada nova é a **pré-documentação** da decisão.
+* **`In-Memory Map-Based Storage`:** Registra que é thread-safe, usa `mutex`, oferece TTL e troca simplicidade por risco de consumo de memória.
+* **`Client Key Extraction Strategy`:** Mostra que identificar o cliente **não é detalhe local** — altera a semântica do rate limiting.
+* **O valor:** Transformar recorrências do código em **decisões argumentadas**, com evidência, impacto e perguntas pendentes.
+
+### 10. Saída operacional do processo
+* **Pasta `potential-adrs`:** Separada por prioridade e por módulo.
+* **Permite inspecionar:** O que merece ADR imediata e o que ainda depende de análise, ajuste de prompt ou fórmula de priorização.
+* **Só então formalizar:** A ADR chega com **contexto reconstruído** e menos espaço para ambiguidade.

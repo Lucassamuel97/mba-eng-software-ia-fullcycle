@@ -104,7 +104,7 @@ Tempo total de estudo: 21 minutos e 21 segundos (21:21)
 ## 09/07/2026 (Quinta-feira)
 Tempo total de estudo: 25 minutos e 54 segundos (25:54)
 
-- [ ] Criando potenciais ADRs — 10:11
+- [x] Criando potenciais ADRs — 10:11
 - [ ] Gerando ADRs com IA — 15:43
 
 ## 10/07/2026 (Sexta-feira)
