@@ -18,6 +18,8 @@
 
 - [Aula 8: Quando não devemos usar ADRs](#aula-8-quando-não-devemos-usar-adrs)
 
+- [Aula 9: Agente de mapeamento na prática](#aula-9-agente-de-mapeamento-na-prática)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -481,3 +483,71 @@ Esta aula marca os limites: ADR **não é log operacional**, não é lugar de re
 * **Nem toda mudança sobe ao nível de ADR:** Ajustar um formatter, mudar um valor operacional, fazer hotfix ou testar uma tecnologia provisoriamente **não** é escolha arquitetural estável.
 * **Quando o ADR entra:** Ao deixar de ser experimento/operação e passar a **orientar a estrutura** por tempo suficiente para exigir memória explícita.
 * **O objetivo:** Não documentar mais, e sim **documentar melhor**.
+
+## Aula 9: Agente de mapeamento na prática
+
+Esta aula apresenta o **ADR Analyzer**: um agente para **descobrir ADRs em sistemas legados**, reconstruindo decisões a partir de estrutura, contexto e histórico. O fluxo tem duas fases — **mapear o codebase** (gerando o `mapping.md`) e **identificar ADRs potenciais** — com heurísticas por categoria, **red flags** para podar falsos candidatos, **pontuação** (`must document` × `consider`) e uso do **Git** para reconstruir a timeline. O objetivo não é gerar ADRs prontos, mas transformar o repositório em uma **fila racional de candidatos**.
+
+> 🔌 **Plugin/doc do agente** (outro repositório): [adrs-management / USAGE.md](https://github.com/Lucassamuel97/claude-plugins/blob/main/plugins/adrs-management/USAGE.md)
+
+---
+
+### 1. ADR Analyzer e o problema do legado
+* **Passo intermediário:** Entre código bruto e documentação formal.
+* **Novo × legado:** Projeto novo registra decisões desde o início; legado precisa **reconstruí-las** a partir de estrutura, contexto e histórico.
+* **Função do Analyzer:** Automatizar a descoberta inicial e tornar o codebase **evidência navegável**.
+* **Objetivo imediato:** Não gerar ADRs já, mas **localizar candidatos** plausíveis por sinais arquiteturais.
+
+### 2. Fase 1: mapeamento do codebase
+* **Visão estrutural:** Percorre o repositório para entender como o sistema é composto.
+* **O que identifica:** Diretórios, módulos, padrões, tecnologias, banco, mensageria, caching, cloud services, integrações e elementos cross-cutting.
+* **Cruza com contexto:** Usa documentos do projeto para enriquecer a interpretação.
+* **Incremental se preciso:** Em codebases grandes, mas com a mesma função — produzir base confiável para análise.
+
+### 3. `mapping.md` como artefato intermediário
+* **Retrato técnico consumível:** Por pessoas e por agentes.
+* **O que reúne:** Nome, propósito, overview, stack, notas de contexto, insights, módulos, localização de componentes, dependências, padrões, arquivos principais, escopo e referências cross-cutting.
+* **Não é ADR:** Funciona como **inventário estruturado** para a próxima etapa, sem substituir documentação de arquitetura.
+* **Qualidade importa:** Influencia diretamente a precisão da identificação de decisões.
+
+### 4. Contexto adicional e enriquecimento semântico
+* **Além da sintaxe:** Arquivos de contexto ajudam a interpretar o código por trás da superfície.
+* **Cross-reference:** Liga intenção declarada (docs) à implementação observada.
+* **`addContextNotes`:** Registra inferências úteis que não aparecem claramente na estrutura.
+* **Efeito:** Reduz falsos positivos e aumenta a chance de detectar decisões realmente arquiteturais.
+
+### 5. Fase 2: identificação de ADRs potenciais
+* **O que faz:** Lê o `mapping.md`, consulta ADRs existentes e reanalisa os arquivos mais relevantes.
+* **Saída intermediária:** Documentos com informação suficiente para justificar uma ADR formal depois — não ADRs finais.
+* **Por que separar:** Mapeamento não basta para escrever decisão completa com contexto, trade-offs e consequências.
+* **Ordem:** Primeiro identifica o candidato, depois formaliza a decisão.
+
+### 6. Categorias de decisão que o agente procura
+* **Heurísticas por categoria:** Infraestrutura, framework, plataforma, data layer, APIs, protocolos, autenticação, pagamentos, AI, real time, media processing e IoT.
+* **Para que servem:** Concentrar a análise em escolhas com efeito **sistêmico e duradouro**.
+* **Não são fixas:** Adaptáveis ao domínio e à stack da empresa.
+* **Foco:** Ensinar o agente a procurar **decisões estruturais**, não detalhes locais.
+
+### 7. Red flags e exclusão de falsos candidatos
+* **Filtros automáticos:** Impedem promover ruído ao nível de ADR.
+* **O que desqualificar:** Modelagem de domínio, entidades de negócio, workflows operacionais, configs triviais, implementações locais e detalhes granulares — salvo quando viram estilo estrutural explícito.
+* **Evita inflar o acervo:** Com classes, parâmetros e regras que pertencem a outros artefatos.
+* **Tão importante quanto detectar:** Sem poda, o agente documenta demais e mal.
+
+### 8. Pontuação e classificação entre `must document` e `consider`
+* **Score após os filtros:** Baseado em escopo, impacto e aderência aos critérios de ADR.
+* **Duas faixas:** `must document` (claramente precisa) e `consider` (exige julgamento humano).
+* **Evita a falsa dicotomia:** Entre "gera ADR" e "ignora" — que produz excesso ou omissão.
+* **Organiza a fila:** Prioriza o que tem maior valor arquitetural.
+
+### 9. Git como reconstrução temporal da arquitetura
+* **Dimensão temporal:** O estado atual do código não mostra sozinho.
+* **Ferramentas:** `git log`, `--follow`, diffs e busca por keywords revelam quando módulos surgiram, mudaram ou foram substituídos.
+* **Benefícios:** Reconstrói a timeline arquitetural, reduz duplicação de ADRs e melhora a detecção de relações.
+* **Sem Git:** A análise continua, mas perde evidência histórica importante.
+
+### 10. Fluxo operacional completo
+* **Quatro passos:** Mapear o codebase → gerar `mapping.md` → identificar ADRs potenciais → produzir ADRs formais.
+* **No Rate Limiter:** O primeiro resultado útil é um **mapa** (módulos, storage, middleware, bootstrap, componentes centrais e trade-offs), não uma decisão pronta.
+* **Em sistemas maiores:** Ordena por onde começar, indicando módulos prioritários para análise profunda.
+* **Efeito:** Transforma o legado em uma **fila racional de candidatos**, em vez de depender da memória oral do time.

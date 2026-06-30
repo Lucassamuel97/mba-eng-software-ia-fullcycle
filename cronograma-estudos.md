@@ -99,7 +99,7 @@ Tempo total de estudo: 22 minutos e 1 segundo (22:01)
 ## 08/07/2026 (Quarta-feira)
 Tempo total de estudo: 21 minutos e 21 segundos (21:21)
 
-- [ ] Agente de mapeamento na prática — 21:21
+- [x] Agente de mapeamento na prática — 21:21
 
 ## 09/07/2026 (Quinta-feira)
 Tempo total de estudo: 25 minutos e 54 segundos (25:54)
