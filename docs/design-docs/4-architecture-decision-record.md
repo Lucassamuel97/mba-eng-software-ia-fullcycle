@@ -16,6 +16,8 @@
 
 - [Aula 7: Quando ADRs são opcionais](#aula-7-quando-adrs-são-opcionais)
 
+- [Aula 8: Quando não devemos usar ADRs](#aula-8-quando-não-devemos-usar-adrs)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -420,3 +422,62 @@ Esta aula trata a **zona cinzenta**: decisões que existem, mas cujo efeito pode
 * **O equilíbrio:** Evitar o documento óbvio **e** a omissão de mudanças estruturais.
 * **Exemplos:** Migrar de MVC para DDD + Clean Architecture **merece** (houve ruptura); trocar Repository por DAO em um microserviço pequeno com duas tabelas **não** compensa.
 * **O valor real:** O ADR vale quando preserva **contexto que não permanecerá evidente** no código ou na cultura.
+
+## Aula 8: Quando não devemos usar ADRs
+
+Esta aula marca os limites: ADR **não é log operacional**, não é lugar de refatorações triviais, decisões temporárias, bugs ou hotfixes. Apresenta a **regra dos 3 Es** (estrutural, evidente, estável) como filtro prático e alerta contra a **"documentacite"** — o impulso de documentar tudo, que infla o acervo e, em ambientes com IA, vira **ruído** que compete com os documentos realmente importantes. O lema: **documentar melhor, não documentar mais**.
+
+---
+
+### 1. ADR não é log operacional
+* **Decisão, não execução:** Registra escolha arquitetural, não o histórico do trabalho diário.
+* **Já coberto por outros artefatos:** Commits, PRs, issues, code review e changelog cobrem alterações operacionais e justificativas locais.
+* **Sintoma de erro:** Quando o documento nasce para explicar uma feature (não uma escolha estrutural), **duplica** informação existente.
+* **Resultado:** Ruído documental — mais texto para manter, sem ganho de memória arquitetural.
+
+### 2. Refatorações de baixo impacto e ajustes triviais
+* **Refatoração interna:** Efeito restrito ao código local — explica-se no próprio PR ou em docs de engenharia.
+* **Linters, formatter, convenções:** Funcionam melhor como guideline em `README`, `CONTRIBUTING.md` ou padrões internos.
+* **A pergunta útil:** A mudança altera **como o sistema evolui** ou só **como o time escreve código**?
+* **Se for a segunda:** ADR tende a ser excesso.
+
+### 3. Decisões temporárias como anti-caso
+* **ADR é para o duradouro:** Decisões temporárias são anti-caso clássico.
+* **Exemplo:** "Vamos usar Redis só para testar" é prova de conceito/experimento, não decisão estabilizada.
+* **Risco:** Registrar como ADR **congela prematuramente** algo que talvez nem sobreviva às próximas semanas.
+* **Documento correto:** Issue, RFC leve, nota de experimento ou registro do spike técnico.
+
+### 4. Estabilidade da decisão
+* **Muda toda hora ≠ ADR:** Ainda não atingiu maturidade para compor a memória arquitetural.
+* **Estabilidade ≠ imutabilidade:** É **expectativa razoável de permanência** por meses ou anos.
+* **Por que importa:** O valor do ADR aparece quando alguém precisa entender no futuro por que uma direção foi adotada e mantida.
+* **Se oscila a cada iteração:** O documento formal **envelhece antes** de gerar valor.
+
+### 5. Bugs, hotfixes e incidentes
+* **Pertencem à manutenção:** Bug, hotfix e ajuste operacional vão para changelog, issue, postmortem ou documento de incidente.
+* **O fato relevante ali:** O problema ocorrido e sua correção imediata.
+* **A exceção:** Quando o incidente revela a necessidade de uma mudança **arquitetural estável** — aí nasce um ADR para a resposta estrutural.
+* **Não substitui:** O ADR documenta a **resposta** ao incidente, não o incidente em si.
+
+### 6. Regra dos 3 Es
+* **Estrutural:** Afeta construção ou integração do sistema.
+* **Evidente:** Outras pessoas precisarão entender seu racional no futuro.
+* **Estável:** Expectativa de durar meses ou anos.
+* **Filtro prático:** Quando um dos três falta, o valor do ADR cai bastante — não é lei absoluta, mas separa memória arquitetural de documentação transitória.
+
+### 7. Documentacite e excesso documental
+* **O impulso:** "Documentacite" é documentar tudo só porque documentação parece sempre boa.
+* **Efeito oposto:** O acervo cresce, a manutenção piora e fica difícil distinguir o que orienta a arquitetura.
+* **Perda de confiança:** Documentos importantes se misturam com registros irrelevantes.
+* **Boa governança:** Exige **poda**, não apenas produção.
+
+### 8. Ruído documental e efeito na IA
+* **Excesso não é neutro:** Documentação demais compete por atenção com os documentos importantes.
+* **Risco para a IA:** ADRs sobre detalhes operacionais/triviais fazem o modelo inferir relevância arquitetural onde não há.
+* **Consequências:** Mais ambiguidade, pior recuperação de contexto e respostas baseadas em sinais fracos.
+* **A dupla face:** ADR bom **organiza** a memória do sistema; ADR irrelevante **piora** essa memória.
+
+### 9. Aplicando o filtro no cenário recorrente
+* **Nem toda mudança sobe ao nível de ADR:** Ajustar um formatter, mudar um valor operacional, fazer hotfix ou testar uma tecnologia provisoriamente **não** é escolha arquitetural estável.
+* **Quando o ADR entra:** Ao deixar de ser experimento/operação e passar a **orientar a estrutura** por tempo suficiente para exigir memória explícita.
+* **O objetivo:** Não documentar mais, e sim **documentar melhor**.
