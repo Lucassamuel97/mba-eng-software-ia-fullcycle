@@ -110,7 +110,7 @@ Tempo total de estudo: 25 minutos e 54 segundos (25:54)
 ## 10/07/2026 (Sexta-feira)
 Tempo total de estudo: 28 minutos e 2 segundos (28:02)
 
-- [ ] Linkando e relacionando ADRs — 07:22
+- [x] Linkando e relacionando ADRs — 07:22
 - [ ] Considerações finais — 02:35
 - [ ] Software Development Guidelines — 01:04
 - [ ] Guidelines na era da IA — 10:45

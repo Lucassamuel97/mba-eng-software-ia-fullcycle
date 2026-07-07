@@ -24,6 +24,8 @@
 
 - [Aula 11: Gerando ADRs com IA](#aula-11-gerando-adrs-com-ia)
 
+- [Aula 12: Linkando e relacionando ADRs](#aula-12-linkando-e-relacionando-adrs)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -677,3 +679,57 @@ Esta aula apresenta o **ADR Generator**: o agente que converte um **Potential AD
 * **Repositório com histórico:** A qualidade sobe — recupera datas, decisões relacionadas e sinais de evolução ao longo dos anos.
 * **No RabbitMQ:** A formalização não para na adoção inicial; registra decisões posteriores (ex: confirmações para aumentar confiabilidade).
 * **O limite permanece:** Perguntas como "por que checkout com e-mail corporativo?" ou "qual restrição motivou autenticação básica em 2013?" continuam exigindo **complemento humano**.
+
+## Aula 12: Linkando e relacionando ADRs
+
+Esta aula apresenta o **ADR Linker**: a etapa que transforma ADRs isoladas em um **grafo histórico navegável** de decisões. Ele analisa o acervo (mapeamento, Potential ADRs, ADRs formais) para inferir vínculos — `dependsOn`, `relatesTo`, `supersedes`, substituição parcial — consolidando as etapas anteriores em vez de substituí-las. O resultado é **memória arquitetural navegável**: entrar em uma ADR e alcançar antecedentes, dependências e desdobramentos — sempre com **revisão humana** como fechamento.
+
+---
+
+### 1. ADR Linker
+* **De isoladas a conectadas:** Transforma ADRs soltas em um acervo conectado.
+* **Mais que listar:** Analisa o conjunto de ADRs, o mapeamento e os artefatos gerados para inferir vínculos.
+* **Estrutura navegável:** Mostra como uma decisão depende, complementa ou substitui outra.
+* **Reduz o risco:** De tratar cada ADR como registro solto e sem contexto histórico.
+
+### 2. Como a linkagem automatizada funciona
+* **Parte do que já existe:** Mapeamento, Potential ADRs e ADRs formais.
+* **O que identifica:** `dependsOn`, `relatesTo`, `supersedes`, substituição parcial e estado atual — usando sinais já levantados.
+* **Depende da base:** A qualidade da linkagem segue a qualidade das evidências acumuladas — **consolida**, não substitui.
+* **Base boa:** Permite reconstruir conexões que não aparecem em um único documento.
+
+### 3. Navegação entre ADRs como grafo histórico
+* **De pasta a grafo:** Cada ADR vira um **nó** conectado a decisões anteriores e posteriores.
+* **Navegar a evolução:** Sem depender da memória oral do time.
+* **Exemplo (autenticação):** A decisão de 2014 aparece como base para escolhas posteriores — JWT para API em 2021, integrações com Google e GitHub.
+* **Leitura encadeada:** Mostra não só o que foi decidido, mas **como uma escolha abriu caminho** para outras.
+
+### 4. Leitura temporal do racional arquitetural
+* **Sequência, não documentos estáticos:** Conectadas por tempo e relação, a IA interpreta uma **trilha** de decisões.
+* **Melhora recuperação de contexto:** Associa motivação, consequência e continuidade ao longo dos anos.
+* **Em legados:** A timeline reduz a perda de racional quando o código permanece mas o motivo some.
+* **Ganho não é só histórico:** Influencia a qualidade das próximas sugestões e análises.
+
+### 5. Papel das Potential ADRs e do histórico na linkagem
+* **Não nasce do nada:** Depende dos indícios capturados antes — Potential ADRs e histórico do repositório.
+* **O que habilita boas conexões:** Datas, evidências, perguntas em aberto e sinais de evolução.
+* **Por isso o caso auth funciona:** Decisão inicial + pontos de `Needs Input` + introdução de JWT formam uma trilha coerente.
+* **Sem preparo:** A automação gera relações **fracas ou arbitrárias**.
+
+### 6. Valor prático para times e para IA
+* **Sem links escala mal:** Os documentos crescem mais rápido que a capacidade humana de lembrar conexões.
+* **Para pessoas:** Entrar em uma ADR e navegar para antecedentes, dependências e desdobramentos sem reconstruir tudo.
+* **Para a IA:** O contexto vira **rede semântica** em vez de arquivos independentes — mais precisão.
+* **Efeito:** Menos reinvenção documental e mais capacidade de entender **por que** o sistema chegou ao estado atual.
+
+### 7. Exemplo de navegação em acervo pequeno
+* **Vale mesmo sem Git completo:** Se há ADRs suficientes para inferir relações.
+* **Exemplo:** Uma `DR01` dependente de outra decisão e relacionada a uma terceira já cria um caminho de navegação.
+* **Organiza em sequência lógica:** Estratégias e middleware, sem ler tudo do zero.
+* **Sem data:** Reduz a precisão histórica, mas não elimina o **benefício estrutural** da rede.
+
+### 8. Limites e revisão humana
+* **Ponto de partida, não verdade final:** Baseada em código, histórico e inferência, precisa de revisão.
+* **O que revisar:** Se as relações fazem sentido **arquitetural**, não apenas textual.
+* **Ganho real:** Evitar começar do zero e revelar decisões, trade-offs e consequências que já existiam, mas dispersos.
+* **Custo-benefício:** Revisar um grafo inicial é muito mais barato que reconstruir manualmente anos de arquitetura.
