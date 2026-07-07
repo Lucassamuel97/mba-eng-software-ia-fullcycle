@@ -31,6 +31,7 @@ Este repositório reúne os materiais, resumos e exemplos de código do MBA em E
 - [Módulo 2 — Design e Arquitetura](docs/design-docs/2-design-e-arquitetura.md)
 - [Módulo 3 — Diagramas (Design e Arquitetura)](docs/design-docs/3-diagramas-design-e-arquitetura.md)
 - [Módulo 4 — Architecture Decision Record (ADR)](docs/design-docs/4-architecture-decision-record.md)
+- [Módulo 5 — Engineering Guidelines](docs/design-docs/5-engineering-guidelines.md)
 
 ## Referências
 
