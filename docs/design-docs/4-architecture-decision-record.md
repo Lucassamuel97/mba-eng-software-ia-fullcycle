@@ -26,6 +26,8 @@
 
 - [Aula 12: Linkando e relacionando ADRs](#aula-12-linkando-e-relacionando-adrs)
 
+- [Aula 13: Considerações finais](#aula-13-considerações-finais)
+
 
 ## Aula 1: Introdução a ADRs
 
@@ -733,3 +735,51 @@ Esta aula apresenta o **ADR Linker**: a etapa que transforma ADRs isoladas em um
 * **O que revisar:** Se as relações fazem sentido **arquitetural**, não apenas textual.
 * **Ganho real:** Evitar começar do zero e revelar decisões, trade-offs e consequências que já existiam, mas dispersos.
 * **Custo-benefício:** Revisar um grafo inicial é muito mais barato que reconstruir manualmente anos de arquitetura.
+
+## Aula 13: Considerações finais
+
+Esta aula fecha o módulo consolidando o ADR como **memória arquitetural operacional** e defendendo a **integração ao fluxo de features** (documentar junto com a evolução, não em recuperação tardia). Reforça o **prompt como camada de controle**, os **limites realistas** da automação (a revisão humana valida o racional), o **convite à adaptação organizacional** e a **melhoria contínua** — nenhum workflow de ADR com IA nasce pronto.
+
+---
+
+### 1. ADR como memória arquitetural operacional
+* **Preserva o racional:** E torna a timeline arquitetural legível ao longo do tempo.
+* **Ganho estratégico:** Quando sustenta **entendimento compartilhado** de por que o sistema evoluiu assim, não só um registro isolado.
+* **Reduz perda de contexto:** Entre pessoas, times e ciclos de mudança.
+* **Vira ativo:** Sobretudo em ambientes com alta rotatividade ou múltiplos stakeholders.
+
+### 2. IA integrada ao fluxo de criação de features
+* **Não é esporádico:** O útil é integrar a criação de ADRs ao **workflow normal** de desenvolvimento.
+* **Disparo pelo pipeline:** Quando uma feature introduz decisão estrutural, o processo aciona análise, rascunho e revisão — sem depender só da disciplina individual.
+* **Continuidade:** A documentação **nasce junto** com a evolução do sistema.
+* **Efeito:** ADR vira prática recorrente, não esforço de recuperação tardia.
+
+### 3. Prompt como linguagem de programação contextual
+* **Mecanismo de controle:** Deixa de ser instrução informal e passa a governar o comportamento do sistema.
+* **O que define:** Escopo, formato, critérios de evidência, estilo de saída e limites de inferência.
+* **"Nova linguagem":** Parte da lógica migra da implementação para a **especificação intencional** do que o agente deve fazer.
+* **O trabalho muda de forma:** Exige precisão editorial e técnica, não desaparece.
+
+### 4. Limites realistas da automação
+* **Não é documentação perfeita:** Continua trabalhoso e depende de contexto suficiente.
+* **Sofre com diferenças:** De maturidade entre codebases, times e acervos.
+* **Postura operacional:** Usar a IA como **ponto de partida confiável** para acelerar, sem delegar a ela a validação final do racional.
+* **Revisão humana:** É o que transforma draft em **memória técnica confiável**.
+
+### 5. Convite à adaptação organizacional
+* **Começa trazendo contexto para dentro:** Em vez de esperar uma solução universal pronta.
+* **O que pode significar:** Alimentar a IA com documentos internos, conectar ao fluxo de feature, envolver liderança técnica e ajustar o nível de formalização.
+* **Não copiar modelo fechado:** Adaptar o workflow ao ambiente real (consultoria, produto ou plataforma).
+* **Utilidade cresce:** Quando o processo conversa com a **cultura e as restrições** da organização.
+
+### 6. Documentação como ativo de comunicação e produtividade
+* **Continua sendo uma dor:** Exige esforço contínuo — mas o valor aumenta quando melhora comunicação, qualidade e velocidade.
+* **Evita reinterpretação:** Informação arquitetural bem registrada reduz o custo de reentender decisões antigas.
+* **Para todos os papéis:** Devs, tech leads e diretores ganham menos dependência de memória informal e mais previsibilidade.
+* **Acessível à IA:** O ganho se estende à recuperação de contexto e ao suporte à decisão.
+
+### 7. Revisão e melhoria contínua
+* **Nenhum workflow nasce pronto:** É um processo **iterativo**.
+* **O ciclo:** Começar imperfeito → observar onde a geração falha → ajustar prompts → melhorar fontes de contexto → refinar critérios.
+* **Sustentabilidade:** Esse ciclo é o que mantém a prática viável no longo prazo.
+* **Maturidade:** Não vem de acertar tudo no início, mas de **melhorar continuamente** sem abandonar a governança.
