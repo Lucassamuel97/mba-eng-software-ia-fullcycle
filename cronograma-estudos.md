@@ -114,7 +114,7 @@ Tempo total de estudo: 28 minutos e 2 segundos (28:02)
 - [x] Considerações finais — 02:35
 - [x] Software Development Guidelines — 01:04
 - [x] Guidelines na era da IA — 10:45
-- [ ] Seções sugeridas de um guideline — 06:16
+- [x] Seções sugeridas de um guideline — 06:16
 
 ## 13/07/2026 (Segunda-feira)
 Tempo total de estudo: 22 minutos e 37 segundos (22:37)

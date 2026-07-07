@@ -6,6 +6,8 @@
 
 - [Aula 2: Guidelines na era da IA](#aula-2-guidelines-na-era-da-ia)
 
+- [Aula 3: Seções sugeridas de um guideline](#aula-3-seções-sugeridas-de-um-guideline)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -82,3 +84,72 @@ Esta aula define **Software Development Guidelines** como o conjunto de regras e
 
 ### 10. Próximo passo
 * **As principais seções:** O próximo vídeo traz as seções que podem inspirar a adoção de guidelines nos projetos.
+
+## Aula 3: Seções sugeridas de um guideline
+
+Esta aula percorre as **seções típicas de um guideline**, de convenções de código a **Golden Rules**. O recado central: **nem todo projeto precisa de tudo** — algumas seções são obrigatórias, outras opcionais, e é possível incluir mais. O objetivo é dar um **ponto de partida** (com um template e prompt a seguir) para o time montar suas próprias guidelines conforme a necessidade do projeto.
+
+---
+
+### 1. O que costuma aparecer em guidelines
+* **Convenções de código:** Tabs × 4 espaços (Python), nomenclatura de variáveis, como comentar.
+* **Estrutura do projeto:** Às vezes fica em documentos arquiteturais; pode ser destacada com mais detalhe e **links externos**.
+* **Amplitude:** Segurança, testes, commits, Git, pull requests, performance e observabilidade podem estar nas guidelines.
+* **Sob medida:** Dependendo do projeto, não é preciso ter tudo — em outros, vale ter muito mais.
+
+### 2. Core Principles
+* **Princípios inquebráveis:** Regras claras que não devem ser violadas durante o desenvolvimento.
+* **Variam por projeto:** O conjunto de princípios muda conforme o contexto.
+
+### 3. Setup e Inicialização
+* **O que a IA mais precisa saber:** Como **subir e descer** o ambiente.
+* **Operacional:** Rodar scripts, executar migrações e demais passos para começar a trabalhar.
+
+### 4. Estrutura do Projeto
+* **Como está organizado:** Layout de pastas e módulos.
+* **Containers:** Uso de Dockerfile e Docker Compose.
+
+### 5. Convenções de Código
+* **Nomenclatura e tipagem:** Padrões de nomes e tipos.
+* **Funções e métodos:** Como estruturar, tratamento de erros.
+* **Concorrência e paralelismo:** Regras para execução concorrente.
+* **Abstrações e interfaces:** Como modelar contratos internos.
+
+### 6. Testes
+* **Unidade:** Testes unitários, mocks e testabilidade.
+* **Além da unidade:** Integração, estresse e carga.
+
+### 7. Profiling e Diagnósticos
+* **Comportamento esperado:** Como verificar se o software se comporta como deveria.
+* **Medição:** Rodar benchmarks e conduzir otimizações.
+
+### 8. Segurança
+* **Pontos críticos:** Aspectos de segurança a considerar no desenvolvimento.
+
+### 9. Padrões de Código (do's and don'ts)
+* **O que fazer e o que evitar:** Regras explícitas de bom e mau código.
+* **Com IA, exemplos ajudam:** Mostrar exemplos de **bom × ruim** dá clareza ao modelo.
+
+### 10. Gerenciamento de Dependências
+* **Pacotes e gerenciadores:** Como lidar com dependências e ferramentas de gerência.
+
+### 11. Comentários e Documentação
+* **Como comentar/documentar:** Padrão para a IA seguir.
+* **Linkagem:** Onde encontrar outras partes da documentação para referenciar.
+
+### 12. Banco de Dados
+* **Diretrizes de dados:** Modelagem, consultas e boas práticas de persistência.
+
+### 13. Logs e Observabilidade
+* **Estruturação:** Como padronizar logs, métricas e tracing.
+
+### 14. Golden Rules e checklist pré-commit
+* **Amarram tudo:** Regras de ouro que consolidam o que foi definido.
+* **Checklist pré-commit:** A IA pode segui-las ao desenvolver para **manter a integridade** do sistema e as convenções.
+
+### 15. Referências
+* **Links úteis:** Referências externas e internas que apoiam todo o processo.
+
+### 16. Leitura da lista
+* **Não é obrigatório usar tudo:** Algumas seções são opcionais, outras obrigatórias — e outras podem ser adicionadas.
+* **Próximo passo:** Ver, na prática, como essas seções podem ser **geradas**.
