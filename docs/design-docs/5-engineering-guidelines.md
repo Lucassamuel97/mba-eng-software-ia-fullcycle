@@ -12,6 +12,8 @@
 
 - [Aula 5: Documento como um todo e pre-commit](#aula-5-documento-como-um-todo-e-pre-commit)
 
+- [Aula 6: Comando para geração de guidelines - Parte 1](#aula-6-comando-para-geração-de-guidelines---parte-1)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -264,3 +266,53 @@ Esta aula percorre o **guideline Go do começo ao fim** — dos core principles 
 * **O mais importante:** Um **comando/prompt** específico para gerar esses documentos.
 * **Iterar depois:** Remover partes, comparar com o código e refinar.
 * **Próximo passo:** Ver esse comando funcionando na prática.
+
+## Aula 6: Comando para geração de guidelines - Parte 1
+
+Esta aula apresenta o comando **`generate-development-guideline`**: informa-se a **linguagem** e **parâmetros livres** (ORM, web framework, database, test, log, validation…) para gerar o guideline. A grande pegadinha é o **tamanho** (1000–1500 linhas) — por isso o comando escreve **incrementalmente por apêndices**, para não estourar contexto/memória. A **Fase 1** interpreta os parâmetros (com auto-população dos padrões da linguagem) e monta um **JSON interno**; a **Fase 2** faz a **pesquisa** em docs oficiais e no ecossistema.
+
+---
+
+### 1. Filosofia: flexibilidade na especificação
+* **Escolher o que faz sentido:** O comando dá liberdade para especificar o que importa ao gerar o guideline do projeto.
+* **Comando:** `generate-development-guideline` recebe a **linguagem** e **infinitos parâmetros**.
+
+### 2. Parâmetros suportados e linguagem natural
+* **Não precisa usar todos:** Há parâmetros suportados, mas você usa só os relevantes.
+* **Exemplos:** `-orm=prisma`, `-web-framework=express|nestjs`, `-database=mysql`, `-test=jest`, `-log=log4j`, `-validation=zod` (TS) ou `-validation=pydantic` (Python).
+* **Além dos oficiais:** Dá para escrever outros parâmetros em linguagem natural — a IA entende e gera.
+* **Efeito duplo:** Registra a informação no documento **e** pesquisa pontos correlatos durante a geração.
+
+### 3. Exemplo prático
+* **Chamada típica:** `generate-guideline go -orm=sqlc -database=postgres -test=testify`.
+* **Compõe a stack:** Cada parâmetro alimenta as seções do documento.
+
+### 4. A pegadinha: documento gigante
+* **Volume alto:** Tende a ficar muito grande — o mínimo definido é **1000 a 1500 linhas**.
+* **Relativizar:** Muito disso é **exemplo de código** e, às vezes, uma linha é só uma chave — mas ainda é bastante conteúdo.
+
+### 5. Geração incremental por apêndices
+* **Risco:** Gerar tudo de uma vez pode **estourar a janela de contexto** ou a memória.
+* **Solução:** Regras para o comando **anexar ao arquivo de forma incremental**, em vez de escrever tudo de uma só vez.
+* **É uma das maiores pegadinhas:** Do tipo de comando que produz documentos longos.
+
+### 6. Autovalidação, qualidade e renumeração
+* **Autovalidação:** O comando valida a própria saída com critérios de qualidade.
+* **Quantidade de exemplos:** Define quantos exemplos são importantes ter.
+* **Seções opcionais:** Como algumas seções são opcionais, ele **renumera** conforme as que forem usadas.
+
+### 7. Fase 1: parâmetros, auto-população e JSON interno
+* **Entende os parâmetros:** Extrai as informações passadas, sem auto-popular as categorias explicitadas.
+* **Stack final:** Interpreta o objeto final como a stack — algumas bibliotecas são **auto-populadas** (padrões da linguagem: Python, TypeScript, JavaScript, Rust…).
+* **JSON interno:** Registra se o item foi **especificado por você**, **auto-populado** ou **não se aplica** àquele guideline.
+* **Estrutura:** Monta Project Stack, nome da linguagem, User Specified Libraries etc.
+
+### 8. Fase 2: pesquisa aprofundada
+* **Fontes:** Documentações oficiais e padrões de grandes empresas (ex: Google Java Style).
+* **Ecossistema e características:** Ferramentas da linguagem e traços como foco em concorrência ou tipagem estática/dinâmica.
+* **Bibliotecas:** Pesquisa as escolhidas e as auto-populadas, trazendo **URL, descrição e última versão** — **sem exemplos aprofundados**.
+* **Por quê sem exemplos:** Muito exemplo transforma a guideline geral em **tutorial específico** (ex: autenticação com Spring); quer-se só os dados principais.
+* **Mínimo definido:** Há um critério mínimo para considerar a pesquisa realizada.
+
+### 9. Corte e continuação
+* **Segue na Parte 2:** O vídeo é interrompido aqui para trazer mais aspectos do comando na sequência.
