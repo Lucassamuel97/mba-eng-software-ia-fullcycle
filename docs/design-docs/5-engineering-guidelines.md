@@ -18,6 +18,8 @@
 
 - [Aula 8: Gerando guidelines na prática](#aula-8-gerando-guidelines-na-prática)
 
+- [Aula 9: Classificação de Documentos e Considerações finais](#aula-9-classificação-de-documentos-e-considerações-finais)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -407,3 +409,94 @@ Esta aula mostra o comando **rodando de verdade** (no Claude Code, mas "comando 
 * **Documento pronto:** As guidelines de PHP são geradas ao final.
 * **Acesso completo:** Material, conteúdo e — principalmente — o **comando**.
 * **Adaptável:** Para ajustar no projeto atual ou em novos projetos.
+
+## Aula 9: Classificação de Documentos e Considerações finais
+
+Aula de **encerramento da disciplina**: um **mind map** que organiza as categorias de design docs sob a ótica de **desenvolvimento**. O foco são os documentos que mais usamos ao codar, mas o mapa também mostra categorias **indiretas** (produto, operacional, infraestrutura) que aparecem ao longo do curso. Cada documento é classificado por **relevância** — relevantes, emergentes, secundários e legados (herança Waterfall/RUP). É uma visão baseada em experiência, para dar **clareza**, não uma verdade absoluta.
+
+> 🛠️ Mind map reproduzido em Mermaid a partir do slide da aula.
+
+```mermaid
+mindmap
+  root((Design Docs — Classificação))
+    Produto
+    Design e Arquitetura
+    Conhecimento e Referência
+    Operacional
+    Infraestrutura
+```
+
+---
+
+### 1. Por que categorizar
+* **Ótica do desenvolvedor:** O foco é o que mais se usa no desenvolvimento.
+* **Categorias indiretas:** Alguns documentos não são de dev, mas existem e podem aparecer.
+* **Objetivo:** Dar **clareza** sobre os tipos de documento com que se pode esbarrar — vários voltam ao longo do curso.
+
+### 2. Documentações de Produto (na maioria, não são design docs)
+* **Relevantes:** PRD (Product Requirements Document).
+* **Secundários:** User Stories e Epics — dependem muito da área de produto.
+* **Legados:** FRD (Functional Requirements Document) — uso pouco ativo hoje.
+
+### 3. Design e Arquitetura
+* **Relevantes:** High-Level Design, Feature Design Doc, ADR e Modelo C4.
+* **Emergentes:** AI Design Docs e Prompt Specs — surgem para desenhar aplicações com IA (explorados nos workflows com IA).
+* **Secundários:** RFCs (essenciais em open source) e Low-Level Design (raro e fácil de ficar obsoleto).
+* **Legados:** TRD (Technical Reference Document) e LLD no formato RUP.
+
+### 4. Conhecimento e Referência
+* **Relevantes:** Engineering Guidelines (recém-vistos) e Security Design Doc.
+* **Emergentes:** Documentos sobre como trabalhar com **Evaluation** (testes de IA/LLM).
+* **Legados:** Test Plan e Test Case formal — datados, herdados do QA tradicional.
+
+### 5. Operacionais e de Infraestrutura
+* **Operacionais relevantes:** Runbooks e Playbooks — como operar em produção e o que fazer quando algo dá errado.
+* **Operacionais emergentes:** Documentos de Observabilidade (SLIs/SLOs) — hoje obrigatórios, ainda pouco padronizados (vistos na parte de SRE).
+* **Infraestrutura secundários:** Design Docs de infraestrutura e CI/CD — secundários para quem só codifica (diferente para DevOps/SRE).
+
+### 6. Natureza da categorização
+* **Baseada em experiência:** Anos de prática e conversas com pessoas de grandes empresas.
+* **Não é consenso absoluto:** Nem todos concordarão com cada item — mas traz uma visão clara do que é mais relevante.
+* **Vale a jornada toda:** A visão categorizada faz sentido em qualquer momento do projeto.
+
+---
+
+### Tabela — Relevantes
+
+| Documento | Categoria | Características |
+| --- | --- | --- |
+| **PRD (Product Requirements Document)** | Produto | Liga visão de negócio à execução técnica. Define propósito, valor e métricas. Leve, iterativo e coescrito por PMs e tech leads. |
+| **HLD (High-Level Design)** | Design e Arquitetura | Mostra a arquitetura geral, componentes e integrações. É o alicerce técnico de toda a documentação moderna. |
+| **FDD (Feature Design Doc)** | Design e Arquitetura | Define o "como implementar" de uma feature. Sucessor direto do FRD, focado em clareza e execução técnica. |
+| **ADR (Architecture Decision Record)** | Design e Arquitetura | Leve e rastreável. Registra decisões arquiteturais ao longo do tempo. Padrão ouro de governança técnica moderna. |
+| **RFC (Request for Comments)** | Design e Arquitetura | Promove discussões técnicas assíncronas. Amplamente usado em times maduros e open source. |
+| **Runbooks / Playbooks** | Operacional | Essenciais em DevOps e SRE. Documentam operação, reinício de serviços e resposta a incidentes. |
+| **Engineering Guidelines** | Conhecimento e Referência | Centralizam boas práticas de engenharia (code style, CI/CD, segurança, etc.). |
+| **Security Design Doc** | Conhecimento e Referência | Define padrões de segurança, autenticação e threat modeling. |
+| **Modelos C4 (Context, Container, Component, Code)** | Design e Arquitetura | Padrão visual moderno para comunicação técnica. Simples, claros e versionáveis. |
+
+### Tabela — Emergentes / Modernos
+
+| Documento | Categoria | Observação |
+| --- | --- | --- |
+| **AI Design Docs / Prompt Specs** | Design e Arquitetura | Nova fronteira de documentação técnica para agentes, LLMs e fluxos de IA. |
+| **Observability Docs (SLIs, SLOs, métricas)** | Operacional | Indispensáveis no DevOps moderno. Ligam métricas, logs e tracing aos SLOs. |
+| **Evaluation Docs (AI/LLM testing)** | Conhecimento e Referência | Novos padrões para medir precisão, custo e performance em pipelines de IA. |
+
+### Tabela — Secundários
+
+| Documento | Categoria | Observação |
+| --- | --- | --- |
+| **LLD (Low-Level Design)** | Design e Arquitetura | Útil em sistemas críticos (concorrência, performance, algoritmos). Em times ágeis, código e ADRs cumprem esse papel. |
+| **Infrastructure Design Doc** | Infraestrutura | Ainda necessário para ambientes complexos, mas boa parte vive hoje em IaC (Terraform, Helm, etc.). |
+| **User Stories e Epics** | Produto | Relevantes para gestão e produto, mas não substituem PRD/FDD. |
+| **CI/CD Documentation** | Infraestrutura | Mantém rastreabilidade dos pipelines e deploys. Muitas vezes integrada ao código. |
+
+### Tabela — Relevância menor / herança Waterfall (RUP)
+
+| Documento | Categoria | Motivo de obsolescência |
+| --- | --- | --- |
+| **FRD (Functional Requirements Document)** | Produto | Muito pesado e redundante. Antes obrigatório; hoje substituído por PRD + FDD. |
+| **TRD (Technical Reference Document)** | Design e Arquitetura | Antes detalhava integrações e contratos. Hoje specs vivem em OpenAPI, protobuf, etc. |
+| **LLD formal com UML extenso (modelo RUP)** | Design e Arquitetura | Diagramas UML longos perderam espaço para C4 e ADRs. |
+| **Test Plan / Test Case formal** | Conhecimento e Referência | Herdado do QA tradicional. Hoje substituído por testes automatizados e pipelines versionados. |

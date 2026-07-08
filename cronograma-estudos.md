@@ -128,4 +128,4 @@ Tempo total de estudo: 22 minutos e 37 segundos (22:37)
 Tempo total de estudo: 15 minutos e 17 segundos (15:17)
 
 - [x] Gerando guidelines na prática — 08:30
-- [ ] Classificação de Documentos e Considerações finais — 06:47
+- [x] Classificação de Documentos e Considerações finais — 06:47
