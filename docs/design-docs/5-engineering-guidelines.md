@@ -14,6 +14,8 @@
 
 - [Aula 6: Comando para geração de guidelines - Parte 1](#aula-6-comando-para-geração-de-guidelines---parte-1)
 
+- [Aula 7: Comando para geração de guidelines - Parte 2](#aula-7-comando-para-geração-de-guidelines---parte-2)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -318,3 +320,41 @@ Esta aula apresenta o comando **`generate-development-guideline`**: informa-se a
 
 ### 9. Corte e continuação
 * **Segue na Parte 2:** O vídeo é interrompido aqui para trazer mais aspectos do comando na sequência.
+
+## Aula 7: Comando para geração de guidelines - Parte 2
+
+Esta aula completa o comando: depois da pesquisa, uma **análise/planejamento** decide **quais seções entram** (algumas opcionais, conforme a linguagem), renumera e documenta as decisões. A **Fase 3** faz a **geração em múltiplas fases** — pelo menos 4 subfases, cada uma abaixo de **32 mil tokens** e cada seção com 30–50 linhas — para não estourar memória. Uma **checklist final** revalida tudo e, se o documento passar de 1.500 linhas, **simplifica a verbosidade** para caber no limite.
+
+> 🔌 **Prompt/comando do plugin** (outro repositório): [development-guidelines / guidelines-generate.md](https://github.com/Lucassamuel97/claude-plugins/blob/main/plugins/development-guidelines/commands/guidelines-generate.md)
+
+---
+
+### 1. Análise e planejamento das seções
+* **Escolher o que entra:** Depois da pesquisa, decide-se o que faz ou não sentido na aplicação.
+* **Depende da linguagem:** Algumas trabalham muito com concorrência (precisa estar lá); outras com containers (inclui Docker se fizer sentido).
+* **Seções opcionais:** O comando avalia cada uma — tipagem, benchmarks etc. — e verifica se cabe naquela linguagem.
+
+### 2. Renumeração e registro de decisões
+* **Conta as seções finais:** Calcula quantas ficaram e cria um **mapeamento de numeração**.
+* **Documenta o porquê:** Explica as decisões tomadas e finaliza Project Stack, parâmetros e detalhes.
+* **Pronto para gerar:** Já tem seções, pesquisa, detalhes, versões e linguagem.
+
+### 3. Fase 3: geração de conteúdo em múltiplas fases
+* **Por que parcial:** Gerar tudo de uma vez arrisca **estourar a memória** ou criar arquivos grandes demais.
+* **Pelo menos 4 subfases:** Cada parte mantida **abaixo de 32 mil tokens** (limite que funcionou bem nos testes).
+* **Tamanho por seção:** Cada seção com **30 a 50 linhas**.
+* **Realismo:** Deu muito trabalho fazer funcionar — não é perfeito, mas evita partir do zero.
+
+### 4. Regras gerais de qualidade
+* **O que verifica:** Numeração, qualidade, consistência, autenticidade específica da linguagem (convenções, boas práticas) e completude.
+* **Fase a fase, seção a seção:** Vai avançando até chegar ao documento de checklist.
+
+### 5. Checklist final (não é a de pré-commit)
+* **Validação final:** Revalida tudo o que foi gerado — diferente da checklist de pré-commit.
+* **Controle de tamanho:** Confere se o documento está entre **1.000 e 1.500 linhas**.
+* **Poda de verbosidade:** Como os apêndices costumam levar a 2.000–3.000 linhas, ele identifica excesso e **simplifica** para caber no limite.
+
+### 6. Natureza do comando e uso
+* **Extenso e detalhado:** Muitos exemplos e um template final — mas é do tipo que se **gera uma vez** e não fica alterando.
+* **Portável:** Pode ser rodado em qualquer tipo de agente e funciona da mesma forma.
+* **Próximo passo:** Um exemplo rodando na prática para dar a ideia de uso.
