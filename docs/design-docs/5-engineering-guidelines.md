@@ -10,6 +10,8 @@
 
 - [Aula 4: Project Stack](#aula-4-project-stack)
 
+- [Aula 5: Documento como um todo e pre-commit](#aula-5-documento-como-um-todo-e-pre-commit)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -190,3 +192,75 @@ Esta aula abre a parte prática com um **exemplo real de guideline** e destaca a
 * **Identificação rápida:** "É assim que trabalham, são essas bibliotecas, esses padrões."
 * **Base para o resto:** A partir da stack, seguem-se as demais seções — algumas aprofundadas, outras superficiais.
 * **Encaixe no dia a dia:** O importante é entender como cada peça se conecta ao trabalho real.
+
+## Aula 5: Documento como um todo e pre-commit
+
+Esta aula percorre o **guideline Go do começo ao fim** — dos core principles (filosofia e simplicidade) a tratamento de erros, concorrência, testes, profiling, segurança e observabilidade — culminando na **pré-commit checklist** que amarra tudo. Reforça que o documento é **adaptável** (maior ou menor conforme o projeto) e que há guidelines por **linguagem/framework** (Java, Python + LangGraph). O ganho central: além dos exemplos, um **comando/prompt** para gerar esses documentos e iterar.
+
+> 📄 **Exemplo de referência:** [Guideline de projeto (Go)](/docs/design-docs/templates-guidelines/ex_guideline_go.md) — percorra o documento completo mencionado nesta aula.
+
+---
+
+### 1. Core Principles e a filosofia do Go
+* **Pontos inegociáveis:** Filosofia e estilo — Go preza pela **simplicidade**.
+* **Diretrizes:** Formatação padrão, seguir convenções, escrever simples e claro, evitar abstrações desnecessárias, rodar `go vet` e análise estática antes de commitar.
+* **Código autoexplicativo:** Bater o olho e entender, sem comentários excessivos.
+* **Transferível:** Muitos princípios valem para outras linguagens.
+
+### 2. Ferramentas principais
+* **Fluxo base:** Formatação, imports, análise estática e lint.
+* **Padroniza o essencial:** Deixa explícito o ferramental que sustenta o desenvolvimento.
+
+### 3. Inicialização e estrutura do projeto
+* **Gerenciamento de dependências:** Como adicionar, fixar versão e limpar pacotes.
+* **Estrutura por porte:** Layout para projetos pequenos e grandes — varia por linguagem.
+* **Ponto de partida, não do zero:** Sugestões adaptáveis a um projeto real da empresa.
+
+### 4. Containers, Docker e Makefile
+* **Ambiente conteinerizado:** Dockerfile de desenvolvimento, Docker Compose, volumes compartilhados, cache de pacotes, Postgres e `.dockerignore`.
+* **`docker compose exec`:** Rodar comandos **dentro do container** — sem precisar de Go instalado localmente nem se preocupar com versões.
+* **Automação:** Makefiles ajudam a padronizar comandos (up, test, lint, build).
+
+### 5. Nomenclatura e sistema de tipos
+* **Convenções:** PascalCase para exportados, camelCase para não exportados; variáveis, constantes e organização de arquivos.
+* **Tipagem:** Type safety, alocação e inicialização.
+* **Funções e métodos:** Assinaturas, retorno de erros e boas práticas.
+
+### 6. Tratamento de erros
+* **Peculiar em Go:** O modelo de erros é característico da linguagem.
+* **O que mostrar:** Como verificar erros, boas práticas e exemplos de **bom × ruim**.
+
+### 7. Concorrência e paralelismo
+* **Primitivas:** Sincronização, goroutines, `context` e cancelamento.
+* **Particular por linguagem:** Cada stack tem suas próprias regras.
+
+### 8. Testes
+* **Estilo Go:** Table-driven tests, asserções e comandos para rodar testes.
+* **Isolamento:** Mocks, dependency injection e test doubles (stubs, mocks, fakes, spies).
+* **Além da unidade:** Testes de integração.
+
+### 9. Cobertura ampla: profiling, segurança e observabilidade
+* **Profiling:** Benchmarks e otimização de strings e memória.
+* **Segurança:** Validação de inputs e padrões de código.
+* **Observabilidade:** Log, métricas e tracing — cobrindo as seções apresentadas antes.
+* **Volume:** É uma quantidade enorme de informação num só documento.
+
+### 10. Pré-commit checklist
+* **Amarra tudo:** Antes de commitar, garantir que os itens do guideline foram aplicados.
+* **O que verificar:** Código compila, todos os testes passam (com **race detection**), qualidade boa, erros tratados, recursos adequados, documentação em dia e Docker/Compose/container operacionais.
+* **Integridade:** A IA segue essa checklist para manter as convenções e a saúde do sistema.
+
+### 11. Referências e adaptação
+* **Guias e ferramentas:** Documentações e referências para todos esses aspectos.
+* **Documento adaptável:** Maior ou menor conforme a necessidade — avaliar o que faz sentido no contexto.
+
+### 12. Guidelines por linguagem e framework
+* **Java:** Bibliotecas, manuais, princípios, Google Java Style Guide, convenções, estrutura e Docker.
+* **Python + LangGraph:** Foco em um framework específico de **agentes** — a forma de trabalhar muda por causa do framework.
+* **Muitas formas:** Cada linguagem/framework tem seus próprios detalhes.
+
+### 13. Acesso aos exemplos e ao comando gerador
+* **Exemplos disponíveis:** Para analisar e ver o que faz sentido no seu projeto.
+* **O mais importante:** Um **comando/prompt** específico para gerar esses documentos.
+* **Iterar depois:** Remover partes, comparar com o código e refinar.
+* **Próximo passo:** Ver esse comando funcionando na prática.
