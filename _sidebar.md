@@ -30,6 +30,8 @@
     - [Prompt para geração de um FDD](docs/design-docs/templates-design-arquitetura/ex_prompt_gerar_FDD.md)
     - [Prompt para Deep Research — Fase 1](docs/design-docs/templates-design-arquitetura/ex_prompt_deep_research_fase1.md)
     - [Prompt para Deep Research — Fase 2](docs/design-docs/templates-design-arquitetura/ex_prompt_deep_research_fase2.md)
+  - Templates — Guidelines
+    - [Guideline de projeto (Go)](docs/design-docs/templates-guidelines/ex_guideline_go.md)
 
 - **Referências**
   - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)

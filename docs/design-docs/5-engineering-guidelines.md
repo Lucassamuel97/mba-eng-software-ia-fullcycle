@@ -8,6 +8,8 @@
 
 - [Aula 3: Seções sugeridas de um guideline](#aula-3-seções-sugeridas-de-um-guideline)
 
+- [Aula 4: Project Stack](#aula-4-project-stack)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -153,3 +155,38 @@ Esta aula percorre as **seções típicas de um guideline**, de convenções de 
 ### 16. Leitura da lista
 * **Não é obrigatório usar tudo:** Algumas seções são opcionais, outras obrigatórias — e outras podem ser adicionadas.
 * **Próximo passo:** Ver, na prática, como essas seções podem ser **geradas**.
+
+## Aula 4: Project Stack
+
+Esta aula abre a parte prática com um **exemplo real de guideline** e destaca a **Stack** como o primeiro bloco: ao "bater o olho", a IA (ou um dev) precisa **identificar imediatamente** o que o projeto usa. A ideia não é detalhar como cada framework funciona, mas dar **clareza** — quais bibliotecas, ORM, framework web, testes e banco — com **links** para as docs. Campos "auto-populated" saem do prompt: o que você especifica é usado; o que omite, a IA assume por boas práticas comuns.
+
+> 📄 **Exemplo de referência:** [Guideline de projeto (Go)](/docs/design-docs/templates-guidelines/ex_guideline_go.md).
+
+---
+
+### 1. Exemplos como ponto de partida
+* **Não partir do zero:** A aula traz exemplos de guidelines já gerados e dicas para aplicar no dia a dia.
+* **O mais importante:** Entender **o que é relevante ter** no seu projeto — e o que não é.
+* **Exemplo aplicável:** O modelo apresentado poderia ser usado em um projeto real.
+
+### 2. Resumir a stack logo de cara
+* **Leitura imediata:** Ao olhar o guideline, a IA precisa saber **na hora** o que está sendo usado.
+* **Clareza > detalhe:** Não é preciso explicar o ecossistema inteiro (ex: Spring é gigantesco) — basta especificar o que foi definido.
+* **Baseado no prompt:** A stack reflete o que foi passado explicitamente ao gerar o documento.
+
+### 3. O que a stack responde
+* **Decisões-chave:** Qual ORM, qual framework web, como são feitos os testes e como trabalhar com o banco.
+* **Bibliotecas + links:** Inclui a lib e o link para o projeto, facilitando que a IA busque documentação quando precisar.
+
+### 4. Itens do dia a dia (exemplo Go)
+* **Fluxo de desenvolvimento:** Formatação, linting, logs, build, entre outros.
+* **Padroniza o cotidiano:** Deixa explícito como o time opera na prática ao codar.
+
+### 5. Campos "auto-populated"
+* **Vêm do prompt:** O que você passa explicitamente é usado no documento.
+* **Padrão quando omitido:** Sem especificação, a IA assume **boas práticas comuns**.
+
+### 6. Stack como primeiro ponto de leitura
+* **Identificação rápida:** "É assim que trabalham, são essas bibliotecas, esses padrões."
+* **Base para o resto:** A partir da stack, seguem-se as demais seções — algumas aprofundadas, outras superficiais.
+* **Encaixe no dia a dia:** O importante é entender como cada peça se conecta ao trabalho real.

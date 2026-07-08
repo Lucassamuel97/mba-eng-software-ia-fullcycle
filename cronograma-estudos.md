@@ -119,7 +119,7 @@ Tempo total de estudo: 28 minutos e 2 segundos (28:02)
 ## 13/07/2026 (Segunda-feira)
 Tempo total de estudo: 22 minutos e 37 segundos (22:37)
 
-- [ ] Project Stack — 02:35
+- [x] Project Stack — 02:35
 - [ ] Documento como um todo e pre-commit — 07:11
 - [ ] Comando para geracao de guidelines - Parte 1 — 07:39
 - [ ] Comando para geracao de guidelines - Parte 2 — 05:12
