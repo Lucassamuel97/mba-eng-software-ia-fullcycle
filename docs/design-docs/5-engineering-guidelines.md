@@ -271,6 +271,8 @@ Esta aula percorre o **guideline Go do começo ao fim** — dos core principles 
 
 Esta aula apresenta o comando **`generate-development-guideline`**: informa-se a **linguagem** e **parâmetros livres** (ORM, web framework, database, test, log, validation…) para gerar o guideline. A grande pegadinha é o **tamanho** (1000–1500 linhas) — por isso o comando escreve **incrementalmente por apêndices**, para não estourar contexto/memória. A **Fase 1** interpreta os parâmetros (com auto-população dos padrões da linguagem) e monta um **JSON interno**; a **Fase 2** faz a **pesquisa** em docs oficiais e no ecossistema.
 
+> 🔌 **Prompt/comando do plugin** (outro repositório): [development-guidelines / guidelines-generate.md](https://github.com/Lucassamuel97/claude-plugins/blob/main/plugins/development-guidelines/commands/guidelines-generate.md)
+
 ---
 
 ### 1. Filosofia: flexibilidade na especificação
