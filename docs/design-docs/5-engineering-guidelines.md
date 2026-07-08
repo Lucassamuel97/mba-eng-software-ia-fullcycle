@@ -16,6 +16,8 @@
 
 - [Aula 7: Comando para geração de guidelines - Parte 2](#aula-7-comando-para-geração-de-guidelines---parte-2)
 
+- [Aula 8: Gerando guidelines na prática](#aula-8-gerando-guidelines-na-prática)
+
 
 ## Aula 1: Software Development Guidelines
 
@@ -358,3 +360,50 @@ Esta aula completa o comando: depois da pesquisa, uma **análise/planejamento** 
 * **Extenso e detalhado:** Muitos exemplos e um template final — mas é do tipo que se **gera uma vez** e não fica alterando.
 * **Portável:** Pode ser rodado em qualquer tipo de agente e funciona da mesma forma.
 * **Próximo passo:** Um exemplo rodando na prática para dar a ideia de uso.
+
+## Aula 8: Gerando guidelines na prática
+
+Esta aula mostra o comando **rodando de verdade** (no Claude Code, mas "comando é comando" — funciona em qualquer agente). O exemplo usa **PHP + Laravel + Postgres + PHPUnit**, e demonstra as fases na prática: **parsing da stack** (JSON interno), **auto-população** do que é padrão (Monolog, Composer), **exclusão** do que não é nativo (concorrência, benchmarks no PHP), **geração seção por seção** e a **poda final** para caber em ~1.500 linhas. A lição-chave: **instruções claras de autovalidação** são o que sustenta um agente rodando por muito tempo.
+
+---
+
+### 1. Comando portável entre agentes
+* **Exemplo no Claude Code:** Mas comando é comando, prompt é prompt — outros agentes dariam o mesmo resultado.
+* **Chamada:** `guidelines-generate` + linguagem + parâmetros.
+
+### 2. Parâmetros livres e criatividade
+* **Exemplo PHP:** `guidelines-generate php --framework=Laravel --database=Postgres --test=PHPUnit`.
+* **Pode ir além:** Incluir `--front-end=React|Next.js` — a IA extrai os parâmetros e encaixa tudo.
+* **Passar o que faz sentido:** Ex: para autenticação em Java, indicar qual pacote do Spring — mais clareza no guideline.
+
+### 3. Fase 0: parsing e configuração da stack
+* **JSON interno:** Registra linguagem PHP, framework Laravel, banco Postgres, teste PHPUnit.
+* **Notas de escopo:** Ex: "front-end frameworks estão fora do escopo do PHP".
+* **Ponto de partida:** A stack sai montada logo no início.
+
+### 4. Auto-população do padrão de mercado
+* **Preenche o não especificado:** Identifica itens do mundo PHP não passados — log com **Monolog** (padrão Laravel) e **Composer**.
+* **Aspecto valioso:** Mesmo sem você passar algo importante, o comando pesquisa e traz o **padrão de mercado**.
+* **Segue para research:** Depois busca em tudo o que está sendo trabalhado.
+
+### 5. Geração em fases e seleção de seções
+* **Não gera tudo de uma vez:** Ex: Fase 3.1 = seções 1 a 8 — evita estouro de memória e travamentos.
+* **Fundações primeiro:** Decide quais seções entram e **quais não entram**.
+* **Exclusão por linguagem:** PHP não tem concorrência nativa → sem concorrência, testes de carga ou benchmarks (o que não é nativo ou popular é excluído por padrão).
+* **Foco da aula:** Entender como o prompt faz a IA decidir o que pesquisar, o que incluir/excluir e como gerar a stack final.
+
+### 6. Poda final para caber no limite
+* **Ultrapassa 1.500 linhas:** Ao gerar, o documento cresce além do limite.
+* **Corte visível:** Remove trechos (verbosidade, código excessivo) enquanto mantém contexto completo sobre logs, erros etc.
+* **Revisão final:** Reavalia se o que foi colocado faz sentido, sempre **gravando e atualizando** o arquivo.
+* **Persistência:** Continua cortando e testando até se aproximar da meta de ~1.500 linhas.
+
+### 7. Autovalidação como chave de agentes duradouros
+* **Ponto mais crucial:** Deixar claro **como a IA deve validar** o próprio trabalho.
+* **Única forma de durar:** Instruções extremamente claras + estrutura de autoavaliação sustentam um agente rodando por muito tempo.
+* **Sem isso:** Simplesmente não funciona.
+
+### 8. Resultado e acesso ao material
+* **Documento pronto:** As guidelines de PHP são geradas ao final.
+* **Acesso completo:** Material, conteúdo e — principalmente — o **comando**.
+* **Adaptável:** Para ajustar no projeto atual ou em novos projetos.

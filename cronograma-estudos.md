@@ -127,5 +127,5 @@ Tempo total de estudo: 22 minutos e 37 segundos (22:37)
 ## 14/07/2026 (Terça-feira)
 Tempo total de estudo: 15 minutos e 17 segundos (15:17)
 
-- [ ] Gerando guidelines na prática — 08:30
+- [x] Gerando guidelines na prática — 08:30
 - [ ] Classificação de Documentos e Considerações finais — 06:47
