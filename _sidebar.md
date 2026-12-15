@@ -33,6 +33,9 @@
   - Templates — Guidelines
     - [Guideline de projeto (Go)](docs/design-docs/templates-guidelines/ex_guideline_go.md)
 
+- **Desenvolvimento em modo agente**
+  - [Módulo 1 — SDD - Fundamentos](docs/desenvolvimento-modo-agente/1-sdd-fundamentos.md)
+
 - **Referências**
   - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)
 

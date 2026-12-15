@@ -33,6 +33,10 @@ Este repositório reúne os materiais, resumos e exemplos de código do MBA em E
 - [Módulo 4 — Architecture Decision Record (ADR)](docs/design-docs/4-architecture-decision-record.md)
 - [Módulo 5 — Engineering Guidelines](docs/design-docs/5-engineering-guidelines.md)
 
+## Disciplina: Desenvolvimento em modo agente
+
+- [Módulo 1 — SDD - Fundamentos](docs/desenvolvimento-modo-agente/1-sdd-fundamentos.md)
+
 ## Referências
 
 - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)
