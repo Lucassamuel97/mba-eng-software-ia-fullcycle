@@ -145,7 +145,7 @@ Material e código-fonte:
 Tempo total de estudo: 24 minutos e 53 segundos (24:53)
 
 - [x] Introdução a SDD — 03:38
-- [ ] 3 níveis do SDD — 08:20
+- [x] 3 níveis do SDD — 08:20
 - [ ] Pontos importantes sobre SDD — 07:39
 - [ ] Limites de SDD com Harness — 05:16
 

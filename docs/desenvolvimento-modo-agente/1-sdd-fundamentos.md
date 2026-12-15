@@ -4,6 +4,8 @@
 
 - [Aula 1: Introdução a SDD](#aula-1-introdução-a-sdd)
 
+- [Aula 2: 3 níveis do SDD](#aula-2-3-níveis-do-sdd)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -52,3 +54,59 @@ Aula de **abertura** da disciplina. Apresenta o **Spec-Driven Development (SDD)*
 * **O que degrada o resultado:** Ambiguidade, excesso de liberdade na interpretação e falta de consistência entre documentos.
 * **Por que entender as dores:** Ajuda a antecipar problemas antes da execução e a adaptar a abordagem ao ambiente de trabalho.
 * **Resultado:** Um processo menos dependente de tentativa e erro.
+
+## Aula 2: 3 níveis do SDD
+
+Esta aula coloca a especificação como **fonte da verdade** e apresenta os **três níveis** em que ela pode participar do desenvolvimento: **Spec First** (vem antes do código, mas não continua viva), **especificação ancorada ao código** (permanece junto do código e é validada por testes) e **Spec as Source** (único lugar de edição, com o código sempre regenerado). O recado final: o avanço do SDD **não é binário** — é um aumento progressivo do papel da especificação na produção do software.
+
+---
+
+### 1. Especificação como fonte da verdade
+* **Referência principal:** Em SDD, a especificação é usada para **gerar e validar** o software.
+* **Contrato explícito:** O comportamento esperado deixa de ser documentação secundária e vira um contrato entre produto e desenvolvimento.
+* **Centralidade operacional:** A spec não apenas orienta o trabalho; também é o critério para verificar se o código gerado corresponde ao que foi pedido.
+* **Em ambientes com IA:** Exige mais contexto, mais restrições e menos ambiguidade.
+
+### 2. Os três níveis em resumo
+
+| Nível | Papel da especificação | Ponto de atenção |
+| --- | --- | --- |
+| **Spec First** | Vem antes do código e orienta a geração inicial | Depois da entrega, deixa de participar do ciclo do sistema |
+| **Ancorada ao código** | Permanece junto do código e é validada por testes ao longo do tempo | Manter as specs vivas e coerentes é difícil |
+| **Spec as Source** | É o único lugar de edição; o código é sempre regenerado a partir dela | Exige um processo que tolere regeneração frequente |
+
+### 3. Spec First
+* **Spec antes do código:** A especificação vem primeiro, mas **não continua viva** durante a evolução do projeto.
+* **Onde serve bem:** Protótipos, tarefas isoladas ou a implementação de uma feature específica — pedir à IA algo pontual com escopo claro.
+* **Ganho:** Começar com intenção explícita e reduzir improviso na geração inicial.
+* **Limitação:** Depois da entrega daquela parte, a especificação deixa de participar do ciclo contínuo do sistema.
+
+### 4. Especificação ancorada ao código
+* **Spec junto do código:** A especificação permanece no projeto e é **validada por testes** ao longo do tempo.
+* **Bundle de documentação:** Deixa de ser apenas insumo de partida e passa a acompanhar a evolução do sistema, **feature por feature**.
+* **Linha do tempo legível:** Registra decisões e dependências, o que ajuda a IA a entender o contexto acumulado em vez de operar sobre pedidos isolados.
+* **Ciclo contínuo:** É o ponto em que especificação, implementação e validação começam a formar um ciclo.
+
+### 5. Desafios de manter especificações vivas
+* **Por que é difícil:** Projetos mudam de direção, decisões são revistas e documentos podem se contradizer com o tempo.
+* **Perfeição é irrealista:** Exigir documentação totalmente livre de ambiguidades não é viável.
+* **O que vale preservar:** Histórico, sequência de features e relações de dependência.
+* **Efeito na IA:** Quanto melhor ela enxerga a trajetória do sistema, melhor infere a intenção e produz mudanças coerentes.
+
+### 6. Granularidade e inferência dos modelos
+* **Menos detalhamento extremo:** A evolução dos modelos reduz a necessidade de detalhar tudo em toda documentação.
+* **Inferência com contexto:** A IA já preenche lacunas, desde que exista contexto suficiente e uma trilha consistente do projeto.
+* **A spec não some:** Muda apenas o ponto ótimo entre detalhar tudo e confiar parcialmente na capacidade do modelo.
+* **Objetivo mantido:** Manter a especificação atrelada ao ciclo do sistema, sem escrever documentos excessivos sem retorno prático.
+
+### 7. Spec as Source
+* **Único lugar de edição:** A especificação é a fonte, e o código é **sempre regenerado** a partir dela.
+* **Sem edição manual no fluxo normal:** Para mudar o sistema, muda-se a especificação.
+* **Vantagem:** Máxima consistência entre a intenção declarada e a implementação produzida.
+* **Exigência alta:** O processo precisa tolerar regeneração frequente e minimizar ajustes fora da especificação.
+
+### 8. Limites práticos do modelo total
+* **Ainda distante:** A forma mais rígida de Spec as Source parece distante ou, pelo menos, menos literal do que a formulação ideal sugere.
+* **O que já é comum:** Reduzir drasticamente a escrita manual de código e deixar para humanos apenas ajustes periféricos, como configurações ou correções pontuais fora da lógica principal.
+* **Transição real:** Programar deixa de significar escrever cada `if` manualmente e passa a significar controlar **intenção, contexto e restrições**.
+* **Não é binário:** O avanço do SDD acontece como aumento progressivo do papel da especificação na produção do software.
