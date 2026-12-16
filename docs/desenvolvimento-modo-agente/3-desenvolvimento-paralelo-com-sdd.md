@@ -10,6 +10,8 @@
 
 - [Aula 4: Arquitetura do orquestrador para economia de tokens](#aula-4-arquitetura-do-orquestrador-para-economia-de-tokens)
 
+- [Aula 5: Desafios do desenvolvimento paralelo](#aula-5-desafios-do-desenvolvimento-paralelo)
+
 
 ## Aula 1: Integração entre features
 
@@ -203,3 +205,78 @@ Quando cada subagente explora o codebase por conta própria, o sistema paga vár
 * **Paralelismo não basta:** Executar comandos em paralelo não é suficiente quando o objetivo é construir workflows confiáveis para uso real.
 * **Ganho relevante:** Entender por que a arquitetura foi montada de determinada forma, quais custos ela evita e quais limitações ela contorna.
 * **O que isso permite:** Escolher frameworks com critério ou montar uma orquestração própria, ajustada ao contexto da equipe e da empresa.
+
+## Aula 5: Desafios do desenvolvimento paralelo
+
+Com dependências e contratos organizados, o problema passa a ser **operacional**: como vários agentes trabalham ao mesmo tempo sem se atrapalhar. A aula percorre os pontos de disputa (**portas, banco de dados, variáveis de ambiente e arquivos**), mostra o que o **Docker** resolve e onde ele para, e reforça que **SDD não é automação total**. A resposta prática combina **guidance mínimo**, parametrização por feature e **observabilidade** da execução.
+
+---
+
+### 1. Mudança de regime no desenvolvimento paralelo
+* **Novo problema de engenharia:** Depois de organizar dependências e contratos entre features, surgem restrições operacionais do ambiente: portas, banco de dados, variáveis de ambiente e conflitos de arquivos.
+* **Pergunta central:** Deixa de ser apenas "o que implementar" e passa a ser "como múltiplos agentes conseguem trabalhar ao mesmo tempo sem se atrapalhar".
+* **Consequência:** O workflow deixa de ser linear e passa a exigir infraestrutura mínima de coordenação.
+
+### 2. Infraestrutura mínima para agentes paralelos
+* **Falhas elementares:** Trabalho paralelo sem preparação tende a falhar por causas básicas.
+* **Contexto operacional necessário:** O agente precisa saber quais portas usar, qual banco instanciar, quais variáveis de ambiente estão disponíveis e quais restrições do ambiente local respeitar.
+* **Sem isso:** Cada execução passa a disputar os mesmos recursos da máquina hospedeira.
+* **Parte do sistema:** Em SDD, essa preparação integra o sistema de trabalho e não é um detalhe periférico.
+
+### 3. Conflito de portas no ambiente local
+* **Gargalo imediato:** Aparece quando múltiplas features precisam subir aplicação, banco e testes end-to-end na mesma máquina.
+* **Exemplo:** Um `Postgres` em `5432` e um app em `3000` funcionam bem isoladamente, mas não escalam quando execuções simultâneas tentam reutilizar os mesmos endpoints locais.
+* **Antes do merge:** O problema já bloqueia build, teste e navegação manual.
+* **Exigência:** Paralelismo real pede estratégia explícita de alocação ou isolamento de portas.
+
+### 4. Variáveis de ambiente e handoff de segredos
+* **Credenciais e configuração:** São necessárias em features com integrações externas, como uma chave da OpenAI para transcrição de vídeos.
+* **Existir não basta:** É preciso decidir como o agente vai receber a variável sem depender de intervenção manual ambígua.
+* **Formas de handoff:** Variáveis do host, arquivos de configuração ou convenções do ambiente, desde que o mecanismo seja previsível.
+* **Risco:** Se o agente não sabe de onde vem a configuração, ele falha antes de chegar à lógica da feature.
+
+### 5. Parametrização de execução por feature
+* **Parâmetros próprios:** Cada execução paralela precisa de portas, nome de banco, configuração de ambiente e regras de inicialização.
+* **O que evita:** Que duas implementações assumam, implicitamente, o mesmo espaço operacional.
+* **Menos comportamento acidental:** Decisões de infraestrutura viram entrada explícita do processo.
+* **Ambiente declarativo:** Em vez de depender de suposições do agente, o ambiente declara como cada feature deve subir e testar.
+
+### 6. Conflitos de arquivos e merges inevitáveis
+* **Tempos diferentes não eliminam colisões:** A primeira feature que termina pode integrar sem atrito, mas as seguintes tendem a encontrar arquivos já alterados e merges mais difíceis.
+* **Problema estrutural:** Não é excepcional; faz parte do desenvolvimento paralelo.
+* **Como tratar:** Conflito é custo esperado, não acidente raro, e precisa de estratégia de revisão e integração.
+
+### 7. SDD não é automação total
+* **Sem autonomia completa:** Não basta disparar um comando e esperar features prontas e integradas.
+* **Software muda no caminho:** Precisa de revisão, sofre desvios durante a implementação e pode exigir mudança de decisão mesmo com PRD previamente definido.
+* **Papel do agente:** Acelerar a execução dentro de um ecossistema controlado, não substituir o julgamento técnico contínuo.
+* **Supervisão:** Quanto mais paralelo o processo, mais importante ela fica.
+
+### 8. Harness built-in e comportamento do agente
+* **Não resolve sozinho:** O ambiente pode oferecer um harness built-in, como no Claude Code, mas isso não basta para a operação paralela.
+* **Parte decisiva:** O comportamento induzido no agente: quais instruções ele segue, como relata resultados e quais limites operacionais respeita.
+* **Caminho prático:** Em vez de customizar toda a plataforma, definir guidance mínimo no `CLAUDE.md` e em skills específicas.
+* **Efeito:** Mantém o foco na especificação, mas reduz ambiguidade na execução.
+
+### 9. Docker como mecanismo de isolamento
+* **Isolamento por container:** Docker isola processos, dependências e serviços, o que reduz boa parte do atrito.
+* **Na prática:** Evita que o `Postgres` de uma feature interfira no de outra e permite normalizar ambientes com stacks diferentes, como versões distintas de Node, Python ou Go.
+* **Ganho principal:** Não é conveniência, e sim previsibilidade operacional.
+* **Independência:** Em desenvolvimento paralelo, isolamento preserva a independência entre execuções simultâneas.
+
+### 10. Limites do isolamento com containers
+* **Onde falha:** Containers não eliminam todos os problemas, especialmente com teste visual ou acesso manual pelo host.
+* **Mapeamento de portas:** Se várias aplicações expõem internamente a porta `3000`, ainda é preciso mapeá-las para o computador local, que não pode reutilizar a mesma porta externa de forma ingênua.
+* **Borda com o host:** A fronteira entre container e máquina hospedeira continua exigindo coordenação.
+* **Ponto fraco:** Esse detalhe costuma virar o calcanhar de Aquiles do fluxo.
+
+### 11. Estratégia dependente do ecossistema
+* **Sem fórmula única:** Monorepo, múltiplos repositórios, front-end e back-end separados ou dezenas de microserviços em um teste end-to-end mudam completamente a natureza do problema.
+* **O que permanece constante:** A necessidade de **awareness**: entender que o ambiente impõe restrições próprias e que o agente precisa sobreviver dentro delas.
+* **Origem da solução:** Ela nasce da topologia do sistema, não de uma receita universal.
+
+### 12. Guidance mínimo e observabilidade da execução
+* **Complemento à especificação:** Uma forma prática de reduzir incerteza é somar guidance operacional e exigir um relatório de execução do agente.
+* **Para que serve o relatório:** Identificar o que deu certo, o que falhou e em que ponto o ambiente interferiu no desenvolvimento da feature.
+* **Sem microgerenciar:** A ideia não é controlar cada passo, mas tornar o processo observável o suficiente para corrigir desvios.
+* **Peso em paralelo:** Visibilidade operacional vale tanto quanto capacidade de geração.
