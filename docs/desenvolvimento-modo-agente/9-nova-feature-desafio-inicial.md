@@ -6,6 +6,8 @@
 
 - [Aula 2: Assets estáticos e problemas relacionados no contrato](#aula-2-assets-estáticos-e-problemas-relacionados-no-contrato)
 
+- [Aula 3: Geração de script de assets](#aula-3-geração-de-script-de-assets)
+
 
 ## Aula 1: Organizando documentações
 
@@ -118,3 +120,53 @@ O `contract.md` também descreve a **infraestrutura mínima de teste**, e a difi
 * **Em software de IA:** Não é aceitável pedir que a IA crie datasets aleatórios sem critérios, porque o teste deixa de ser confiável e reproduzível.
 * **No upload de vídeo:** Validar formato, codec e limite de tamanho exige exemplos concretos que satisfaçam essas condições.
 * **Síntese:** O contrato define a necessidade; a engenharia define a estratégia operacional para cumpri-la.
+
+## Aula 3: Geração de script de assets
+
+Esta aula cria o **script avulso** que gera o vídeo de 2 GB sob demanda, usando um **arquivo esparso** produzido com `dd`. Mostra como conferir o resultado comparando `ls` e `du` e aponta o **limite da técnica** quando o upload realmente acontece. O script passa a integrar o **harness**: é registrado em `AGENTS.md` e fica no **branch da feature**, separado da documentação estável em `main`.
+
+---
+
+### 1. Fixtures grandes fora do controle de versão
+* **Arquivos pequenos:** Podem ser versionados sem custo relevante.
+* **Vídeo de 2 GB:** Introduz problemas de repositório, sincronização e armazenamento.
+* **Solução:** Manter apenas os artefatos leves no controle de versão e gerar o arquivo grande sob demanda.
+* **Ganho:** Preserva a reprodutibilidade dos testes sem inflar o projeto com binários desnecessários.
+
+### 2. Script avulso como parte da especificação da feature
+* **Inputs no contrato:** Quando a feature depende de inputs estáticos específicos, eles precisam aparecer no contrato técnico da implementação.
+* **Exigência nova:** Além de samples menores e referências de thumbnail, surge um script separado para gerar `oversize-video.mp4` fora do repositório.
+* **Papel do script:** Vira parte do setup operacional da feature, não apenas um detalhe de infraestrutura.
+
+### 3. Arquivo esparso com `dd`
+* **O que é:** Um arquivo esparso representa um tamanho lógico grande sem ocupar blocos proporcionais em disco.
+* **Como criar:** Com `dd` e `seek`, o tamanho reportado é de 2 GB, embora o consumo físico seja próximo de zero.
+* **Utilidade:** Testar validações baseadas em metadado de tamanho sem armazenar um vídeo real desse porte.
+
+### 4. `ls` versus `du` na validação do resultado
+* **O que distinguir:** A verificação do arquivo oversized depende de separar tamanho aparente de uso real em disco.
+* **`ls -lh`:** Mostra o tamanho lógico do arquivo.
+* **`du -h`:** Mostra os blocos efetivamente alocados no file system.
+* **O que a diferença confirma:** O script gerou um artefato grande para o sistema, mas barato para o disco.
+
+### 5. Limite da técnica no upload real
+* **O que resolve:** O problema de armazenamento local.
+* **O que não resolve:** O custo de transmissão quando o upload realmente ocorre.
+* **Por quê:** Se a aplicação valida o tamanho a partir do fluxo enviado, os dados ainda precisam trafegar como stream para que o servidor observe o metadado e processe a entrada.
+* **Conclusão:** A técnica é excelente para fixture local, mas exige atenção ao comportamento do pipeline de upload.
+
+### 6. Harness para agentes em domínio específico
+* **Harness neste contexto:** Conjunto de instruções, scripts e referências que evita que o agente fique perdido durante a implementação.
+* **O que muda:** A documentação e o fluxo técnico já definidos são estendidos com um script operacional que o agente executa quando precisa de um arquivo acima de 2 GB.
+* **Sem esse suporte:** A automação tende a falhar justamente nas partes menos triviais do domínio.
+
+### 7. Registro do script em `AGENTS.md`
+* **Criar não basta:** O agente precisa saber que o script existe e quando usá-lo.
+* **Onde documentar:** O caminho do gerador da fixture oversized entra, de forma curta e objetiva, em `AGENTS.md` ou no arquivo equivalente usado pelo ambiente.
+* **Efeito:** A anotação transforma conhecimento implícito em instrução executável para testes futuros.
+
+### 8. Separação entre `main` e branch da feature
+* **Em `main`:** Pode ser publicada a documentação consolidada.
+* **No branch da feature:** Permanecem isolados os scripts e as mudanças de implementação.
+* **Ganho:** Reduz ruído no histórico principal e deixa claro o que é especificação estável e o que ainda está em desenvolvimento.
+* **Na fixture oversized:** A ideia e o contrato podem entrar antes, mas a materialização técnica fica restrita ao branch `feature-03`.
