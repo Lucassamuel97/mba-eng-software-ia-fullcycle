@@ -8,6 +8,8 @@
 
 - [Aula 3: Waves e consolidação de resultados](#aula-3-waves-e-consolidação-de-resultados)
 
+- [Aula 4: Entendendo tmux](#aula-4-entendendo-tmux)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -145,3 +147,42 @@ Executar por wave não significa disparar tudo de uma vez: o parâmetro `max-par
 * **O que melhora o resultado:** Amarrar contratos, especificações, planos, organização de portas e scripts de inicialização ao processo local.
 * **Papel das ferramentas:** Claude Code, Codex ou Gemini podem oferecer peças do fluxo, mas a consistência operacional depende do harness customizado que as integra ao contexto do time.
 * **Papel da skill:** Funciona como cola arquitetural do processo, não como solução universal por comando único.
+
+## Aula 4: Entendendo tmux
+
+O **TMUX** é um **multiplexador de terminal** que organiza execuções em **sessões, janelas e painéis**, o que permite mapear uma wave diretamente para o terminal. Além da organização, ele oferece **persistência**: os processos continuam vivos mesmo se a sessão interativa do usuário cair. Isso sustenta o Implement and Evaluate TMUX e reforça a ideia de **delegação** sem dependência de uma conexão contínua.
+
+---
+
+### 1. TMUX como multiplexador de terminal
+* **O que é:** Uma ferramenta que organiza múltiplos contextos de execução dentro de uma mesma estrutura, usando sessões, janelas e painéis.
+* **Problema que resolve:** Em workflows paralelos, é comum perder o controle de qual terminal está executando cada processo.
+* **Ganho:** Em vez de execuções espalhadas em várias abas soltas, o ambiente passa a ter uma hierarquia explícita e previsível.
+
+### 2. Sessões, janelas e painéis na organização da wave
+* **Sessão:** É o contêiner principal da execução e representa a wave.
+* **Janela:** Cada uma pode representar uma unidade de trabalho, como uma feature específica ou um dashboard de acompanhamento.
+* **Painel:** Usado quando é necessário subdividir tarefas internas.
+* **Ganho:** Não é apenas visual; a estrutura reduz confusão operacional e facilita a inspeção.
+
+### 3. Aplicação no Implement and Evaluate TMUX
+* **Ponto novo:** Não é o paralelismo em si, mas a infraestrutura que o sustenta com segurança operacional.
+* **Como funciona:** A skill executa várias features ao mesmo tempo, cada uma com seu próprio Claude, worktree, logs e processos.
+* **Papel do TMUX:** Fornece o espaço onde essas execuções ficam separadas e observáveis.
+* **Sem essa camada:** A coordenação rapidamente degrada em múltiplas abas difíceis de rastrear.
+
+### 4. Persistência de processos após desconexão
+* **Principal diferença prática:** Os processos continuam vivos mesmo quando a sessão interativa do usuário é interrompida ou desacoplada.
+* **Por que é essencial:** Várias features podem estar implementando, avaliando, corrigindo, testando e tentando abrir PRs em paralelo, e uma interrupção acidental na sessão principal não deve encerrar todo esse trabalho.
+* **Novo papel do terminal:** Deixa de ser apenas interface de visualização e passa a ser também um mecanismo de continuidade operacional.
+
+### 5. Isolamento entre sessão principal e execuções delegadas
+* **O que a sessão principal do Claude faz:** Inicia a sessão do TMUX, dispara as janelas dos times e depois apenas acompanha o progresso.
+* **Sem dependência rígida:** Se a sessão principal cair, as execuções delegadas continuam dentro do TMUX e podem ser inspecionadas depois.
+* **Delegação:** Agentes não devem depender de uma conexão contínua do operador para concluir o trabalho.
+
+### 6. Exemplo estrutural de uma wave no terminal
+* **Sessão:** `IAET Wave 3` representa a wave.
+* **Janelas:** `Dashboard` centraliza o acompanhamento, e outras janelas representam features como `03`, `05` e `07`.
+* **Painéis:** Cada janela ainda pode ser dividida para observar subprocessos ou etapas complementares.
+* **Ganho:** O estado da execução fica legível e recuperável, mesmo com muitas tarefas concorrentes.
