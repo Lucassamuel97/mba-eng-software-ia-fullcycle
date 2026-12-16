@@ -20,6 +20,8 @@
 
 - [Aula 9: Agentes com Cursor](#aula-9-agentes-com-cursor)
 
+- [Aula 10: PR e próximos passos](#aula-10-pr-e-próximos-passos)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -540,3 +542,43 @@ O **Cursor** reúne IDE e superfície agentiva no mesmo workspace, e o resultado
 * **Peça que falta:** Evita instalações improvisadas, mudanças colaterais e escolhas implícitas de ferramenta.
 * **Menos variabilidade:** Cada plataforma e cada modelo têm peculiaridades; o harness transforma expectativas em execução reproduzível.
 * **De conveniência a requisito:** Quando o agente recebe liberdade demais, o harness passa a ser condição de confiabilidade.
+
+## Aula 10: PR e próximos passos
+
+Encerrar uma feature vai além do **merge da PR**: exige sincronizar a `main`, remover só a branch certa e preservar **evidências de teste**. A aula também mostra o descarte de **artefatos fora do escopo** gerados pelo agente. Por fim, apresenta a **feature 3** (`video upload`) como ponto de transição do fluxo sequencial para o **desenvolvimento paralelo** orientado por dependências.
+
+---
+
+### 1. Fechamento seguro da feature antes de avançar
+* **Mais que merge:** O fluxo correto inclui confirmar o estado da branch principal com `git checkout main` e `git pull`.
+* **Remoção específica:** Apaga-se apenas a branch local que já foi integrada.
+* **O que o cuidado evita:** Apagar branches ainda úteis, especialmente quando existem outras linhas de trabalho abertas no repositório.
+* **Risco com agentes:** Comandos vagos para deletar branches podem ser interpretados de forma ampla demais.
+
+### 2. Estado da sessão e rastreabilidade de validação
+* **Histórico inconsistente:** Mesmo com test plan e sessões de agente, o registro de validação pode se perder quando a sessão é limpa ou trocada.
+* **Sintoma:** O sistema pode indicar que nenhum teste foi executado, ainda que uma execução anterior tenha ocorrido em outra sessão.
+* **O que isso mostra:** O trabalho feito não é invalidado, mas a rastreabilidade depende do contexto ativo da sessão, e não apenas do estado do código.
+* **Como resolver:** Preservar as evidências de teste de forma observável na PR ou em artefatos persistentes.
+
+### 3. Remoção de artefatos gerados fora do objetivo
+* **Nem tudo fica:** Nem todo código ou estrutura criada pelo agente deve ser mantido.
+* **Exemplo:** A pasta `e2e`, gerada automaticamente com testes Playwright, foi removida porque não fazia parte do objetivo imediato da etapa.
+* **Critério de permanência:** O agente pode propor caminhos tecnicamente plausíveis, mas o que vale é o alinhamento com o plano da feature.
+* **Em SDD:** Especificação e escopo valem mais do que iniciativa não solicitada do agente.
+
+### 4. Feature 3 como ponto de transição arquitetural
+* **Mais que uma entrega sequencial:** A feature 3, `video upload`, é pré-requisito para uma etapa posterior em que múltiplas frentes poderão avançar em paralelo.
+* **Implementação isolada:** Quando outras features dependem estruturalmente de uma, implementá-la sozinha reduz bloqueios e prepara o repositório para paralelismo real.
+* **Ganho:** Não está só na funcionalidade, mas na liberação de uma nova topologia de trabalho.
+
+### 5. Desenvolvimento paralelo orientado por dependências
+* **Momento da virada:** Depois do fluxo sequencial das primeiras features, o avanço está em identificar quando o grafo de dependências permite executar itens simultaneamente, citado como `Wave 3`.
+* **Fim da fila linear:** O projeto passa a explorar a independência entre features para distribuir a implementação em paralelo.
+* **Papel do SDD:** A especificação explicita dependências, fronteiras e critérios suficientes para cada frente evoluir com menos ambiguidade.
+
+### 6. Uso do agente para acelerar etapas intermediárias
+* **Sem acompanhar cada passo:** Nem toda feature precisa disso quando o objetivo principal é destravar a próxima fase do projeto.
+* **Escolha de throughput:** Pedir ao agente que implemente a feature 3 até deixá-la pronta reduz o tempo de observação manual e concentra a atenção humana na mudança de estratégia do projeto.
+* **Quando faz sentido:** Quando a feature é necessária como fundação para ondas paralelas de desenvolvimento.
+* **Mudança de foco:** Sai da execução detalhada de uma única entrega e vai para a preparação do sistema de trabalho.
