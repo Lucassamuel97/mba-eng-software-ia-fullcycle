@@ -22,6 +22,8 @@
 
 - [Aula 10: Interagindo com a Skill](#aula-10-interagindo-com-a-skill)
 
+- [Aula 11: Entendendo o PRD gerado](#aula-11-entendendo-o-prd-gerado)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -534,3 +536,67 @@ Esta aula mostra a **PRD Writer em uso**, com o projeto **VideoMax** como exempl
 * **Duração variável:** A entrevista pode se estender, porque a profundidade do PRD depende da granularidade aceita pelo autor.
 * **Novas rodadas:** Categorias, tags, regras mistas e outros detalhes abrem refinamentos enquanto houver ambiguidade relevante.
 * **Na prática:** É um ciclo de esclarecimento até o documento ter precisão suficiente para orientar o desenvolvimento.
+
+## Aula 11: Entendendo o PRD gerado
+
+Esta aula ensina a **ler o PRD** do VideoMax como um mapa do comportamento do produto, e não só como a descrição de uma ideia. Percorre escopo, personas, user stories, features, erros, dependências e **out of scope**, mostrando o que cada seção restringe na implementação. Termina nos **critérios de aceitação**, que validam cada feature e também a **integração entre elas**.
+
+---
+
+### 1. PRD como leitura operacional do produto
+* **Para que serve:** Organizar o sistema em partes que podem ser **implementadas e validadas**.
+* **Como ler:** Como um mapa de comportamento do produto.
+* **VideoMax no PRD:** Plataforma web privada, em single-user mode, com contas isoladas, upload de vídeos, transcrição por IA, sumarização e busca no conteúdo transcrito.
+* **O que já fica definido:** Escopo, fluxo principal e responsabilidades, sem decisões técnicas detalhadas.
+
+### 2. Escopo funcional do VideoMax
+* **Quem atende:** Usuários que querem armazenar vídeos próprios e extrair valor deles por transcrição e resumo.
+* **Fluxo principal:** Upload por drag and drop, processamento em background com validação, transcrição com OpenAI Whisper, sumarização com GPT-4 Nano e entrega do resultado ao usuário.
+* **Segundo eixo funcional:** Uma área administrativa separada, além da jornada do usuário comum.
+* **Por que importa:** Define o que o sistema precisa entregar antes de qualquer decomposição em tarefas.
+
+### 3. Personas e perfil de uso como restrições de produto
+* **Mais que marketing:** As personas impõem restrições concretas à experiência.
+* **Interface:** Uso em desktop ou laptop, sem prioridade para mobile, com visual clean e minimalista.
+* **Espera de alguns minutos pela transcrição:** Informa que o processamento é **assíncrono** e que a experiência precisa acomodar latência real.
+* **Benefício:** Evita que a implementação otimize o aspecto errado.
+
+### 4. User stories como descrição da interação
+* **Ponto de vista:** De quem usa o sistema, ou do próprio sistema quando a ação é automática.
+* **Sequência de interação:** Ver a landing page, criar conta, fazer login, enviar vídeo, acompanhar o processamento, organizar a biblioteca e consumir o resultado.
+* **"Como usuário" × "como sistema":** A segunda forma marca uma automação de backend, como validação, transcrição, sumarização e retry.
+* **Utilidade:** Separa a interface visível do comportamento interno obrigatório.
+
+### 5. Features e capacidades não são a mesma coisa que stories
+* **Story:** Expressa intenção e experiência.
+* **Feature:** Agrupa as capacidades necessárias para tornar essa intenção executável.
+* **Exemplo:** Uma landing page pode exigir rota pública, nome do produto, supporting paragraph, CTA e link de login, mesmo que a story pareça simples.
+* **Por que separar:** Transforma a expectativa em **capacidades observáveis**, em vez de um bloco vago, sem cair em especificação técnica de baixo nível.
+
+### 6. Experiência esperada e tratamento de erro
+* **Complemento da feature:** Explicita o que o usuário deve conseguir perceber durante o uso.
+* **Exemplo na autenticação:** Não basta existir login; são necessários erros adequados para credenciais inválidas, conta duplicada e senha fraca.
+* **Contrato de comportamento:** O PRD deixa de ser uma lista de telas.
+* **Em produtos guiados por IA:** Essa clareza pesa ainda mais, porque respostas genéricas tendem a omitir bordas e falhas operacionais.
+
+### 7. Dependências entre features no fluxo de upload
+* **Não é detalhe secundário:** O path do vídeo produzido por uma feature é consumido por processamento, transcrição e exibição posterior na library.
+* **Se a ligação não for explícita:** Cada parte pode ser implementada isoladamente e o sistema ainda falhar como produto integrado.
+* **O que registrar:** O que cada feature faz e também **o que ela fornece** para as demais.
+
+### 8. Out of scope como mecanismo de contenção
+* **Não é decorativo:** Restringe o espaço de decisão da implementação.
+* **Efeito:** Reduz a deriva de escopo e evita que a IA ou a equipe adicionem comportamentos não solicitados.
+* **Em geração assistida:** O modelo tende a completar lacunas com suposições plausíveis, mas indevidas.
+* **Regra:** Delimitar ausências é tão importante quanto listar funcionalidades.
+
+### 9. Diagrama de dependências e prioridade
+* **Visão de execução:** Mostra o que pode ser feito em paralelo, o que vem antes e a prioridade relativa entre as features.
+* **Ganho:** Reduz o risco de desenvolvimento fora de ordem e ajuda a identificar foundations implícitas.
+* **Com múltiplos agentes ou frentes:** É um artefato de **coordenação**, não apenas de documentação.
+
+### 10. Critérios de aceitação por feature e entre features
+* **Contrato mínimo:** Permite afirmar que uma feature funciona de fato.
+* **Cross-feature integration:** Os critérios também verificam se uma feature se conecta corretamente à outra.
+* **Lacuna que isso fecha:** Landing page, autenticação, upload e library existirem separadamente sem formar uma jornada contínua.
+* **Em SDD:** Essa camada transforma a especificação em **referência operacional** para desenvolvimento e verificação.
