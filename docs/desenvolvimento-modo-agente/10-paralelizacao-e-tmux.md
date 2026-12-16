@@ -14,6 +14,8 @@
 
 - [Aula 6: Trabalhando com multi-sessão na prática](#aula-6-trabalhando-com-multi-sessão-na-prática)
 
+- [Aula 7: Resultado da execução](#aula-7-resultado-da-execução)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -301,3 +303,59 @@ Na prática, a **wave 3** é disparada como uma unidade, com F04, F07 e F12 inic
 * **Onde ajustar:** Quando uma execução falha, valida mal ou interpreta incorretamente a especificação, a correção deve acontecer nas instruções, na documentação e no próprio harness, não apenas na tentativa seguinte.
 * **Mudança de mentalidade:** Em vez de agir como "babá de IA" em cada feature, melhora-se o sistema que orienta todas elas.
 * **Efeito cumulativo:** Separar em waves, consolidar a observação no tmux e revisar o harness cria um processo cada vez mais forte.
+
+## Aula 7: Resultado da execução
+
+Esta aula ensina a ler o **resultado consolidado da wave**: ciclos por feature, PR criada, worktrees removidas ou preservadas e anomalias como o **soft fail**. Mostra também o que sustenta a execução por trás dos painéis, com **scripts**, arquivos auxiliares e o **dispatcher** encerrando sessões. Por fim, discute **quando vale paralelizar** e por que a velocidade depende de **revisão consciente** e **harness forte**.
+
+---
+
+### 1. Leitura do resultado consolidado da wave
+* **O que mostra:** Quais features foram executadas, quantos ciclos cada uma precisou e qual foi o desfecho operacional da execução.
+* **Apenas um ciclo:** Indica que a feature passou por implementação e avaliação sem exigir novas tentativas.
+* **Ganho:** Reduz a necessidade de inspecionar cada sessão individualmente e concentra a decisão no nível da wave.
+
+### 2. PR criada e limpeza automática do ambiente local
+* **Após o sucesso:** Quando a execução termina bem e uma PR é criada, a skill pode remover automaticamente worktrees e branches locais associados àquela wave.
+* **`WorkTree Preserves` vazio:** Indica que nada precisou ser preservado para inspeção posterior.
+* **Por que limpar:** Com o resultado já publicado no GitHub, manter artefatos locais deixa de ser necessário na maioria dos fluxos.
+
+### 3. Preservação de worktrees em caso de falha
+* **Tendência:** Se a execução falha, trava ou não conclui corretamente, as worktrees são preservadas para análise posterior, em vez de apagadas.
+* **Ganho:** Mantém o estado do ambiente onde o problema ocorreu, o que facilita depuração, revisão de arquivos e retomada manual.
+* **Valor operacional:** Não está apenas em saber que houve falha, mas em manter evidência suficiente para investigar a causa.
+
+### 4. Overrides, timeout e status operacional
+* **`overrides applied` e `team timeout`:** Registram ajustes e condições de execução que influenciam o comportamento dos times paralelos.
+* **Papel desses campos:** Não são o foco principal do resultado, mas ajudam a contextualizar por que uma wave terminou de determinada forma.
+* **Dado crítico:** Continua sendo o status consolidado da wave, que informa se o fluxo avançou com sucesso, exigiu intervenção ou deixou resíduos para análise.
+
+### 5. Soft fail com `idle stuck claude TUI`
+* **O que é um `soft fail`:** Uma anomalia operacional que não impediu o sucesso funcional da wave.
+* **`idle stuck claude TUI`:** Os times concluíram o trabalho e a PR foi aberta, mas a interface interativa do Claude não encerrou sozinha ao final do `Implement and Evaluate`.
+* **O que isso mostra:** Sucesso de entrega e encerramento limpo de sessão são preocupações relacionadas, porém distintas.
+
+### 6. Encerramento forçado das sessões pelo dispatcher
+* **Como funciona:** Quando processos interativos permanecem abertos após a conclusão, o dispatcher pode enviar `/exit` para encerrar cada painel finalizado.
+* **O que evita:** Sessões zumbis consumindo terminal, confundindo status ou permanecendo indefinidamente em execução aparente.
+* **Coordenação central:** Aparece aqui como controle de ciclo de vida dos processos, não apenas como disparo inicial da execução.
+
+### 7. Arquivos auxiliares e diretórios temporários da wave
+* **Para que servem os arquivos:** Sustentar o dashboard, rastrear status e parametrizar a execução de uma wave específica.
+* **Diretório `.wave-<nome>`:** Fica dentro de `WorkTrees` e não representa uma feature de negócio, mas infraestrutura operacional do fluxo.
+* **O que conectam:** Scripts, estado de execução, portas, serviços e observabilidade em uma estrutura única.
+
+### 8. Papel dos scripts no `Implement Evaluate Tmux`
+* **O que os scripts suportam:** Dashboard, inspeção de portas, visualização de serviços e gerenciamento dos times em paralelo.
+* **Por trás dos painéis:** A interface visível depende de uma camada de automação que organiza status e processos.
+* **Valor da skill:** Não está só em abrir janelas, mas em manter coordenação operacional consistente durante toda a wave.
+
+### 9. Quando paralelizar múltiplas features
+* **Não é regra universal:** A escolha depende da qualidade do planejamento e do grau de independência entre as tarefas.
+* **Quando favorece:** Em projetos com boa decomposição, por exemplo sob SDD ou outra metodologia que separe bem responsabilidades, executar tudo ao mesmo tempo pode reduzir o tempo total e deslocar o esforço humano para a revisão posterior.
+* **Quando evitar:** Com incerteza alta ou feature que exige acompanhamento fino, uma execução isolada pode ser mais adequada.
+
+### 10. Ganho de velocidade com revisão consciente e harness
+* **O erro não some:** A execução paralela não elimina erro de IA, apenas muda o ponto onde o trabalho humano se concentra.
+* **Novo foco:** Em vez de microgerenciar cada implementação, o fluxo favorece revisar resultados, identificar onde a IA falhou e ajustar o processo iterativamente.
+* **Base da estratégia:** Continua sendo um harness forte, porque consistência operacional só aparece quando validação, automação e observabilidade sustentam o paralelismo.
