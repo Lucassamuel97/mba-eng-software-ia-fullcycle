@@ -6,6 +6,8 @@
 
 - [Aula 2: Regra de ouro em integrações entre features](#aula-2-regra-de-ouro-em-integrações-entre-features)
 
+- [Aula 3: Gerando features em batch com subagentes](#aula-3-gerando-features-em-batch-com-subagentes)
+
 
 ## Aula 1: Integração entre features
 
@@ -99,3 +101,56 @@ Uma integração entre features é um **contrato explícito** entre quem **prov�
 * **Provar, não só declarar:** O foco não está apenas em registrar a dependência no PRD, no documento ou no framework, mas em provar que a comunicação acontece de ponta a ponta.
 * **Ganho:** Reduz a chance de duas partes aparentemente compatíveis não se encaixarem na implementação.
 * **Proteção mínima:** Em desenvolvimento paralelo, a regra protege contra contratos quebrados entre equipes ou módulos.
+
+## Aula 3: Gerando features em batch com subagentes
+
+O **Batch Mode** troca a entrevista interativa por feature pela geração de várias especificações em lote. Um **orquestrador** dispara **subagentes** com janelas de contexto independentes, consulta o **PRD** e o **Codebase State** e só avança no que o **grafo de dependências** já liberou. A supervisão humana continua existindo, mas passa a acontecer sobre um **plano agregado**.
+
+---
+
+### 1. Batch Mode para gerar especificações em paralelo
+* **O que muda:** A geração de especificações deixa de ser uma entrevista interativa por feature e passa a executar em lote.
+* **Aceite automático:** As recomendações feitas pelo agente durante a entrevista são aceitas por padrão, o que elimina a negociação manual a cada decisão.
+* **Ganho principal:** Velocidade; com um único comando, várias features podem ter suas especificações produzidas ao mesmo tempo.
+* **Cuidado:** O resultado ainda pode exigir revisão posterior antes de uso em produção.
+
+### 2. Orquestrador e subagentes
+* **Orquestrador:** É o agente principal, que dispara os subagentes, coordena o conjunto e consolida o andamento.
+* **Subagentes:** Cada um é independente e gera a especificação de uma feature específica, como a 01, a 02 ou a 03.
+* **Menos acoplamento:** A divisão permite que o trabalho avance simultaneamente.
+* **Isolamento:** Em vez de um único agente carregar todas as decisões no mesmo fluxo, cada unidade trabalha isoladamente e só reporta o resultado ao agente principal.
+
+### 3. Janelas de contexto separadas e consumo de tokens
+* **Isolamento por agente:** O orquestrador mantém a própria janela de contexto, e cada subagente opera com outra, sem misturar o histórico das demais execuções.
+* **Ganho:** Diminui a chance de compactação prematura de contexto e torna mais viável processar várias especificações sem estourar limites de tokens.
+* **Suficiente para a tarefa:** A separação tende a bastar mesmo quando o codebase e o PRD já têm volume considerável.
+
+### 4. Dependências como pré-condição da geração
+* **Além da implementação:** O grafo de dependências também restringe o que pode ser especificado em batch.
+* **Quando bloquear:** A geração deve ser bloqueada se a feature depende de outra que ainda não foi desenvolvida ou não tem base suficiente no projeto.
+* **Razão:** A especificação precisa se apoiar em contratos, estruturas e contexto já existentes; sem essa fundação, o agente não tem referência confiável para derivar a feature dependente.
+
+### 5. Geração por lista de features ou por wave
+* **Por lista:** Informa-se explicitamente um conjunto de features, como 1, 2 e 3.
+* **Por wave:** O sistema consulta o PRD, identifica quais features pertencem àquele agrupamento e dispara a geração para todas elas.
+* **Vantagem da wave:** Reduz comando manual e preserva o alinhamento com o planejamento já definido no documento.
+* **Unidade operacional:** Na prática, a wave vira a unidade de paralelização.
+
+### 6. Uso do PRD e do Codebase State
+* **PRD:** Fornece a lista de features a gerar.
+* **Codebase State:** Informa o que já está implementado e quais dependências estão satisfeitas.
+* **Plano de execução:** Antes de iniciar o processamento, o sistema consolida esse estado e indica se a fundação necessária já existe.
+* **Exemplo:** A wave 3 contém as features 4, 7 e 12, e a execução só prossegue porque a fase anterior já foi concluída.
+* **O que evita:** Especificações desconectadas da realidade atual do projeto.
+
+### 7. Relatório de pré-execução e confirmação
+* **Conteúdo:** Fundação disponível, features já implementadas, dependências satisfeitas e plano consolidado da rodada.
+* **Checkpoint operacional:** Antes de disparar os subagentes, o relatório confirma que a wave pode ser processada, quantos agentes serão usados e onde os artefatos serão gerados.
+* **Confirmação humana:** Continua existindo, mas sobre um plano agregado, não sobre cada microdecisão da entrevista.
+* **Efeito:** Reduz atrito sem remover completamente a supervisão.
+
+### 8. Exemplo encadeado no domínio de vídeo
+* **Encadeamento:** Autenticação e upload alimentam o background processing, que por sua vez habilita player, sumarização, transcrição e busca sobre transcrições.
+* **Por que respeitar dependências:** Uma feature posterior só faz sentido quando as anteriores já definiram a base técnica e funcional.
+* **Uso pela wave:** Ao gerar uma wave, o sistema usa exatamente esse encadeamento para decidir o que pode avançar em paralelo.
+* **Significado de paralelizar:** Não é executar qualquer coisa ao mesmo tempo, e sim executar em conjunto apenas o que já está liberado pela estrutura do projeto.
