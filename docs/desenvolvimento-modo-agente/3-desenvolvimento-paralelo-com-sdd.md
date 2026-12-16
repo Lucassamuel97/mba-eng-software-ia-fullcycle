@@ -26,6 +26,8 @@
 
 - [Aula 12: Resolução de conflitos](#aula-12-resolução-de-conflitos)
 
+- [Aula 13: Finalizando wave 3](#aula-13-finalizando-wave-3)
+
 
 ## Aula 1: Integração entre features
 
@@ -750,3 +752,46 @@ Uma branch pode funcionar isoladamente e ainda assim **falhar na integração** 
 * **Quando criar:** Só depois que a branch estiver sem conflitos, com dependências alinhadas, validações executadas e pendências commitadas.
 * **O que o texto documenta:** Escopo, mudanças em persistência, server-side, UI, rotas, testes, conflitos resolvidos e plano de validação manual.
 * **Papel da PR:** Torna-se evidência de integração concluída, não pedido prematuro de ajuda para descobrir problemas.
+
+## Aula 13: Finalizando wave 3
+
+O fechamento da wave 3 usa **rebase** para alinhar a feature com a `main` e trata o **conflito** como consequência natural da entrega paralela. Depois do rebase, é preciso **regenerar o Prisma**, rodar migrações e testes de novo e manter a configuração **parametrizada**. A **pull request** consolida o trabalho de forma auditável, e a aula termina apontando os limites da **autoavaliação do mesmo agente**.
+
+---
+
+### 1. Rebase como estratégia de integração final
+* **Quando usar:** Se o branch ainda não foi consumido por outras pessoas, rebase costuma ser a forma mais simples de alinhar uma feature com o estado mais recente da `main` e das demais features já integradas.
+* **Ganho:** Reescrever o histórico não cria impacto externo relevante e produz commits mais lineares, o que facilita revisão, merge e rastreabilidade.
+* **Quando a escolha muda:** Se terceiros já basearam trabalho naquele branch, o custo de reescrever commits passa a afetar outras cópias locais.
+
+### 2. Conflitos aumentam com entrega paralela
+* **Troca:** Desenvolvimento paralelo acelera a entrega, mas aumenta a frequência de conflitos, porque várias features alteram áreas próximas do sistema ao mesmo tempo.
+* **Não é falha do processo:** É consequência natural de throughput maior e integração mais frequente.
+* **Postura operacional:** Assumir conflito como parte do fluxo e tratá-lo cedo, antes que divergências se acumulem.
+
+### 3. Conflitos típicos em artefatos compartilhados
+* **Onde se concentram:** Mesmo com worktrees, bancos por feature e validação isolada, a integração final concentra conflitos em Prisma, setup de testes E2E e configurações de execução.
+* **Exemplos:** Mudanças em preferências de visualização, campos como `lastLogin` e ajustes em `global setup` tendem a colidir, porque várias features dependem da mesma infraestrutura.
+* **Sem intervenção:** Arquivos que não compartilham caminhos lógicos, como certos módulos isolados, podem passar por auto-merge.
+
+### 4. Regeneração de Prisma e reexecução de migrações após rebase
+* **Quando é necessário:** O rebase altera o estado do schema ou combina mudanças vindas de outras features.
+* **O que fazer:** Regenerar os arquivos do Prisma e rodar migrações novamente, para deixar o ambiente coerente com o novo histórico.
+* **O que evita:** Validar uma feature com client desatualizado ou com banco em estado incompatível.
+* **Confirmação:** A reexecução dos testes depois dessa etapa mostra que a integração não quebrou contratos já aceitos.
+
+### 5. Configuração resiliente para ambientes paralelos
+* **`APP_PORT` no lugar de `3000`:** Substituir a porta fixa em Playwright reduz atrito, porque cada instância do sistema pode subir em uma porta diferente sem quebrar automações.
+* **Arquivos versionados:** O mesmo raciocínio vale para respeitar arquivos como `launch.json`, quando a convenção do projeto já define como o ambiente deve ser compartilhado.
+* **Princípio:** Em integração paralela, parametrização vale mais do que suposições embutidas.
+
+### 6. Pull request como fechamento auditável da feature
+* **Ponto de consolidação:** A pull request vem depois de resolver conflitos, refazer a geração de artefatos e rerodar testes.
+* **O que registra:** Plano executado, desvios, estratégia de integração e evidências de validação.
+* **Decisão auditável:** Ela complementa o relatório estruturado e faz do merge mais do que um simples envio de código.
+* **Encerramento:** Deletar o branch após o merge fecha o ciclo e reduz ruído operacional.
+
+### 7. Limites da autoavaliação do mesmo agente
+* **Mesmos pressupostos:** Um agente que implementa e testa a própria feature tende a validar o sistema com as premissas usadas durante a construção, o que reduz a confiabilidade da revisão.
+* **Próximo nível de maturidade:** Além de gerar código a partir de especificação, controlar janela de contexto, usar harness externo e fazer um agente revisar o trabalho do outro.
+* **Verificação independente:** A automação continua útil, mas precisa desses mecanismos para ganhar robustez.
