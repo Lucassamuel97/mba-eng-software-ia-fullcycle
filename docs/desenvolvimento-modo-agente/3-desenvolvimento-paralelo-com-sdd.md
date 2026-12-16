@@ -24,6 +24,8 @@
 
 - [Aula 11: Video library implementada](#aula-11-video-library-implementada)
 
+- [Aula 12: Resolução de conflitos](#aula-12-resolução-de-conflitos)
+
 
 ## Aula 1: Integração entre features
 
@@ -702,3 +704,49 @@ A **Video Library** é validada dentro de uma **WorkTree isolada**, com um relat
 * **Relação direta:** O limite de tokens leva à necessidade de restringir o trabalho por step, retomando a discussão de orquestração e Harness.
 * **Escopo difuso:** Quanto mais vago o escopo de cada etapa, maior a chance de desperdício de contexto e degradação da execução.
 * **Ganho de limitar por fase:** Melhora a rastreabilidade, reduz repetição e facilita validar onde um problema realmente surgiu.
+
+## Aula 12: Resolução de conflitos
+
+Uma branch pode funcionar isoladamente e ainda assim **falhar na integração** com a `main`. A aula trata da verificação de conflitos **antes da pull request**, da resolução que **preserva o comportamento das duas features** e da revalidação do **estado integrado** com type check, testes e critérios de aceitação. A PR passa a ser **evidência de integração concluída**, e não um pedido prematuro de ajuda.
+
+---
+
+### 1. Verificação de conflitos antes da pull request
+* **Funcional, mas não integrável:** Em desenvolvimento paralelo com `worktree`, a branch pode estar funcional isoladamente e ainda assim falhar na integração com a `main`.
+* **Momento certo:** A verificação precisa acontecer antes da criação da PR, não apenas no merge final.
+* **Ganho:** Antecipa incompatibilidades estruturais e evita revisar uma branch que ainda não representa o estado integrável do sistema.
+
+### 2. Conflitos por adições paralelas
+* **Não é só a mesma linha:** O conflito também aparece quando duas features adicionam estruturas diferentes ao mesmo ponto de composição.
+* **Exemplo:** Uma branch adicionou colunas de preferência e outra adicionou `VideoEvents` com helpers de repositório, gerando conflito no schema e no código associado.
+* **Como resolver:** Preservar as duas adições quando elas são compatíveis, em vez de escolher uma e descartar a outra.
+
+### 3. Merge sem perder comportamento já integrado
+* **Arquivos centrais:** Quando o conflito atinge o schema do Prisma ou helpers de acesso a dados, a resolução precisa manter o comportamento das duas features.
+* **Exemplo:** Preservar o repositório e `getViewWithPipelineRelations` garante que a integração anterior de background continue existindo depois do merge.
+* **O que é resolver conflito:** Não é "fazer o Git aceitar o arquivo"; é reconstruir manualmente um estado coerente do sistema.
+
+### 4. Regeneração e instalação após resolver conflitos
+* **Passo adicional:** Depois de ajustar conflitos em schema e dependências, o projeto pode exigir regeneração de artefatos e instalação de pacotes novos.
+* **Motivo:** O estado integrado passa a incluir bibliotecas que antes não existiam naquele diretório, como dependências de Postgres ou OpenAI trazidas por outra feature.
+* **Sem essa etapa:** O código pode até compilar parcialmente, mas o ambiente local não representa o resultado real do merge.
+
+### 5. Type check e testes pós-merge
+* **Nível estático:** O `type check` limpo confirma que a composição das features continua consistente, mas não substitui validação funcional.
+* **Novo artefato:** O estado pós-merge precisa ser testado como tal, porque a integração cria combinações que não existiam quando cada feature foi validada separadamente.
+* **Peso dos testes:** Os executados após resolver conflitos têm mais valor do que os rodados antes do merge.
+
+### 6. Critérios de aceitação no estado integrado
+* **Reavaliação:** Os critérios por feature e a validação cruzada entre integrações são verificados de novo no sistema já mergeado.
+* **Como verificar:** Com a aplicação aberta no browser e o fluxo renderizando de ponta a ponta.
+* **Objetivo:** Não é provar que a branch funcionava antes, mas confirmar que continua funcionando depois de absorver mudanças concorrentes.
+
+### 7. Falha esperada por ausência de credencial
+* **`failed` nem sempre é regressão:** Se o pipeline mergeado tenta processar sem a OpenAI API key e falha por isso, o comportamento está correto, porque a dependência externa não foi configurada naquele branch.
+* **Falha de integração:** Bloqueia a entrega.
+* **Falha esperada de ambiente:** Precisa ser registrada para não gerar diagnóstico falso.
+
+### 8. Pull request como fechamento de um branch integrável
+* **Quando criar:** Só depois que a branch estiver sem conflitos, com dependências alinhadas, validações executadas e pendências commitadas.
+* **O que o texto documenta:** Escopo, mudanças em persistência, server-side, UI, rotas, testes, conflitos resolvidos e plano de validação manual.
+* **Papel da PR:** Torna-se evidência de integração concluída, não pedido prematuro de ajuda para descobrir problemas.
