@@ -6,6 +6,8 @@
 
 - [Aula 2: Wrapper em cima do implement-and-evaluate](#aula-2-wrapper-em-cima-do-implement-and-evaluate)
 
+- [Aula 3: Waves e consolidação de resultados](#aula-3-waves-e-consolidação-de-resultados)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -89,3 +91,57 @@ O wrapper acrescenta **coordenação**, não inteligência de implementação: c
 * **Dois níveis de paralelismo:** Entre features diferentes e dentro do fluxo interno de cada feature.
 * **Subagentes mantidos:** O dispatcher não os elimina; apenas os distribui em sessões independentes.
 * **Resultado:** É possível executar waves inteiras sem perder o comportamento já conhecido do pipeline individual.
+
+## Aula 3: Waves e consolidação de resultados
+
+Executar por wave não significa disparar tudo de uma vez: o parâmetro `max-parallel` limita a simultaneidade e mantém o restante em **fila controlada**. As **falhas ficam localizadas** por feature, e o arquivo `wave-status.md` consolida o estado do lote. A mudança da unidade de trabalho para a **wave** reduz o microgerenciamento, mas desloca o **gargalo para a revisão e o merge de PRs**.
+
+---
+
+### 1. Limite de paralelismo como decisão operacional
+* **`max-parallel`:** Define quantas execuções podem avançar simultaneamente, enquanto o restante fica em fila; a wave não dispara todas as features ao mesmo tempo.
+* **Por que limitar:** CPU, memória, processos, portas, containers, banco e testes são recursos finitos, e a capacidade de revisão humana também é um gargalo real.
+* **Valores menores:** Priorizam estabilidade e controle.
+* **Valores maiores:** Aumentam throughput até o ponto em que a infraestrutura e o time suportam.
+
+### 2. Fila controlada mesmo em execução serial
+* **Com `max-parallel=1`:** A execução deixa de ser paralela, mas não volta ao modo manual.
+* **Fila automatizada:** Cada item começa assim que o anterior termina.
+* **O que se preserva:** A orquestração da wave mesmo sem concorrência, sem a necessidade de disparar cada execução individualmente.
+* **Diferença prática:** A serialização aqui ainda é automação coordenada, não trabalho manual repetitivo.
+
+### 3. Falhas localizadas por feature
+* **Sem efeito em cascata:** Uma falha em uma execução não derruba as demais da mesma wave.
+* **Sem espera desnecessária:** Uma feature que abre PR com sucesso não precisa esperar outra que entrou em timeout ou falhou.
+* **Worktree preservada:** Quando há problema, ela pode ser mantida para inspeção e retomada manual ou para novo disparo do agente.
+* **Resultado:** Uma feature problemática não paralisa todo o lote, o que torna o paralelismo operacionalmente seguro.
+
+### 4. `wave-status.md` como artefato consolidado
+* **O que é:** Arquivo gerado pela execução da wave com a visão consolidada do lote.
+* **Estados reunidos:** Sucesso, falha, bloqueio, timeout, retry esgotado, PR aberto e itens deixados para inspeção.
+* **Valor:** Substitui a busca manual por múltiplas janelas, logs e worktrees por um único ponto de leitura.
+* **Efeito:** A wave deixa de ser apenas um conjunto de execuções paralelas e passa a ter um resumo operacional verificável.
+
+### 5. Mudança de unidade de trabalho: de feature para wave
+* **Antes e agora:** No fluxo anterior, a unidade era a feature isolada; aqui, passa a ser a wave.
+* **Impacto no planejamento:** Obriga a agrupar features que realmente podem avançar em paralelo, com dependências mais bem organizadas.
+* **Base mantida:** O dispatcher e a execução isolada continuam existindo, mas subordinados a uma coordenação em nível de lote.
+* **Preparação antes da execução:** Pensar em wave muda a forma de preparar o trabalho, não apenas a forma de executá-lo.
+
+### 6. Planejamento de waves e redução de microgerenciamento
+* **Waves bem definidas:** O agente pode operar por mais tempo sem supervisão constante.
+* **Papel do PRD:** Ajuda a organizar dependências e a compor grupos de features que podem caminhar juntas.
+* **Deslocamento do esforço humano:** Sai do microgerenciamento de cada passo e vai para revisar resultados e resolver exceções.
+* **Origem do ganho:** Não vem apenas da execução paralela, mas da capacidade de preparar lotes coerentes que exigem menos intervenção durante o processamento.
+
+### 7. O novo gargalo: revisão e merge de PRs
+* **Ritmo desigual:** A automação pode aumentar a produção de features e PRs mais rápido do que a revisão humana consegue absorver.
+* **Para onde vai o gargalo:** Da implementação para revisão, merge e verificação de conflitos.
+* **Problema real:** Não é a existência de muitas PRs em si, mas a assimetria entre velocidade de geração e velocidade de validação.
+* **Consequência:** Em ambientes com IA, escalar execução sem escalar a revisão apenas desloca a fila para a etapa seguinte.
+
+### 8. Harness customizado como condição de qualidade
+* **Sem ferramenta "mágica":** A orquestração por wave não depende de uma única ferramenta.
+* **O que melhora o resultado:** Amarrar contratos, especificações, planos, organização de portas e scripts de inicialização ao processo local.
+* **Papel das ferramentas:** Claude Code, Codex ou Gemini podem oferecer peças do fluxo, mas a consistência operacional depende do harness customizado que as integra ao contexto do time.
+* **Papel da skill:** Funciona como cola arquitetural do processo, não como solução universal por comando único.
