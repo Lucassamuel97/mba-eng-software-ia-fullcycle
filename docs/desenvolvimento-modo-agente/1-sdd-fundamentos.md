@@ -28,6 +28,8 @@
 
 - [Aula 13: Criando especificação e plano](#aula-13-criando-especificação-e-plano)
 
+- [Aula 14: Analisando especificação e planos gerados](#aula-14-analisando-especificação-e-planos-gerados)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -725,3 +727,66 @@ Esta aula mostra o **Spec Writer em ação** na primeira feature do projeto, a *
 ### 9. Especificação mais profunda, implementação mais previsível
 * **Relação direta:** Quanto mais detalhadas as respostas sobre arquitetura, comportamento e exceções, mais claro o caminho para a IA.
 * **Não é burocracia:** Em SDD, esse aprofundamento converte intenção vaga em **instrução técnica executável**.
+
+## Aula 14: Analisando especificação e planos gerados
+
+Esta aula lê o **`spec.md`** e o **`plan.md`** gerados para a landing page. A especificação funciona como um **mapa de acoplamento controlado**: define onde a feature termina, o que ela apenas referencia e como um **stub** antecipa a integração com a próxima. O plano transforma isso em uma sequência de passos, mas **não guarda o progresso** — controle de estado é outro artefato.
+
+---
+
+### 1. Leitura operacional da especificação da feature
+* **Como a landing page é definida:** Parte do core scope, com complexidade simples e escopo completo dentro do que precisa entregar.
+* **Mais que descrever a tela:** Delimita responsabilidade, dependências e pontos de integração antes da implementação.
+* **Mapa de acoplamento controlado:** A feature deixa de ser "uma página" e vira um **nó conectado** ao restante do sistema.
+
+### 2. Escopo explícito e exclusões intencionais
+* **Duas declarações:** Uma boa especificação diz o que implementa e o que deliberadamente **não** implementa.
+* **Na landing page:** Os links para `/register`, `/login` e `/app` aparecem na interface, mas essas rotas pertencem a outras features.
+* **O que evita:** Que a Feature 01 absorva autenticação, sessão, banco ou analytics por conveniência.
+* **Resultado:** Implementação menor, mais estável e com menos retrabalho quando as features dependentes forem construídas.
+
+### 3. O "grude" entre features como problema central
+* **A maior dificuldade em SDD:** Não é gerar documentos, e sim fazer features implementadas separadamente **se encaixarem sem fricção**.
+* **Onde aparece:** Nas rotas, nos contratos mínimos e nas expectativas de navegação.
+* **Desafio da landing page:** Apontar para capacidades que ainda não existem completamente sem quebrar a coerência do sistema.
+* **O que registrar:** Onde a feature termina e como ela se conecta às próximas.
+
+### 4. Uso de stub para antecipar integração
+* **`getSession` como stub:** Simula um contrato que a Feature 2 entregará depois e permite implementar a Feature 1 agora.
+* **Menos dependência temporal:** A interface de integração fica estabilizada antes da implementação real, o que ajuda equipes e execuções de agentes.
+* **Quando usar:** Quando a conexão entre features importa mais do que a lógica definitiva naquele momento.
+
+### 5. Arquitetura orientada por arquivos e fluxo de execução
+* **Arquivos apontados:** `page.tsx`, `globals.css` e componentes da pasta `app/components`.
+* **Arquitetura implementável:** O agente ou desenvolvedor sabe onde tocar e por quê.
+* **Fluxo como contrato:** Acesso à rota, leitura de `getSession`, renderização da página e exposição dos CTAs.
+* **Mesmo sem API ou data model:** Ainda há arquitetura, porque há estrutura, dependências e sequência de execução.
+
+### 6. Decisões técnicas com alternativa e trade-off
+* **Registro completo:** A escolha final, a alternativa considerada e o trade-off aceito.
+* **Por que importa:** Várias decisões nascem da clarificação com a IA e podem ser revisitadas depois.
+* **Exemplos:** Por que adotar um design minimalista, por que usar um stub e por que certos elementos ficaram fora do escopo.
+* **Sem esse contexto:** Mudanças futuras parecem arbitrárias e a integração entre features perde consistência.
+
+### 7. Critérios de aceitação convertidos em cobertura verificável
+* **Do PRD para a spec:** Os critérios reaparecem como condições que a feature precisa satisfazer.
+* **Na prática:** Viram estratégia de teste e, potencialmente, arquivos de teste associados.
+* **Objetivo:** Mais do que "ter testes", garantir **rastreabilidade** entre requisito, implementação e validação.
+* **Critério não definido por completo:** A especificação registra suposições e perguntas em aberto, para que lacunas não virem comportamento implícito.
+
+### 8. Rastreabilidade entre features
+* **O que é:** Conseguir apontar de onde uma obrigação veio e para onde ela se conecta.
+* **Na landing page:** Autenticação, sessão e rota `/app` são referenciadas como dependências externas, sem assumir a implementação delas.
+* **No desenvolvimento paralelo:** Cada feature sabe o que consome e o que apenas referencia.
+* **Com agentes:** Evita que uma execução invente comportamento fora do combinado.
+
+### 9. Leitura do `plan.md` como sequência executável
+* **Complemento do `spec.md`:** Decompõe a implementação em fases e steps.
+* **No exemplo:** Pré-requisitos de stack, diretrizes visuais fundamentais, composição da página e etapas de verificação, em **oito passos**.
+* **Utilidade:** Transforma intenção arquitetural em ordem operacional, o que ajuda agentes que executam trabalho incremental.
+* **Relação entre os dois:** O plano não substitui a especificação; ele a **operacionaliza**.
+
+### 10. Limite do plano sem controle de estado
+* **O que o plano não resolve:** A continuidade da execução.
+* **Por quê:** Sem um documento de tarefas ou outro mecanismo que marque o que foi concluído, o agente não sabe com segurança onde parou nem de onde retomar.
+* **Conclusão:** Planejamento e **gerenciamento de estado** são artefatos diferentes, com papéis complementares.
