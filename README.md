@@ -43,6 +43,7 @@ Este repositório reúne os materiais, resumos e exemplos de código do MBA em E
 - [Módulo 6 — Projeto prático](docs/desenvolvimento-modo-agente/6-projeto-pratico.md)
 - [Módulo 7 — Desenvolvendo projeto prático](docs/desenvolvimento-modo-agente/7-desenvolvendo-projeto-pratico.md)
 - [Módulo 8 — Pós implementação](docs/desenvolvimento-modo-agente/8-pos-implementacao.md)
+- [Módulo 9 — Nova feature - desafio inicial](docs/desenvolvimento-modo-agente/9-nova-feature-desafio-inicial.md)
 
 ## Referências
 
