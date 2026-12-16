@@ -10,6 +10,8 @@
 
 - [Aula 4: Avaliando arquivos gerados e contract.md](#aula-4-avaliando-arquivos-gerados-e-contractmd)
 
+- [Aula 5: Desenvolvendo Landing Page](#aula-5-desenvolvendo-landing-page)
+
 
 ## Aula 1: PRD Writer e Tracking
 
@@ -180,3 +182,55 @@ Esta aula examina os arquivos gerados e aprofunda o `contract.md` como **contrat
 * **Uso pelo Harness:** Saber o que precisa estar disponível e o que deve ser verificado.
 * **Uso pelo fluxo guiado por especificação:** Restringir a implementação ao comportamento esperado.
 * **Resultado:** Agentes diferentes conseguem colaborar com menos dependência de contexto informal.
+
+## Aula 5: Desenvolvendo Landing Page
+
+Esta aula acompanha a implementação da landing page, guiada por `spec.md`, `plan.md` e `contract.md`. O agente implementador **não trabalha por interpretação livre**: prepara o repositório e o ambiente, percorre os estágios do plano e encerra com uma **final verification** contra os gates do contrato. Nessa etapa ele também **corrige inconsistências** e, com a validação satisfeita, o **tracking** da feature é atualizado.
+
+---
+
+### 1. Implementação orientada por artefatos
+* **`spec.md`:** Define o comportamento esperado.
+* **`plan.md`:** Organiza as etapas de execução.
+* **`contract.md`:** Estabelece os critérios verificáveis que precisam ser cumpridos.
+* **Ponto novo:** O agente implementador não trabalha por interpretação livre; ele executa a feature sob restrições explícitas de contrato.
+
+### 2. `contract.md` como referência de validação
+* **Dupla função:** O contrato orienta a implementação e define como ela será validada.
+* **Se não for cumprido:** O agente perde a capacidade de verificar se o resultado está correto, porque os critérios de aceitação deixam de ser objetivos.
+* **Fonte operacional de verdade:** O `contract.md` guia a construção e, ao mesmo tempo, sustenta a checagem final.
+
+### 3. Pré-requisitos do contrato
+* **Insumos antes da validação:** Imagens, dados ou configuração de ambiente exigidos pelo contrato precisam existir previamente.
+* **Responsabilidade do implementador:** Preparar esse contexto para testar a feature por conta própria e permitir que outro agente reproduza a avaliação depois.
+* **Risco:** Sem isso, a implementação pode parecer pronta, mas falhar por ausência de ambiente reproduzível.
+
+### 4. Validação por critérios de aceitação e por camadas
+* **Critério por critério:** A verificação não é genérica; é feita item a item, com separação por camadas do sistema.
+* **Camadas possíveis:** O contrato pode exigir checagens em API, serviço, worker, CLI ou UI, dependendo da feature.
+* **Na landing page:** A ênfase está na interface, mas a estrutura já suporta features mais complexas com múltiplas camadas técnicas.
+
+### 5. Preparação do repositório antes da implementação
+* **Estado controlado:** O repositório precisa estar organizado antes de executar a feature.
+* **O que inclui:** Inicializar o versionamento quando necessário, criar commits descritivos e isolar o trabalho em uma branch específica, como `f01-landing-page`.
+* **Ganho:** Reduz ambiguidade, facilita rastreabilidade e evita que a feature se misture com mudanças anteriores.
+
+### 6. Acionamento da implementação da feature
+* **Formas de apontar:** A execução pode indicar diretamente a feature, como `F01`, ou a pasta correspondente.
+* **Reforço de contexto:** Vale adicionar referências, como páginas de design ou artefatos de system design, mesmo quando a skill já possui instruções fortes.
+* **Por que reforçar:** Reduz a margem de interpretação, o que é especialmente útil quando a tarefa envolve detalhes visuais ou estruturais.
+
+### 7. Pipeline de execução do agente implementador
+* **Pré-flight:** O agente verifica dependências e confirma se consegue subir o ambiente.
+* **Fases do plano:** Depois, percorre as etapas definidas no `plan.md`, como `Stage 1`, `Stage 2` e `Stage 3`.
+* **`final verification`:** No encerramento, os gates do contrato são checados junto com testes automatizados, como os executados via Playwright.
+
+### 8. Revisão automática e ajuste do resultado
+* **Não termina no primeiro resultado:** Durante a verificação final, o agente pode identificar inconsistências visuais ou funcionais.
+* **Exemplos:** Ícone invertido ou cor incorreta, corrigidos antes de concluir a tarefa.
+* **Refinamento:** A validação não é apenas binária; ela também atua como mecanismo de melhoria da entrega.
+
+### 9. Atualização do tracking da feature
+* **Mudança de status:** Quando a implementação satisfaz o fluxo de validação, a feature pode ser marcada como `Implemented` no arquivo de progresso, como `PRD Progress`.
+* **Do planejamento ao registro:** O tracking estruturado deixa de ser apenas planejamento e passa a registrar o avanço real da execução.
+* **Fechamento do ciclo:** Une definição, implementação e acompanhamento do estado da feature.
