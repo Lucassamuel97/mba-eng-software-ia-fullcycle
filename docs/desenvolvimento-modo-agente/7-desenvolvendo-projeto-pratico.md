@@ -8,6 +8,8 @@
 
 - [Aula 3: SpecWriter na prática](#aula-3-specwriter-na-prática)
 
+- [Aula 4: Avaliando arquivos gerados e contract.md](#aula-4-avaliando-arquivos-gerados-e-contractmd)
+
 
 ## Aula 1: PRD Writer e Tracking
 
@@ -119,3 +121,62 @@ Esta aula apresenta a versão modificada do **Spec Writer**, que passa a gerar o
 * **Como acionar:** Ao informar que a geração deve usar o PRD e apontar uma feature específica, como a feature 01, o Spec Writer lê o contexto existente e produz os artefatos correspondentes.
 * **Ponto central:** Não é apenas "gerar arquivos", mas reaproveitar a definição consolidada no `PRD.md` para produzir especificação técnica, plano e contrato comportamental alinhados.
 * **O que evita:** Reescrever requisitos e criar divergência entre intenção de produto e implementação.
+
+## Aula 4: Avaliando arquivos gerados e contract.md
+
+Esta aula examina os arquivos gerados e aprofunda o `contract.md` como **contrato operacional**: o artefato que permite a outra pessoa ou a outro agente executar e validar a feature **sem contexto implícito**. Ele reúne **pré-requisitos de ambiente**, **quality gates**, **manifesto de cobertura** e cenários por **surface**, ilustrados com a landing page. O mesmo documento guia quem constrói e quem valida, e conecta **Harness e SDD**.
+
+---
+
+### 1. Papéis de `spec.md`, `plan.md` e `contract.md`
+* **`spec.md`:** Concentra a especificação geral da feature, incluindo arquitetura e escopo funcional.
+* **`plan.md`:** Traduz a especificação em uma sequência de implementação, organizada em passos ou estágios.
+* **`contract.md`:** Não descreve apenas o que construir; define as condições concretas para executar e validar a feature.
+
+### 2. `contract.md` como contrato operacional
+* **Feature testável:** O `contract.md` permite que outra pessoa ou outro agente teste a feature sem depender de contexto implícito.
+* **Ambiente explícito:** Indica runtime services, rota alvo e ferramentas de avaliação.
+* **Exemplo:** `Next.js Dev Runtime` no `VideoMax Web` e um browser real com `Playwright CLI`.
+* **Sem esse detalhamento:** A implementação pode até existir, mas a validação falha por ausência de infraestrutura mínima.
+
+### 3. Pré-requisitos de ambiente como checklist executável
+* **Complexidade variável:** Projetos simples exigem poucos componentes, mas features reais frequentemente dependem de múltiplos serviços, como Next.js, RabbitMQ, Kafka e microserviços auxiliares.
+* **Lista verificável:** O contrato precisa registrar esses pré-requisitos, porque testar uma feature pressupõe reproduzir o ambiente em que ela roda.
+* **Origem da falha:** Se quem avalia não consegue satisfazer os pré-requisitos, o problema não está necessariamente na feature, mas na impossibilidade de executar o cenário previsto.
+
+### 4. Quality gates no contrato
+* **Função:** Registram quais verificações mínimas precisam passar antes de considerar a feature aceitável.
+* **Neste caso:** Entram execução via NPM, lint com ESLint e build do projeto.
+* **Ganho:** A qualidade deixa de ser uma expectativa subjetiva e passa a ser uma condição objetiva de aceite.
+
+### 5. Manifesto de cobertura
+* **Função:** Mapeia o que precisa ser validado e quem cobre cada parte da feature.
+* **Exemplo da landing page:** A cobertura parte da UI `Public 01` e afirma que a rota `/` deve carregar corretamente.
+* **O que evita:** Lacunas de teste, porque cada requisito visível da feature fica associado a uma surface específica de validação.
+
+### 6. Surfaces e detalhamento dos cenários
+* **O que são surfaces:** Camadas ou áreas observáveis do sistema que precisam ser verificadas; a cobertura é organizada por elas.
+* **Exemplo:** Na surface de UI com `public access`, um visitante anônimo acessa `/` sem cookies, em especial sem `VideoMax Session`.
+* **Teste reproduzível:** A formulação define estado inicial, ação executada e expectativas observáveis.
+
+### 7. Critérios observáveis da landing page
+* **Sinais concretos de sucesso:** Uma feature de UI só fica bem especificada quando o contrato os descreve.
+* **No caso da landing page:**
+  - exibição do produto;
+  - elementos no topo da interface;
+  - presença do CTA de registro;
+  - opção de login na navegação;
+  - comportamento de redirecionamento após autenticação;
+  - consistência de identidade visual.
+* **Dupla utilidade:** Esses itens orientam a implementação e a avaliação, porque convertem intenção de produto em evidências verificáveis.
+
+### 8. Contrato como referência comum para implementar e avaliar
+* **Guia simultâneo:** O contrato, como fonte de verdade, serve a quem constrói e a quem valida.
+* **Documento único:** Informa o ambiente, os gates e os cenários cobertos, reduzindo retrabalho causado por interpretações diferentes da feature.
+* **Custo crescente:** Quanto mais complexa a feature e mais numerosos os critérios de aceitação, mais extenso e difícil de gerar o contrato se torna.
+
+### 9. Harness e SDD trabalhando juntos
+* **Condição:** A combinação depende de um contrato suficientemente explícito para conectar geração, execução e validação.
+* **Uso pelo Harness:** Saber o que precisa estar disponível e o que deve ser verificado.
+* **Uso pelo fluxo guiado por especificação:** Restringir a implementação ao comportamento esperado.
+* **Resultado:** Agentes diferentes conseguem colaborar com menos dependência de contexto informal.
