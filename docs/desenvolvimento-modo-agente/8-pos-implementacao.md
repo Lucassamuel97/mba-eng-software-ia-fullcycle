@@ -4,6 +4,8 @@
 
 - [Aula 1: Especificando login para implementação](#aula-1-especificando-login-para-implementação)
 
+- [Aula 2: Realizando ciclo completo de implementação](#aula-2-realizando-ciclo-completo-de-implementação)
+
 
 ## Aula 1: Especificando login para implementação
 
@@ -53,3 +55,68 @@ Esta aula especifica a feature de **autenticação** (feature 02) a partir do **
 * **Interface:** Páginas de registro e login, além de logout e autenticação na UI.
 * **Testes E2E:** Cobrem o fluxo completo: registrar, entrar, autenticar e sair.
 * **Resultado:** A feature deixa de ser apenas uma descrição funcional e passa a carregar um escopo verificável de ponta a ponta.
+
+## Aula 2: Realizando ciclo completo de implementação
+
+Esta aula mostra a skill **Implement and evaluate** levando uma feature do contrato até um estado verificável, com **implementador**, **evaluator** e **fixrunner** em papéis separados. O ciclo é sustentado por mecanismos de controle: **lock**, **journal**, **subagentes** com contexto isolado e arquivos de estado. A aula também trata dos limites do processo, como o **soft fail** causado por ambiente e o **trade-off** entre autonomia e intervenção manual.
+
+---
+
+### 1. Orquestração end-to-end da feature
+* **Implement and evaluate:** Skill que encadeia implementação e avaliação em um único ciclo.
+* **Insumos:** Parte dos artefatos já definidos (contract, plan e spec) para levar a feature até um estado verificável.
+* **Valor da abordagem:** Transforma execução isolada em fluxo controlado, com entrada, saída e critérios de parada.
+* **Retries:** Fazem parte do desenho para evitar iteração infinita quando o problema não é corrigível ou está na própria especificação.
+
+### 2. Separação entre implementador, avaliador e fixer
+* **Implementador:** Constrói a feature.
+* **Evaluator:** Valida o resultado.
+* **Fixrunner:** Atua apenas quando a validação falha; recebe o report e trabalha orientado ao problema detectado, sem que o implementador precise voltar ao contexto completo.
+* **Por que separar:** Corrigir falhas exige foco diferente de construir a solução inicial, e a separação evita sobrecarregar um único prompt com objetivos conflitantes.
+
+### 3. Fluxo de correção orientado por relatório
+* **Sem reimplementar tudo:** Quando o evaluator reprova a feature, o próximo passo é corrigir com base no report.
+* **Como o fixrunner atua:** Lê o contrato, interpreta a falha apontada e altera apenas o necessário para satisfazer os critérios de aceitação.
+* **Ganho:** Reduz retrabalho e torna o ciclo mais objetivo, especialmente em falhas localizadas, como logout ou sign out quebrado em teste E2E.
+* **Nova avaliação:** O evaluator roda novamente para confirmar se a correção resolveu o problema sem introduzir regressões.
+
+### 4. Lock de orquestração
+* **Função:** Um arquivo como `orchestrate.lock` impede que outra execução pegue a mesma tarefa enquanto ela está em andamento.
+* **Quando é essencial:** Quando várias features podem ser iniciadas em paralelo, porque evita colisão de trabalho sobre o mesmo item.
+* **Exclusão mútua:** Com múltiplos agentes ou múltiplas worktrees, funciona como exclusão mútua no nível da tarefa.
+* **Sem o lock:** Duas execuções poderiam implementar ou corrigir a mesma feature ao mesmo tempo.
+
+### 5. Journal como memória operacional
+* **O que o `journal` registra:** Branch, horário de início, overrides, implementação concluída, falhas do evaluator, correções aplicadas e novos testes.
+* **Para que serve:** Permite retomar o processo sem perder contexto e dá rastreabilidade ao que cada agente fez.
+* **Na feature 02:** Mostra que a implementação foi concluída, a avaliação falhou, o fixrunner alterou `page.tsx` e o evaluator foi executado novamente.
+* **Resultado:** A orquestração vira um processo auditável, não uma sequência opaca de chamadas.
+
+### 6. Subagentes e isolamento de contexto
+* **Despacho separado:** O orquestrador não executa tudo na mesma janela de contexto; ele despacha subagentes para implementação, avaliação e correção, cada um com contexto próprio.
+* **Efeito do isolamento:** Evita saturar a janela principal com histórico excessivo e preserva o foco por tarefa.
+* **Decisão estrutural:** Em ciclos longos, sem subagentes, o contexto acumulado degrada a qualidade da execução.
+
+### 7. Acompanhamento de progresso e estado
+* **Sinalização de estado:** Arquivos como `prdprogress.json` e o status `done` indicam ao fluxo em que ponto a tarefa está.
+* **Implementado não é o fim:** O implementador pode marcar a tarefa como implementada, mas a confirmação real depende da fase de avaliação.
+* **"Implementado" × "validado":** A distinção evita confundir entrega parcial com conclusão confiável.
+* **Uso pelo orquestrador:** Ele usa esses estados para decidir qual agente despachar em seguida.
+
+### 8. Soft fail e problemas de ambiente
+* **Nem toda falha é da feature:** Uma falha detectada pelo evaluator pode vir de fora do código implementado.
+* **Drift de ambiente:** Caso típico é a alternância entre um Postgres local e outro em Docker, com endpoints diferentes como `127.0.0.1` e `localhost`.
+* **Registro no report:** O report precisa indicar que houve interferência externa, porque a falha pode estar na infraestrutura de execução.
+* **Por que classificar como soft fail:** Evita conclusões erradas sobre a qualidade da feature.
+
+### 9. Trade-off entre autonomia e intervenção manual
+* **Ganho:** Rodar implementador, evaluator e fixer em cadeia permite executar muitas sessões simultaneamente, com revisão automática embutida.
+* **Custo:** Erros triviais podem consumir mais tempo e tokens do que uma intervenção manual rápida, como ajustar um detalhe e seguir adiante.
+* **Do que depende:** Do volume de features paralelas e do quanto se quer privilegiar autonomia operacional.
+* **Alta simultaneidade:** Nesses cenários, o ganho de escala costuma compensar a sobrecarga pontual.
+
+### 10. Paralelismo com worktrees
+* **Isolamento de estado:** Com várias features ao mesmo tempo, worktrees isolam branches e execuções sem misturar estados locais.
+* **Duas proteções:** O lock protege a tarefa; a worktree protege o espaço de trabalho.
+* **Ciclos autônomos em paralelo:** Fica mais fácil operar vários ciclos, inclusive com ferramentas de multiplexação como Tmux.
+* **Resultado:** Um pipeline em que cada feature evolui com isolamento, rastreabilidade e validação contínua.
