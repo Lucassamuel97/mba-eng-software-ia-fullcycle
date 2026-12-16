@@ -14,6 +14,8 @@
 
 - [Aula 6: Evaluator](#aula-6-evaluator)
 
+- [Aula 7: Avaliação e report gerado](#aula-7-avaliação-e-report-gerado)
+
 
 ## Aula 1: PRD Writer e Tracking
 
@@ -283,3 +285,49 @@ Esta aula apresenta o **evaluator**, uma skill que verifica a feature **depois d
 * **Menos steps explícitos:** À medida que os modelos ficam mais capazes, o agente infere melhor o procedimento adequado.
 * **Controle continua necessário:** O que muda é o ponto de equilíbrio entre instrução detalhada e autonomia.
 * **Contextos críticos:** Ainda faz sentido manter instruções mais prescritivas, mesmo com modelos mais inteligentes.
+
+## Aula 7: Avaliação e report gerado
+
+Esta aula mostra o evaluator em execução: ele recebe a feature ou o contrato, roda os **Quality Gates**, captura **evidência visual** com o Playwright CLI e classifica cada critério como aprovado, reprovado ou **indeterminado**. O resultado fica registrado no `eval report`, um **artefato persistente**. A aula também separa **`implemented` de `done`**: a feature só é encerrada após a confirmação humana pendente, com link para as evidências.
+
+---
+
+### 1. Execução do evaluator por PRD, feature ou contrato
+* **Contexto de entrada:** O evaluator consome o contexto da feature a partir do PRD e do contrato já definidos.
+* **Entrada flexível:** Pode receber o ID da feature, como `F01`, ou diretamente o contrato, desde que consiga inferir onde está a especificação que deve validar.
+* **Ganho:** Reduz atrito operacional, porque a avaliação continua ancorada no contrato mesmo com chamadas de diferentes níveis de detalhe.
+
+### 2. Avaliação baseada em critérios contratuais
+* **Comparação objetiva:** Com o `contract.md` como fonte de verdade, a implementação é comparada aos critérios observáveis já definidos.
+* **Três resultados possíveis:** Cada critério passou, falhou ou ficou indeterminado.
+* **Por que importa:** O resultado é rastreável, e o aceite funcional vira evidência auditável em vez de uma impressão subjetiva de que "funcionou".
+
+### 3. Quality Gates e validação automatizada
+* **Antes da análise visual:** O evaluator executa os Quality Gates configurados, como os três gates mencionados no fluxo.
+* **Pré-condições objetivas:** Os gates sustentam a aprovação técnica da feature e cobrem verificações automatizáveis que já fazem parte do pipeline local.
+* **Próximo passo:** Quando todos passam, a avaliação segue para camadas que exigem inspeção adicional, como a interface.
+
+### 4. Uso do Playwright CLI para evidência visual
+* **Depois dos gates:** O Playwright CLI sobe para capturar screenshots e comparar o comportamento visual da feature.
+* **Relação com o contrato:** A etapa não o substitui; ela operacionaliza critérios que dependem de observação da UI e gera artefatos concretos para revisão.
+* **Valor prático:** Anexar prova visual ao processo de aceite, em vez de deixar a validação apenas na memória de quem testou.
+
+### 5. Status indeterminado e verificação manual
+* **Quando aparece:** A ferramenta detecta que a decisão final depende de julgamento humano, especialmente em aspectos visuais ou subjetivos.
+* **Estado intermediário:** O evaluator não marca falha automática, mas também não considera a tarefa 100% concluída.
+* **O que evita:** Falsos positivos, porque a automação cobre o que é objetivo e a revisão manual fecha o que exige interpretação.
+
+### 6. Relatório de avaliação como artefato persistente
+* **O que o `eval report` registra:** O que foi executado, o que passou, o que não passou e quais evidências foram geradas, incluindo screenshots quando aplicável.
+* **Além da consulta momentânea:** O relatório é útil para auditoria, retrabalho e comprovação de aceite.
+* **Em times com múltiplos agentes ou sessões longas:** Esse registro reduz a perda de contexto.
+
+### 7. Relação entre `progress.json` e conclusão real
+* **`implemented` não é `done`:** Um status não significa necessariamente o outro.
+* **Checagem manual pendente:** O progresso pode refletir que a implementação foi concluída, mas a validação final ainda não.
+* **Por que distinguir:** Separa entrega técnica de aceite completo e evita encerrar algo que ainda depende de confirmação humana.
+
+### 8. Fechamento da feature com link para evidências
+* **Atualização para `done`:** Ocorre no progresso da feature quando a revisão manual termina e o resultado é aceito.
+* **Ponto mais importante:** Não é apenas mudar o campo de status, mas associar a ele o link do relatório gerado.
+* **Resultado:** O encerramento fica acompanhado da comprovação do que foi avaliado, preservando rastreabilidade de ponta a ponta.
