@@ -8,6 +8,8 @@
 
 - [Aula 3: Pontos importantes sobre SDD](#aula-3-pontos-importantes-sobre-sdd)
 
+- [Aula 4: Limites de SDD com Harness](#aula-4-limites-de-sdd-com-harness)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -169,3 +171,49 @@ Esta aula esclarece o que SDD **é e o que não é**. O termo ainda não tem def
 * **Já é possível em alguns cenários:** Resultados muito próximos de **one-shot por feature** acontecem, inclusive com integração entre partes geradas.
 * **O que viabiliza:** SDD combinado com um ambiente bem preparado e mecanismos adequados de execução.
 * **Limites continuam válidos:** Esses resultados só mostram que a automação melhora quando especificação e ambiente **evoluem juntos**.
+
+## Aula 4: Limites de SDD com Harness
+
+Esta aula discute a **fronteira entre especificação e harness**: o que descreve o **produto** e o que descreve o **comportamento do agente** ao construí-lo. Essa fronteira não é rígida — fica nebulosa principalmente na **validação** — e, na prática, vale tratar o projeto como um todo. Para enxergar os limites de SDD com clareza, a estratégia é começar com um agente "pelado", sem instruções adicionais de ambiente.
+
+---
+
+### 1. A zona cinzenta entre produto e processo
+* **O quê × como:** A especificação define com clareza **o que** construir; o **como** pode aparecer em diferentes camadas.
+* **Duas origens:** Parte do "como" pertence ao produto, parte ao processo de desenvolvimento mediado por agente.
+* **Fronteira não rígida:** Instruções operacionais também podem ser escritas como especificação.
+* **A pergunta certa:** Em vez de "posso especificar?", perguntar **"que tipo de coisa estou especificando?"**.
+
+### 2. O que pertence à especificação do produto
+* **Elementos típicos:** Arquitetura, endpoints, layout e padrões de teste.
+* **Por que são produto:** Descrevem características do sistema ou critérios ligados diretamente ao resultado esperado.
+* **Mesmo no detalhe do "como fazer":** Continuam semanticamente conectados ao software entregue e, por isso, no núcleo do SDD orientado ao produto.
+
+### 3. O que pertence ao harness
+* **Definição:** O harness concentra o ambiente e os comportamentos que permitem ao agente executar o trabalho.
+* **Exemplos:** Executar a suíte de testes ao final de uma tarefa ou realizar um commit automático.
+* **O que essas regras fazem:** Não detalham uma funcionalidade; regulam **como o agente trabalha** durante o desenvolvimento.
+* **Papel:** Atuam como infraestrutura de execução do processo.
+
+### 4. Quando a fronteira fica nebulosa
+* **O gatilho:** Uma ação operacional passa a afetar diretamente a validação da especificação.
+* **Rodar testes:** Isoladamente, pode ser apenas comportamento do agente.
+* **Verificar cobertura dos critérios de aceitação:** Aproxima a ação da especificação do produto, porque depende de uma definição explícita de como validar o requisito.
+* **Natureza dupla:** A mesma ação pode ser operacional ou semântica, conforme o vínculo com os critérios de aceitação.
+
+### 5. Especificar validação aproxima processo e produto
+* **Instruções de teste na spec:** Quando a validação precisa demonstrar aderência aos critérios de aceitação, a especificação tende a incorporar **como testar**.
+* **Sem generalizar:** Nem todo comportamento do agente vira parte do produto; algumas regras de execução existem para preservar a fidelidade à spec.
+* **Justificativa desses controles:** Garantem que a implementação continue alinhada ao contrato definido.
+* **Interseção:** A fronteira continua existindo, mas é tratada como uma área em comum.
+
+### 6. Tratar o projeto como um todo
+* **Separação absoluta raramente compensa:** O projeto reúne especificações do que será feito, de como será feito e do ambiente em que o agente opera.
+* **Artefatos que convivem:** Architecture decision records, documentos de projeto e regras operacionais influenciam a capacidade de o agente produzir software consistente.
+* **O que é útil:** Menos pureza teórica nas categorias e mais clareza sobre **o papel de cada instrução**.
+
+### 7. Isolar o agente para revelar limites
+* **Agente "pelado":** Partir de um agente sem instruções adicionais de ambiente reduz a interferência do harness.
+* **O que aparece:** Os problemas que surgem quando ele depende quase exclusivamente da documentação do projeto.
+* **Próximo passo natural:** A partir das falhas, fica mais fácil identificar quais controles adicionar.
+* **Harness como resposta:** Ele deixa de ser abstração e vira solução concreta para limitações observadas.
