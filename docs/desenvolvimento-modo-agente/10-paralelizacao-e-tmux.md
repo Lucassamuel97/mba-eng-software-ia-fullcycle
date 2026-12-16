@@ -10,6 +10,8 @@
 
 - [Aula 4: Entendendo tmux](#aula-4-entendendo-tmux)
 
+- [Aula 5: Tmux combinado com a skill](#aula-5-tmux-combinado-com-a-skill)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -186,3 +188,44 @@ O **TMUX** é um **multiplexador de terminal** que organiza execuções em **ses
 * **Janelas:** `Dashboard` centraliza o acompanhamento, e outras janelas representam features como `03`, `05` e `07`.
 * **Painéis:** Cada janela ainda pode ser dividida para observar subprocessos ou etapas complementares.
 * **Ganho:** O estado da execução fica legível e recuperável, mesmo com muitas tarefas concorrentes.
+
+## Aula 5: Tmux combinado com a skill
+
+Esta aula mostra como a skill organiza a sessão do tmux: a **janela zero** é o **dashboard** da wave, e cada feature tem **uma janela própria**, dividida em **três painéis**. Essa estrutura oferece **observabilidade leve** para agentes que rodam em paralelo, sem infraestrutura adicional. O tmux também **preserva o TTY** exigido por ferramentas interativas como o Claude Code.
+
+---
+
+### 1. Janela zero como dashboard da wave
+* **Função:** A skill reserva a janela zero da sessão para um dashboard operacional.
+* **O que mostra:** Quais times estão rodando, quais concluíram, quais falharam, quais entraram em timeout e quais ainda aguardam na fila.
+* **Valor:** Não está em sofisticação visual, mas em reduzir o custo de acompanhamento quando várias features avançam em paralelo.
+
+### 2. Uma janela por feature
+* **Convenção de nome:** A skill nomeia cada janela com o identificador da feature, como `F03-video-upload`.
+* **Índice navegável:** Cada janela representa uma feature específica e seu contexto isolado, o que transforma o tmux em um índice da execução paralela.
+* **Ganho prático:** Localizar rapidamente onde uma implementação está acontecendo, sem depender de inspeção manual dispersa.
+
+### 3. Divisão interna da janela em três painéis
+* **Painel principal (normalmente à esquerda):** Executa o Claude Code com `/implement-and-evaluate F03`, onde a implementação efetivamente ocorre.
+* **Painel superior direito:** Mostra os logs de serviços, como back-end e front-end.
+* **Painel inferior direito:** Mostra as portas TCP abertas naquela worktree.
+
+### 4. Observabilidade operacional da execução
+* **Camada leve:** Os painéis dão observabilidade ao workflow paralelo.
+* **O que se passa a enxergar:** Não só o agente emitindo comandos, mas o ambiente ao redor: servidor subindo, erro se repetindo em log, porta esperada aberta ou processo que permaneceu vivo.
+* **Ganho:** Acelera o diagnóstico de travamentos e falhas sem exigir uma pilha completa de tracing, métricas e dashboards web.
+
+### 5. Paralelismo de agentes e comportamento semelhante a sistemas distribuídos
+* **Semelhança:** Múltiplos agentes em worktrees diferentes geram problemas operacionais parecidos com os de sistemas distribuídos.
+* **Por que a visão linear não basta:** Cada execução evolui em ritmo distinto, falha por motivos diferentes e produz artefatos próprios, o que torna insuficiente um terminal único.
+* **Por que o tmux atende:** Oferece inspeção local, persistência e segmentação visual sem introduzir infraestrutura adicional.
+
+### 6. Preservação do TTY e do comportamento interativo
+* **Dependência de terminal real:** Ferramentas como o Claude Code podem se comportar incorretamente quando a saída é redirecionada de forma inadequada.
+* **O que pode quebrar:** Encadear a execução em pipes ou usar `tee` sem cuidado pode degradar ou quebrar o TTY esperado pela ferramenta.
+* **Como a skill evita:** Executa o processo dentro de um painel do tmux e captura a saída com recursos do próprio tmux, preservando a interatividade.
+
+### 7. Dois papéis do tmux nessa integração
+* **Organização visual:** Estrutura as execuções, indo além de apenas abrir vários terminais.
+* **Suporte operacional:** Mantém o ambiente interativo e persistente de cada time.
+* **Efeito da combinação:** Torna viável acompanhar implementações paralelas sem perder o controle do estado de cada feature.
