@@ -12,6 +12,8 @@
 
 - [Aula 5: Gates do Projeto](#aula-5-gates-do-projeto)
 
+- [Aula 6: Gates do projeto e scripts de inicialização](#aula-6-gates-do-projeto-e-scripts-de-inicialização)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -301,3 +303,56 @@ Esta aula apresenta os **gates determinísticos**, verificações automáticas q
 * **Erro como insumo:** Quando o agente implementa uma feature e o gate falha, o erro retornado serve diretamente para a correção.
 * **Mais do que bloquear:** O gate informa exatamente qual regra foi violada e permite uma nova iteração guiada por evidência concreta.
 * **Parte do harness:** Os gates restringem o espaço de ação do agente com feedback determinístico e de baixo custo.
+
+## Aula 6: Gates do projeto e scripts de inicialização
+
+Esta aula amplia a noção de gate: além de lint, testes e arquitetura, os gates assumem um **papel operacional** de preparar o ambiente e impedir estados inválidos. Um **script de `init` adaptativo** detecta a infraestrutura disponível, isola o **banco por WorkTree** e escolhe **portas livres**, o que viabiliza execuções paralelas. Esses scripts podem ser gerados com IA, desde que a **intenção seja bem especificada** e o resultado, revisado.
+
+---
+
+### 1. Gates como automação operacional do projeto
+* **Papel ampliado:** Gates não servem apenas para lint, testes e validação arquitetural; também preparam o ambiente, impedem estados inválidos e reduzem atritos em cenários paralelos.
+* **Objetivo no back-end:** Ao concentrar Prisma, scripts, Dependency Cruiser, ESLint e outros validadores, transformar regras do projeto em verificações executáveis.
+* **Ganho:** Menos dependência de memória individual e um harness mais previsível.
+
+### 2. Geração assistida de scripts e configurações
+* **Sem domínio completo:** Criar gates e scripts de controle não exige conhecer a fundo cada biblioteca ou ferramenta envolvida.
+* **Ponto central:** Saber qual comportamento o projeto precisa e usar a IA para produzir a implementação inicial, revisando e iterando até que fique aceitável.
+* **Onde se aplica:** `init`, `stop`, limpeza de banco, prevenção de conflito de porta e validações auxiliares.
+* **De onde vem a qualidade:** Menos de escrever tudo manualmente e mais de especificar bem a intenção e revisar o resultado.
+
+### 3. Boilerplate como fonte das regras
+* **Referência concreta:** A estrutura inicial do projeto, vinda do scaffolding e do `hello world`, serve de base para os gates.
+* **Como funciona:** Você fornece imports, organização de pastas e convenções desejadas, e as ferramentas passam a barrar desvios em relação a esse padrão.
+* **Exemplo:** O Dependency Cruiser não inventa a arquitetura; ele formaliza a que já foi materializada no boilerplate.
+* **Origem da regra:** Ela nasce da estrutura real do projeto e é refinada por iteração.
+
+### 4. Script de inicialização adaptativo
+* **Detecta o ambiente:** Um script de `init` robusto não apenas sobe dependências; ele escolhe a estratégia compatível com o que encontra.
+* **Escolha do Postgres:** Se houver Postgres disponível na máquina ou no ambiente remoto, o script pode reutilizá-lo; se não houver, tenta usar Docker Compose, conforme a infraestrutura disponível.
+* **Por que importa:** O mesmo projeto pode rodar localmente com containers e, em outro contexto, executar em cloud sem Docker.
+* **Valor:** Encapsular essas decisões operacionais para que a inicialização continue consistente.
+
+### 5. Isolamento de banco por WorkTree ou branch
+* **Problema:** Quando múltiplos branches ou WorkTrees executam o mesmo projeto em paralelo, compartilhar o banco de dados cria interferência entre execuções.
+* **Solução:** Derivar um banco distinto para cada WorkTree, isolando estado e evitando que uma execução contamine outra.
+* **Uso com agentes:** É especialmente útil com tarefas simultâneas, porque cada contexto passa a ter seu próprio espaço de persistência.
+* **Resultado:** Menos concorrência acidental e menos depuração de efeitos colaterais.
+
+### 6. Alocação dinâmica de portas
+* **Problema recorrente:** Há conflito de porta quando várias instâncias do projeto sobem ao mesmo tempo.
+* **Comportamento do script:** Em vez de falhar imediatamente, ele verifica qual porta já está em uso e seleciona a próxima disponível para aquela execução.
+* **Efeito:** Um erro operacional comum vira uma decisão automática do ambiente.
+* **Em fluxos paralelos:** Reduz intervenção manual e evita bloqueios desnecessários.
+
+### 7. Scripts como parte do harness
+* **Extensão dos gates:** Os scripts de inicialização ampliam o mecanismo formado pelos quality gates e pelo papel operacional da skill.
+* **Gate preventivo:** Um `init` simples pode validar branch, dependências disponíveis, portas e isolamento de banco antes de liberar a execução.
+* **Noção ampliada:** O gate deixa de ser apenas verificação estática e passa a coordenar condições seguras de execução.
+* **Impacto:** Em harness engineering, esse tipo de automação é uma das peças que mais aumentam reuso e confiabilidade.
+
+### 8. Linguagem de implementação é detalhe
+* **Escolha livre:** Os scripts podem ser escritos em shell script, TypeScript ou outra linguagem adequada ao contexto do time.
+* **O que importa mais:** A existência de automações confiáveis para inicialização e controle de ambiente.
+* **Sem obrigação de shell:** Se a equipe mantém, revisa e evolui melhor em TypeScript, pode usar TypeScript.
+* **Critério correto:** Capacidade de manutenção e integração com o fluxo do projeto.
