@@ -10,6 +10,8 @@
 
 - [Aula 4: Avaliando aspectos importantes pós-implementação](#aula-4-avaliando-aspectos-importantes-pós-implementação)
 
+- [Aula 5: Seeds e atualizando init.sh](#aula-5-seeds-e-atualizando-initsh)
+
 
 ## Aula 1: Especificando login para implementação
 
@@ -244,3 +246,55 @@ Concluir uma feature não encerra o trabalho: é preciso verificar se o **ambien
 * **Dois modos de uso:** O parâmetro `--seed` preserva a inicialização mínima e a inicialização com dados administrativos prontos para teste.
 * **Por que separar:** Nem toda execução precisa de dados semeados, mas, quando precisa, o caminho deve ser curto e previsível.
 * **Papel do bootstrap:** O script passa a encapsular a subida do sistema e também a preparação prática para validação rápida.
+
+## Aula 5: Seeds e atualizando init.sh
+
+Aula prática em que a **seed** é integrada ao `init.sh` e passa a rodar **por padrão**, com a flag `--ignore-seed` para desativá-la. O trabalho é feito em **branch própria**, com **planejamento leve** no lugar de uma spec completa, e validado por **cenários opostos**. Ao final, o código passa por `/simplify` e a **documentação do agente** é atualizada para refletir a nova interface.
+
+---
+
+### 1. Branch e commits pequenos para ajustes de ambiente
+* **Branch própria:** Ajustes em scripts de infraestrutura local merecem isolamento, mesmo quando são pequenos.
+* **Exemplo:** Uma branch como `seed` evita misturar mudanças operacionais com a linha principal e facilita revisar, testar e reverter.
+* **Commits pequenos:** Feitos no meio da interação, preservam pontos de restauração, especialmente quando a implementação passa por várias iterações com IA.
+
+### 2. Quando usar planejamento leve em vez de spec completa
+* **Nem tudo exige o fluxo completo:** Algumas mudanças não precisam de `spec`, `plan` e execução longa do agente.
+* **Ajustes de ambiente:** Alterar `init.sh`, por exemplo, costuma funcionar melhor com um planejamento curto, desde que o escopo seja claro e o risco, baixo.
+* **Critério:** É o tamanho da mudança; quanto mais central e sensível for o script, mais vale explicitar intenção, flags e comportamento esperado antes de implementar.
+
+### 3. Executar seed no init por padrão
+* **Fluxo mais previsível:** Integrar `scripts/seed` ao `init.sh` melhora a preparação do ambiente de desenvolvimento.
+* **Projeto pronto ao subir:** Os dados necessários para uso e teste já estão presentes, o que reduz passos manuais e inconsistências entre máquinas.
+* **Quando é útil:** Quando o cenário comum de desenvolvimento depende de dados iniciais quase sempre presentes.
+
+### 4. Flag `--ignore-seed` para inverter o comportamento opcional
+* **A escolha:** Em vez de exigir `--seed` para ativar, a seed virou padrão e `--ignore-seed` serve para desativá-la.
+* **Favorece o caso mais frequente:** Subir o ambiente pronto para uso sem lembrar de parâmetros extras.
+* **Flexibilidade preservada:** A flag negativa atende cenários em que se deseja iniciar o ambiente limpo ou evitar reexecução da seed.
+
+### 5. Estrutura de implementação no script
+* **Duas responsabilidades:** A mudança no `init.sh` gira em torno de interpretar argumentos e decidir se a rotina `runSeed` será chamada.
+* **Fluxo explícito:** Um `if` controlado por flag reduz a ambiguidade sobre quando a seed roda.
+* **Espelhar o padrão existente:** Seguir helpers e organização de argumentos de scripts relacionados evita soluções isoladas e melhora a consistência operacional do projeto.
+
+### 6. Validação por cenários opostos
+* **Editar sem erro não basta:** Um script de ambiente não deve ser considerado correto só por isso.
+* **Teste mínimo:** Subir com seed e subir sem seed, com parada e limpeza do ambiente entre as execuções.
+* **O que confirma:** Tanto o caminho padrão quanto o caminho alternativo da flag, que é exatamente onde regressões costumam aparecer.
+
+### 7. Uso de `/simplify` para reduzir AI slop
+* **Depois da implementação:** Vale rodar uma etapa de simplificação sobre o diff para remover redundâncias e alinhar o script com padrões já existentes.
+* **Objetivo:** Não é mudar comportamento, mas reduzir duplicação, flags mal conectadas e trechos copiados manualmente quando já existe helper reutilizável.
+* **Repetir os testes:** A limpeza também pode introduzir regressões, então os testes precisam rodar de novo após o `/simplify`.
+
+### 8. Atualização de `CLAUDE.md` ou `AGENTS.md`
+* **Quando atualizar:** Sempre que o contrato operacional do projeto muda, a documentação do agente precisa refletir a nova interface.
+* **Onde registrar:** O parâmetro relacionado à seed entra em `CLAUDE.md` ou no arquivo real apontado por link simbólico, como `AGENTS.md`.
+* **Ganho:** Futuras execuções automatizadas conhecem o comportamento correto do `init.sh`.
+* **Risco de desatualizar:** Em fluxo agentic isso não é detalhe, porque altera a forma como o agente opera o ambiente.
+
+### 9. Interação assistida versus autonomia prolongada
+* **Dois usos diferentes:** Usar IA como parceira em ajustes curtos não é o mesmo que deixá-la operar de forma autônoma em tarefas longas.
+* **Mudanças pequenas:** Interação direta, confirmação de plano e pedidos pontuais de teste costumam ser suficientes e eficientes.
+* **Implementações maiores:** Depender de supervisão constante indica que o processo, o escopo ou o nível de especificação provavelmente não estão adequados.
