@@ -6,6 +6,8 @@
 
 - [Aula 2: 3 níveis do SDD](#aula-2-3-níveis-do-sdd)
 
+- [Aula 3: Pontos importantes sobre SDD](#aula-3-pontos-importantes-sobre-sdd)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -110,3 +112,60 @@ Esta aula coloca a especificação como **fonte da verdade** e apresenta os **tr
 * **O que já é comum:** Reduzir drasticamente a escrita manual de código e deixar para humanos apenas ajustes periféricos, como configurações ou correções pontuais fora da lógica principal.
 * **Transição real:** Programar deixa de significar escrever cada `if` manualmente e passa a significar controlar **intenção, contexto e restrições**.
 * **Não é binário:** O avanço do SDD acontece como aumento progressivo do papel da especificação na produção do software.
+
+## Aula 3: Pontos importantes sobre SDD
+
+Esta aula esclarece o que SDD **é e o que não é**. O termo ainda não tem definição estável e costuma ser reduzido a "um prompt mais detalhado", quando o ponto central é tratar a especificação como **artefato estruturado e reutilizável**. O recado principal é de expectativa: SDD **não é geração mágica de software**, e o resultado depende tanto da especificação quanto do **ambiente** em que o agente trabalha.
+
+---
+
+### 1. Definição ainda em fluxo
+* **Termo difuso:** Spec-Driven Development ainda não tem uma definição completamente estável, e muita gente o reduz a um prompt mais detalhado.
+* **Ponto central:** Usar especificações como **artefatos estruturados** para orientar a geração de código com agentes de IA.
+* **Instrução ad hoc × artefato:** O avanço está em separar a instrução pontual de um artefato reutilizável e mais agnóstico.
+* **Por que importa:** Essa distinção muda a forma de projetar, manter e reaproveitar o processo de geração.
+
+### 2. Prompt versus artefato de especificação
+* **Prompt pode ser spec:** Em vários contextos, um prompt funciona, sim, como especificação.
+* **A diferença em SDD:** A especificação não é só texto colado no modelo; é uma **estrutura persistente** que pode ser reutilizada, refinada e combinada com outros mecanismos, como skills.
+* **Zona cinzenta:** Semanticamente, quase tudo enviado ao LLM vira prompt; operacionalmente, nem todo prompt tem o papel de artefato de engenharia.
+* **Onde está o valor:** Menos no nome dado à entrada e mais na disciplina de transformar instruções em **ativos de desenvolvimento**.
+
+### 3. Skills e mecanismos de execução
+* **Também são instruções:** Skills continuam sendo instruções para o modelo, mas com mecanismos diferentes de carregamento e aplicação.
+* **Efeito operacional:** Essa diferença altera como o agente interpreta contexto, segue restrições e executa etapas.
+* **Parecidas, mas diferentes:** Duas entradas podem ser semanticamente próximas e muito distintas em **controle e reprodutibilidade**.
+* **Cuidado:** Tratar tudo apenas como "prompt" pode esconder decisões importantes de arquitetura do processo.
+
+### 4. SDD não é geração mágica de software
+* **Expectativa errada:** SDD não significa escrever uma especificação e receber um sistema completo automaticamente.
+* **O que acontece de fato:** Há mudanças de produto, desvios arquiteturais, ajustes contínuos e integração entre partes que evoluem com o tempo.
+* **Projetos maiores:** Esperar automação total tende a gerar frustração, porque o processo exige intervenção, revisão e recalibração frequentes.
+* **Papel da spec:** Ela orienta a construção, mas não elimina a engenharia ao redor dela.
+
+### 5. Automação parcial é o cenário realista
+* **Sem fluxo 100% automático:** A aplicação mais consistente de SDD não depende de automação total.
+* **Correções em várias frentes:** Quando o sistema cresce, é preciso corrigir a especificação, o comportamento do agente e as condições em que ele opera — tema de **Harness Engineering**, aprofundado separadamente.
+* **Ciclo iterativo:** Especificar, gerar, validar, ajustar o ambiente e gerar novamente.
+* **Mais compatível com a realidade:** É menos espetacular que "um Enter e o sistema sai pronto", mas combina muito mais com software real.
+
+### 6. Especificação não resolve alinhamento sozinha
+* **Sem garantia:** Uma boa especificação não assegura que o agente produzirá exatamente o software descrito.
+* **Problemas entre intenção e execução:** Falhas de geração, interpretação e validação não desaparecem só porque a entrada está mais bem escrita.
+* **O que ainda falta:** A spec melhora a direção, mas não substitui mecanismos que assegurem **aderência ao resultado esperado**.
+
+### 7. O ambiente é parte da capacidade do agente
+* **Analogia do arquiteto:** O melhor arquiteto do mundo, sem papel, lápis ou software, não entrega nada — capacidade sem ferramentas não produz resultado.
+* **O que é ambiente aqui:** Contexto disponível, recursos de execução, formas de validação e meios de aplicar instruções com consistência.
+* **Teto operacional:** Sem isso, a qualidade da especificação encontra um limite.
+
+### 8. Desenvolvimento autônomo vai além da especificação
+* **Desafio mais amplo:** Os problemas do desenvolvimento autônomo com IA não se esgotam na escrita da spec.
+* **Do que mais depende:** De como o agente se comporta, quais recursos acessa e como suas saídas são verificadas.
+* **Alcance da spec:** Ajuda a projetar principalmente o **código**, mas não determina sozinha o comportamento do sistema gerador.
+* **Expectativa enganosa:** "Full spec-driven" não basta para garantir sucesso.
+
+### 9. Proximidade com one-shot não elimina a necessidade de estrutura
+* **Já é possível em alguns cenários:** Resultados muito próximos de **one-shot por feature** acontecem, inclusive com integração entre partes geradas.
+* **O que viabiliza:** SDD combinado com um ambiente bem preparado e mecanismos adequados de execução.
+* **Limites continuam válidos:** Esses resultados só mostram que a automação melhora quando especificação e ambiente **evoluem juntos**.
