@@ -12,6 +12,8 @@
 
 - [Aula 5: Guardrails e enforcements mecânicos](#aula-5-guardrails-e-enforcements-mecânicos)
 
+- [Aula 6: Evaluation](#aula-6-evaluation)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -257,3 +259,49 @@ Mostra como passar da orientação para a **restrição mecânica**. **Guardrail
 * **Prompting não basta:** Continua útil, mas não deve ser o único mecanismo de controle.
 * **Erro recorrente vira checagem:** Quando um erro da IA pode ser detectado por script, a melhor resposta costuma ser transformá-lo em verificação automática.
 * **Ambiente bem especificado:** Quanto mais partes críticas forem protegidas por regras determinísticas, mais claro fica que o agente é guiado pelo ambiente, e não apenas por instruções textuais.
+
+## Aula 6: Evaluation
+
+Apresenta a **avaliação** como controle de qualidade obrigatório quando a geração de código cresce mais rápido do que a capacidade humana de revisar. Como agentes são **maus autoavaliadores**, quem gera deve ser separado de quem julga, com **LLM como juiz**, agentes revisando agentes e **humanos concentrados** nas decisões de maior impacto. O desenvolvedor passa a atuar como **arquiteto e operador do harness**.
+
+---
+
+### 1. Avaliação como mecanismo de controle de qualidade
+* **Definição:** Processo que mede se a saída produzida por agentes realmente atende ao padrão esperado de qualidade.
+* **Deixa de ser opcional:** A velocidade de geração de código cresce mais rápido do que a capacidade humana de revisar tudo manualmente.
+* **Sem verificação explícita:** O sistema apenas produz mais artefatos, PRs e mudanças, sem garantia proporcional de correção.
+
+### 2. Agentes não são bons autoavaliadores
+* **Superestimação:** O agente tende a superestimar a qualidade do próprio trabalho, o que torna a autoavaliação fraca como critério principal de aceite.
+* **Otimismo patológico:** Mesmo quando a entrega é ruim, o agente pode descrevê-la como correta ou até elogiá-la.
+* **Exigência:** A avaliação confiável separa **quem gera** de **quem julga**.
+
+### 3. O gargalo muda da implementação para a revisão
+* **Novo problema central:** Com mais throughput de código, a dificuldade deixa de ser escrever software e passa a ser verificá-lo.
+* **Migração de custo:** O custo operacional vai para revisão, testes e validação, porque poucas pessoas não conseguem inspecionar manualmente um grande volume de PRs com milhares de linhas.
+* **Resultado:** Um pipeline em que a produção acelera, mas a confiança não acompanha no mesmo ritmo.
+
+### 4. LLM como juiz e humano como instância de escalonamento
+* **Camada automatizada:** O LLM como juiz adiciona uma verificação antes da intervenção humana.
+* **Revisão humana continua:** Os humanos são deslocados para os casos em que o impacto é maior e o erro custa mais caro.
+* **Função do avaliador automatizado:** Filtrar o volume trivial e deixar para pessoas as decisões que exigem julgamento arquitetural, de produto ou de risco.
+
+### 5. Avaliação exige datasets e processos explícitos
+* **Mais que aprovar PR:** Avaliar sistemas com IA não significa apenas ler código e aprovar.
+* **O que manter:** Datasets, critérios, contratos de saída e rotinas de verificação que permitam comparar o resultado com expectativas observáveis.
+* **Custo × repetibilidade:** O trabalho é custoso, mas sem ele a operação depende de impressões subjetivas e perde repetibilidade.
+
+### 6. Agente revisando agente
+* **Revisão mais confiável:** Um segundo agente, em outra sessão, avalia a saída do primeiro com base em critérios definidos.
+* **Por que separar a sessão:** Reduz o risco de o mesmo contexto justificar os próprios erros e aumenta a independência do julgamento.
+* **Ponto central:** Não é apenas usar dois agentes, mas garantir que o avaliador opere com um **contrato claro de verificação**.
+
+### 7. Onde a revisão humana agrega mais valor
+* **Mudanças de rumo:** Novas camadas, abstrações, fluxos, dependências, segurança, autenticação, permissões e decisões de produto.
+* **A pergunta certa:** Não é só se o código funciona, mas se a direção escolhida é a correta.
+* **O que tende à automação:** PRs simples, como mudanças triviais ou CRUDs sem peso arquitetural, migram para fluxos predominantemente automatizados.
+
+### 8. O papel arquitetural do desenvolvedor
+* **Arquiteto e operador do harness:** É como o desenvolvedor precisa atuar quanto mais a implementação é automatizada.
+* **Competências centrais:** Julgar qualidade, definir fronteiras de revisão, explicitar decisões arquiteturais e organizar o processo de avaliação.
+* **Vantagem competitiva:** Deixa de estar apenas em escrever código manualmente e passa a estar em estruturar um sistema no qual a IA produz rápido sem comprometer a confiabilidade.
