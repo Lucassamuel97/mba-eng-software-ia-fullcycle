@@ -4,6 +4,8 @@
 
 - [Aula 1: Criação da Skill e Entrevista](#aula-1-criação-da-skill-e-entrevista)
 
+- [Aula 2: SKILL.md e Referências](#aula-2-skillmd-e-referências)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -62,3 +64,70 @@ Esta aula mostra como criar uma skill do zero por meio de uma **entrevista condu
 * **Limite da entrevista:** Ela ajuda a explicitar padrões, mas não substitui completamente a capacidade de decidir arquitetura.
 * **Com visão prévia:** Se você já sabe como organizar camadas, responsabilidades e convenções, o agente acelera a formalização disso em uma skill.
 * **Sem repertório mínimo:** O agente ainda pode apoiar o aprendizado, mas o resultado dependerá mais da qualidade das decisões arquiteturais construídas ao longo do processo.
+
+## Aula 2: SKILL.md e Referências
+
+Esta aula detalha o conteúdo de uma `skill.md` voltada ao **back-end**, que transforma **Clean Architecture com DDD tático** em instruções acionáveis para a geração de código. O documento principal concentra camadas, regras de importação, esqueleto de pastas e **regras invioláveis**, enquanto o aprofundamento fica em referências consultadas por **Progressive Disclosure**. A skill orienta, mas precisa de `gates` e `scaffolding` para formar um sistema de controle robusto.
+
+---
+
+### 1. Escopo da skill no back-end
+* **Limitação deliberada:** Uma `skill.md` pode cobrir só uma parte do sistema quando o projeto é maior que um único componente.
+* **Foco da aula:** O escopo fica restrito ao back-end, mesmo que a aplicação também tenha front-end e esteja organizada em monorepo.
+* **Por que delimitar:** Reduz ambiguidade para o agente e evita que regras arquiteturais de um contexto contaminem outro.
+* **Efeito:** Em vez de governar o sistema inteiro com um único documento, a skill orienta com precisão o espaço onde realmente precisa atuar.
+
+### 2. Arquitetura tática como instrução operacional
+* **Do conceito à ação:** O valor está em transformar Clean Architecture com DDD tático em instruções acionáveis para geração de código.
+* **Camadas explícitas:** A skill descreve domínio, aplicação/use cases, infra e `composition root`, além do papel de cada uma no fluxo da requisição.
+* **Mapa operacional:** O agente sabe onde criar arquivos, onde resolver dependências e onde conectar o mundo externo.
+* **Concretude reduz improviso:** Quanto mais concreta a organização, menor a chance de a IA improvisar uma estrutura incompatível com o projeto.
+
+### 3. Regras de importação entre camadas
+* **Restrições explícitas:** As dependências entre camadas precisam ser escritas, não apenas assumidas.
+* **Domínio:** Não pode importar `use case`, `infra` ou `config`.
+* **Aplicação:** Importa somente do domínio.
+* **Guardrails arquiteturais:** Essas regras impedem inversões indevidas de dependência e orientam o agente antes do erro, em vez de apenas documentar a arquitetura depois.
+* **Efeito prático:** Preservam o isolamento de responsabilidades e mantêm o desenho coerente ao longo da evolução do código.
+
+### 4. Esqueleto de pastas e fluxo de criação
+* **Menor custo de decisão:** Um esqueleto claro de pastas e arquivos reduz o que o agente precisa decidir em cada tarefa.
+* **Lógico e físico conectados:** Mostrar o fluxo da requisição junto com a estrutura física liga a arquitetura lógica à organização concreta do repositório.
+* **Criação incremental:** O agente deixa de inferir onde cada artefato deveria nascer.
+* **Papel da estrutura:** Ela vira parte da execução, não apenas da documentação.
+
+### 5. Regras invioláveis como contrato do projeto
+* **De preferência a contrato:** Um conjunto de regras invioláveis define como as coisas devem funcionar no projeto.
+* **Bloco fechado de decisões:** O agente não depende de interpretação contextual a cada geração.
+* **Quando é útil:** Em convenções que não podem ser flexibilizadas, como responsabilidades por camada, nomenclatura e limites de acoplamento.
+* **Consequência:** Uma produção mais previsível e menos sujeita a deriva arquitetural.
+
+### 6. Exemplos curtos e referências profundas
+* **Exemplos pequenos:** Dentro da `skill.md`, servem para ancorar a aplicação das regras sem inflar o documento principal.
+* **Amostras suficientes:** Uma entidade rica, o uso de `value objects`, a forma de um `use case`, a estrutura de um `handler` e os sufixos de arquivos orientam a geração inicial.
+* **Aprofundamento fora do arquivo principal:** Os detalhes são deslocados para referências específicas.
+* **Ganho da separação:** A skill continua legível e preserva o acesso a detalhes quando eles forem necessários.
+
+### 7. Responsabilidade de validação por camada
+* **Validação distribuída:** Cada camada valida conforme sua responsabilidade arquitetural.
+* **Definição na skill:** Em vez de uma regra genérica, ela indica quem valida o quê e em qual ponto do fluxo.
+* **O que evita:** Duplicação, omissão e mistura de regras de negócio com checagens de borda.
+* **Efeito no agente:** Reduz decisões implícitas e melhora a consistência entre `queries`, `use cases` e componentes de entrada.
+
+### 8. Índice de referências e Progressive Disclosure
+* **Consulta sob demanda:** O índice de referências organiza o conhecimento complementar.
+* **Arquivos especializados:** Modelagem de domínio, tratamento de erro, hierarquia e demais detalhes ficam fora da `skill.md`, e a IA os acessa conforme a necessidade.
+* **Custo de contexto:** Com Progressive Disclosure, o agente carrega primeiro as regras gerais e só expande para documentos profundos quando a tarefa exigir.
+* **Resultado:** Um núcleo curto, com cerca de 400 linhas, conectado a uma base de conhecimento mais ampla.
+
+### 9. Skill curta, base extensa
+* **Curta não é pouca orientação:** Significa que a orientação principal foi separada do conteúdo de referência.
+* **Documento central:** Concentra regras gerais e um índice navegável para os demais arquivos, equilibrando clareza e profundidade.
+* **Mais sustentável:** Facilita manutenção e consulta seletiva em comparação com um arquivo único e gigantesco.
+* **Efeito no agente:** Resumo operacional com referências modulares tende a produzir decisões mais consistentes.
+
+### 10. Limite da skill dentro do Harness Engineering
+* **Não garante tudo sozinha:** A skill é a camada operacional de orientação e resolve uma parte importante do problema, mas não ele inteiro.
+* **Falhas de inferência:** Alguns erros surgem da própria inferência da IA e exigem mecanismos complementares, como `gates` e `scaffolding`.
+* **Divisão de papéis:** A skill orienta; os `gates` verificam; o `scaffolding` restringe e acelera a criação dentro de trilhos já preparados.
+* **Trabalho em conjunto:** O sistema de controle fica mais robusto quando esses elementos são combinados.
