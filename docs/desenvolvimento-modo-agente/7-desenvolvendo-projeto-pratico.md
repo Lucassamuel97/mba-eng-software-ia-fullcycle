@@ -12,6 +12,8 @@
 
 - [Aula 5: Desenvolvendo Landing Page](#aula-5-desenvolvendo-landing-page)
 
+- [Aula 6: Evaluator](#aula-6-evaluator)
+
 
 ## Aula 1: PRD Writer e Tracking
 
@@ -234,3 +236,50 @@ Esta aula acompanha a implementação da landing page, guiada por `spec.md`, `pl
 * **Mudança de status:** Quando a implementação satisfaz o fluxo de validação, a feature pode ser marcada como `Implemented` no arquivo de progresso, como `PRD Progress`.
 * **Do planejamento ao registro:** O tracking estruturado deixa de ser apenas planejamento e passa a registrar o avanço real da execução.
 * **Fechamento do ciclo:** Une definição, implementação e acompanhamento do estado da feature.
+
+## Aula 6: Evaluator
+
+Esta aula apresenta o **evaluator**, uma skill que verifica a feature **depois da implementação**, com uma visão externa à do agente implementador. Ele usa o `contract.md` como **referência objetiva**, localiza o escopo pelo `progress.json` e registra evidências em screenshots, report e chat. A adoção é uma **decisão deliberada de qualidade**, porque envolve custo adicional de tokens e a escolha do nível de restrição da skill.
+
+---
+
+### 1. Avaliação externa com um agente separado
+* **O que é:** Um evaluator é uma skill usada para verificar uma feature depois que a implementação foi concluída.
+* **Por que separar:** Mesmo quando o implementador faz autoverificação, uma avaliação externa pode encontrar problemas que passaram despercebidos no fluxo principal.
+* **Relação com o contrato:** O evaluator não redefine os critérios de aceitação; ele os consome do `contract.md` como referência objetiva para julgar se a entrega corresponde ao especificado.
+
+### 2. Papel do `contract.md` na avaliação
+* **Base operacional da checagem:** O contrato de implementação e aceitação passa a sustentar a avaliação.
+* **Sem avaliar "por impressão":** O evaluator compara a feature com critérios já estabelecidos para aquela página ou comportamento.
+* **Ganho:** Reduz subjetividade e aproxima a validação do que foi pedido originalmente.
+
+### 3. Uso combinado de `progress.json`, contrato e identificação da feature
+* **`progress.json`:** A skill o consulta para localizar o contexto da execução e identificar o que precisa ser avaliado.
+* **Contrato e feature:** Ela também acessa o contrato correspondente e recebe explicitamente qual feature deve inspecionar.
+* **O que evita:** Avaliações soltas, porque a verificação fica amarrada ao escopo correto do projeto.
+
+### 4. Saídas produzidas pelo evaluator
+* **Screenshots:** Ajudam na validação visual.
+* **Report final:** Consolida o resultado.
+* **Mensagens no chat:** Expõem observações rápidas ou problemas detectados.
+* **Valor:** Não está só em dizer "passou" ou "falhou", mas em registrar por que chegou àquele resultado.
+
+### 5. Execução guiada por steps
+* **Sequência explícita:** Olhar o projeto, carregar o projeto, acessar o contrato e executar verificações para confirmar se está tudo ok.
+* **Por que detalhar:** Quando a avaliação precisa ser confiável, os steps reduzem ambiguidade e limitam interpretações excessivamente livres do modelo.
+* **Onde ajuda mais:** Em tarefas em que o custo de um falso positivo é alto.
+
+### 6. Granularidade da skill e nível de restrição
+* **Skills pequenas:** Funcionam bem quando a tarefa é simples e o modelo consegue inferir o restante com segurança.
+* **Skills completas e restritivas:** Em avaliações mais sensíveis, permitem controlar melhor o comportamento esperado e acompanhar cada etapa da execução.
+* **Escolha não fixa:** Depende do contexto, do risco da tarefa e do grau de autonomia que se quer dar ao agente.
+
+### 7. Custo adicional de adicionar um evaluator
+* **Mais tokens:** O evaluator aumenta o custo operacional porque introduz mais uma execução de agente.
+* **Justificativa:** O custo precisa ser compensado pelo ganho de confiança na entrega, principalmente quando a feature tem critérios de aceitação importantes ou impacto alto.
+* **Decisão deliberada:** Em fluxos mais rigorosos, é uma escolha de qualidade, não um passo obrigatório em qualquer cenário.
+
+### 8. Inferência do modelo e simplificação futura
+* **Menos steps explícitos:** À medida que os modelos ficam mais capazes, o agente infere melhor o procedimento adequado.
+* **Controle continua necessário:** O que muda é o ponto de equilíbrio entre instrução detalhada e autonomia.
+* **Contextos críticos:** Ainda faz sentido manter instruções mais prescritivas, mesmo com modelos mais inteligentes.
