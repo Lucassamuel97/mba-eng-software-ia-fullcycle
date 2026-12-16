@@ -18,6 +18,8 @@
 
 - [Aula 8: Entendendo o prompt da Skill](#aula-8-entendendo-o-prompt-da-skill)
 
+- [Aula 9: Executando agentes em paralelo](#aula-9-executando-agentes-em-paralelo)
+
 
 ## Aula 1: Integração entre features
 
@@ -503,3 +505,69 @@ A aula abre o **prompt da skill de implementação** e explica o racional de cad
 * **Dois lados:** Prompts detalhados ajudam a estabilizar comportamento, mas excesso de prescrição pode reduzir a capacidade do modelo de encontrar soluções melhores.
 * **Ponto de equilíbrio:** Descrever restrições, critérios e abort conditions sem microgerenciar cada passo desnecessariamente.
 * **Tendência:** À medida que os modelos evoluem, parte dessas instruções tende a ser removida para preservar autonomia útil em vez de impor obediência cega.
+
+## Aula 9: Executando agentes em paralelo
+
+Três features da mesma wave são executadas ao mesmo tempo, cada uma em sua **sessão**, **branch** e **Git Worktree**. A worktree dá **isolamento físico** no filesystem e não depende da ferramenta de IA; a skill de implementação vira a **unidade de despacho** paralela. Autonomia, porém, não substitui **supervisão**: checkpoints, relatório final e **verificação manual** continuam necessários.
+
+---
+
+### 1. Git Worktree para isolamento físico de features
+* **O que faz:** Materializa múltiplos branches em diretórios separados da mesma máquina, evitando que várias features concorram pelos mesmos arquivos na mesma codebase física.
+* **Requisito operacional:** Com agentes em paralelo, deixa de ser conveniência, porque cada execução precisa editar, testar e versionar seu próprio estado sem sobrescrever o trabalho das demais.
+* **Do lógico ao físico:** A worktree é a camada que transforma o paralelismo lógico das waves em isolamento real no filesystem.
+
+### 2. Três features simultâneas na mesma wave
+* **Sessão e branch próprios:** Cada feature iniciada precisa dos seus, materializados em sua worktree.
+* **Exemplo:** `Background Processing`, `Video Library` e painel administrativo, todas derivadas do PRD e executadas em paralelo.
+* **Consequência prática:** Cada agente pode explorar dependências, modificar arquivos e rodar validações sem gerar caos por concorrência local de arquivo.
+
+### 3. Worktree não depende da ferramenta de IA
+* **Mecanismo central:** Claude Code e Claude Desktop aparecem apenas como superfícies de execução; quem sustenta o fluxo é o Git.
+* **Sem lock-in:** O fluxo não fica preso a um vendor nem a uma IDE; qualquer ferramenta capaz de abrir uma sessão em um diretório isolado pode participar.
+* **Conhecimento transferível:** Entender a worktree como infraestrutura base, e não como feature do agente.
+
+### 4. Inicialização de uma sessão já dentro da worktree
+* **Parâmetro de abertura:** Algo como `--worktree` faz o agente nascer no contexto isolado correto, em vez de começar no `main` e depois tentar se reorganizar.
+* **Menos erro operacional:** Branch, diretório e execução já ficam alinhados desde o início.
+* **Como confirmar:** Prefixo `WT`, nome do branch e estado limpo do Git são indicadores visuais de que a sessão está no lugar certo.
+
+### 5. Disparo da skill por feature com contexto mínimo suficiente
+* **O que a skill recebe:** A `implement feature` recebe o PRD e o identificador da feature, como `feature 07`, `feature 04` ou `feature 12`.
+* **Unidade de despacho paralela:** Cada sessão recebe apenas o contexto necessário para sua própria feature e segue de forma autônoma.
+* **Flexibilidade do handoff:** Quando a ferramenta aceita também uma pasta ou referência equivalente, ela amplia as opções sem mudar o contrato principal.
+
+### 6. Instruções adicionais específicas por execução
+* **Além do PRD:** Nem todo requisito cabe no PRD original; algumas instruções precisam ser injetadas no momento do disparo.
+* **Exemplo:** Na pipeline de transcrição, a exigência foi pedir a chave da OpenAI quando necessário, mas registrar a variável no `.env.example` para preservar o setup reproduzível.
+* **Quando é útil:** Em features que dependem de credenciais, integrações externas ou ajustes de ambiente que não devem ficar implícitos.
+
+### 7. Gestão operacional de múltiplas sessões
+* **Identificação humana:** Executar várias sessões em paralelo exige uma convenção de nomes, não apenas automação.
+* **Renomear sessões:** Prefixos como `04` e `12` reduzem ambiguidade quando há muitos agentes ativos e facilitam retomar o contexto correto sem inspecionar cada janela.
+* **Observabilidade básica:** Com várias worktrees, também é preciso saber onde cada diretório foi criado e como acessar seus arquivos a partir do `main`.
+
+### 8. Exploração de dependências antes da implementação
+* **Inspeção primeiro:** O agente não começa codando; ele verifica features anteriores, convenções do projeto e necessidades auxiliares como Testcontainers.
+* **Por que importa:** A feature isolada fisicamente continua dependente do estado lógico da codebase.
+* **Limite do paralelismo:** Implementar em paralelo não elimina dependências; apenas evita que elas se transformem em conflito de edição.
+
+### 9. Execução longa com checkpoints intermediários
+* **Duração real:** Features podem passar muitos minutos explorando, ajustando portas, navegando na aplicação, tirando screenshots e depurando erros antes de estabilizar.
+* **Para que servem os checkpoints:** Verificar se a sessão está progredindo, se travou em ambiente ou se entrou em ciclo de correção.
+* **Parte do trabalho:** Acompanhar o andamento é necessário, porque autonomia não substitui supervisão operacional.
+
+### 10. Relatório final como evidência de conclusão
+* **Conteúdo:** Consolida fases, commits, critérios de aceitação, testes, integrações entre features, desvios e overrides aplicados.
+* **Background processing:** O agente declarou sucesso, validou a pipeline de transcrição e resumo, verificou a integração com a feature de upload e registrou adaptações técnicas feitas no caminho.
+* **Não encerra a validação:** O relatório é evidência estruturada que orienta a próxima etapa: testar se o comportamento realmente corresponde ao que foi afirmado.
+
+### 11. Credenciais reais, modo fake e custo de teste
+* **Dois contextos:** Quando a feature usa a API da OpenAI, a execução pode pedir a credencial real no desenvolvimento local, mas o fluxo de teste precisa prever um modo sem custo externo.
+* **`OPENAI_FAKE=1`:** Uma flag como essa substitui chamadas reais por comportamento simulado, o que torna o pipeline mais seguro para CI/CD e reexecuções frequentes.
+* **Separação essencial:** Ambiente local autenticado e automação desacoplada de custo devem ficar separados em features que dependem de serviços pagos.
+
+### 12. Encerramento da execução não substitui verificação manual
+* **Pergunta decisiva:** Mesmo com critérios de aceitação marcados como concluídos e sem `soft fails`, resta saber se a funcionalidade realmente funciona no uso concreto.
+* **De onde vem a resposta:** De inspeção e teste direto, não apenas da confiança no texto do agente.
+* **Em fluxos paralelos:** Cada sessão pode terminar "verde" isoladamente e, ainda assim, exigir ajuste fino antes da integração completa.
