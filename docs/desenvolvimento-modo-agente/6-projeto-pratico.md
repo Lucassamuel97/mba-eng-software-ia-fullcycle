@@ -14,6 +14,8 @@
 
 - [Aula 6: Gates do projeto e scripts de inicialização](#aula-6-gates-do-projeto-e-scripts-de-inicialização)
 
+- [Aula 7: Guidelines de UI](#aula-7-guidelines-de-ui)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -356,3 +358,57 @@ Esta aula amplia a noção de gate: além de lint, testes e arquitetura, os gate
 * **O que importa mais:** A existência de automações confiáveis para inicialização e controle de ambiente.
 * **Sem obrigação de shell:** Se a equipe mantém, revisa e evolui melhor em TypeScript, pode usar TypeScript.
 * **Critério correto:** Capacidade de manutenção e integração com o fluxo do projeto.
+
+## Aula 7: Guidelines de UI
+
+Esta aula trata do que os gates determinísticos não conseguem validar: a **consistência visual** da interface. Sem referência, o agente preenche lacunas por **inferência** e cada tela pode seguir uma direção estética diferente. A solução é fornecer **artefatos de UI** e instruções visuais explícitas, uma forma de harness como **guidance contextual** em que o contexto é obrigatório e a ferramenta é secundária.
+
+---
+
+### 1. Guidelines de UI como mecanismo de consistência
+* **Controle complementar:** Guidelines de UI cobrem aspectos que os gates determinísticos não conseguem validar.
+* **Tecnicamente certo, visualmente errado:** Uma interface pode compilar, passar no lint e ainda assim estar errada em relação ao produto.
+* **Natureza do problema:** Não é funcionalidade, e sim consistência de linguagem visual, espaçamento, cores, imagens e composição entre telas.
+* **Consequência:** A camada de harness no front-end precisa incluir referências visuais explícitas, não apenas validações técnicas.
+
+### 2. O limite dos gates no front-end
+* **O que continuam protegendo:** Compilação, regras e arquitetura.
+* **O que não detectam:** Se uma tela "parece" pertencer ao sistema.
+* **Como o desvio aparece:** Componentes com estilos diferentes, espaçamento que muda sem critério e identidade visual fragmentada entre páginas.
+* **Resultado:** Um produto funcional, porém incoerente; com agentes o risco aumenta, porque a geração tende a preencher lacunas por inferência.
+
+### 3. Inferência visual excessiva em agentes
+* **Lacunas preenchidas:** Sem referência visual suficiente, o agente tenta completar o que não foi especificado.
+* **Direções diferentes:** Uma tela pode sair mais moderna, outra mais simples, outra mais carregada e outra fora da mesma linha visual.
+* **Causa real:** O problema não está em um erro isolado, mas na ausência de um contexto compartilhado que limite a variação.
+* **Solução:** Fornecer esse contexto reduz a liberdade arbitrária e aumenta a previsibilidade do resultado.
+
+### 4. Artefatos de UI como entrada operacional
+* **Caso do VideoMax:** A solução é manter uma área com artefatos de UI que o agente possa consultar ao desenvolver o front-end.
+* **O que pode incluir:** Design system, tokens, imagens, logos e telas de referência.
+* **Além da documentação estática:** Esses elementos orientam decisões concretas, como aparência de componentes e alinhamento com a identidade visual existente.
+* **Efeito:** O agente deixa de começar do zero e constrói a partir de restrições visuais explícitas.
+
+### 5. Harness além de gates técnicos
+* **Mais que scripts:** Harness não se limita a scripts, linters e verificações automatizadas.
+* **Guidance contextual:** É um conjunto de referências que orienta a IA sobre como decidir quando não existe um gate objetivo para bloquear desvios.
+* **Mensagem adicional:** Além de dizer "o código está válido", esse harness diz "a interface deve seguir esta base visual".
+* **Função:** Reduzir ambiguidade operacional em tarefas cuja qualidade depende de contexto, não só de sintaxe ou arquitetura.
+
+### 6. Instruções visuais explícitas para o agente
+* **Orientação direta:** Não começar a interface do zero, usar as referências disponíveis, considerar os tokens, observar screenshots e respeitar a identidade visual.
+* **Efeito:** Percepção subjetiva vira insumo operacional.
+* **Em equipes humanas:** Parte desse julgamento costuma ficar implícita na experiência de designers, tech leads e desenvolvedores front-end experientes.
+* **Com agentes:** Esse conhecimento precisa ser externalizado para que o comportamento seja reproduzível.
+
+### 7. Consistência ponta a ponta no processo
+* **Mesmo cuidado nas duas pontas:** Tratar a camada visual como se tratam os gates do back-end dá consistência ao processo inteiro.
+* **Back-end e front-end:** O back-end continua protegido por validações determinísticas, e o front-end ganha uma base de referência para reduzir desvios visuais.
+* **Revisão humana permanece:** A combinação não a elimina, mas diminui a chance de o produto virar uma coleção de telas desconectadas.
+* **Ganho principal:** Coerência ao longo do desenvolvimento, mesmo quando parte da implementação é delegada a agentes.
+
+### 8. Ferramenta é secundária; contexto é obrigatório
+* **Qualquer ferramenta serve:** Figma, screenshots soltos ou outra opção cumprem o papel, desde que a equipe transforme identidade visual em insumo acessível para a IA.
+* **Ponto central:** A capacidade de transmitir conceitos visuais de forma utilizável, não a plataforma adotada.
+* **Com referências suficientes:** Ao receber telas-base, o agente opera com menos inferência e mais aderência ao produto.
+* **Formato variável:** A escolha pode mudar entre empresas sem alterar esse princípio.
