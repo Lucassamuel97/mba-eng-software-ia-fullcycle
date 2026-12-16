@@ -4,6 +4,8 @@
 
 - [Aula 1: Integração entre features](#aula-1-integração-entre-features)
 
+- [Aula 2: Regra de ouro em integrações entre features](#aula-2-regra-de-ouro-em-integrações-entre-features)
+
 
 ## Aula 1: Integração entre features
 
@@ -62,3 +64,38 @@ O **paralelismo** só funciona quando as relações entre features estão modela
 * **Evolução natural:** A checklist de critérios de aceitação tende a virar um contrato entre agentes com funções diferentes.
 * **Em Harness Engineering:** Ela se torna a interface entre o agente que **escreve** o código e o agente que **avalia** o código.
 * **Valor do contrato:** Torna explícito o que deve ser entregue e o que será verificado, especialmente quando o contexto precisa ser dividido em sessões com limite de tokens.
+
+## Aula 2: Regra de ouro em integrações entre features
+
+Uma integração entre features é um **contrato explícito** entre quem **provê** e quem **consome** dados. Da direção do consumo nasce o **grafo de dependências**, e de cada consumo nasce um **teste de integração**, que pode assumir a forma de **teste E2E**. A **regra de ouro**: toda feature que consome algo precisa de um teste garantindo que ela chega ao destino final esperado da integração.
+
+---
+
+### 1. Contrato entre features
+* **Provedor e consumidor:** A integração pode ser tratada como um contrato explícito entre quem provê dados e quem consome esses dados.
+* **Exemplo:** `Video Upload Feature` expõe artefatos como `file path` e metadados, e `Background Processing Feature` depende exatamente dessas saídas para continuar o fluxo.
+* **Por que importa:** A integração deixa de ser implícita e passa a ser verificável no desenho do sistema.
+* **Clareza da dependência:** Quando a relação de `provides` e `consumes` está clara, a dependência entre features também fica clara.
+
+### 2. Grafo de dependências a partir de provides e consumes
+* **Direção do consumo:** É dela que nasce o grafo de dependências entre features.
+* **Exemplo:** Se `Background Processing` consome dados produzidos por `Video Upload`, então `Processing has a dependency on Video Upload`.
+* **Sem ambiguidade arquitetural:** A dependência não é inferida por proximidade funcional, mas pelo fluxo real de informação.
+* **Em termos práticos:** Quem consome precisa conhecer e alcançar o contrato exposto por quem provê.
+
+### 3. Teste de integração derivado do consumo
+* **Um teste por consumo:** Cada relação de consumo deve gerar um teste de integração entre features.
+* **De saída declarada a condição verificável:** No caso do `file path` produzido no upload, a feature consumidora precisa demonstrar que recebe esse dado e consegue usá-lo no fluxo seguinte.
+* **Alcance do teste:** Ele não valida apenas componentes isolados; valida que o contrato atravessa corretamente a fronteira entre duas features.
+
+### 4. Critério de aceitação como teste E2E
+* **Quando usar:** O critério de aceitação pode assumir a forma de um teste E2E quando o consumo representa uma etapa relevante do fluxo.
+* **Exemplo:** `The Video Uploaded Actually Reaches the Processing Pipeline` verifica que o vídeo enviado realmente chega à pipeline de processamento.
+* **Confirmação do handoff:** O teste comprova a passagem efetiva de responsabilidade e dados de uma feature para a outra.
+* **Risco sem a verificação:** A integração pode parecer correta no desenho e falhar no comportamento real.
+
+### 5. Regra de ouro para integrações
+* **A regra:** Toda feature que consome algo precisa de um teste garantindo que ela chega ao destino final esperado dessa integração.
+* **Provar, não só declarar:** O foco não está apenas em registrar a dependência no PRD, no documento ou no framework, mas em provar que a comunicação acontece de ponta a ponta.
+* **Ganho:** Reduz a chance de duas partes aparentemente compatíveis não se encaixarem na implementação.
+* **Proteção mínima:** Em desenvolvimento paralelo, a regra protege contra contratos quebrados entre equipes ou módulos.
