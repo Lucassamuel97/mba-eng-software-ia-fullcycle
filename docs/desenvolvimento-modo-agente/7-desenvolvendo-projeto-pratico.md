@@ -6,6 +6,8 @@
 
 - [Aula 2: Gerando arquivo de tracking](#aula-2-gerando-arquivo-de-tracking)
 
+- [Aula 3: SpecWriter na prática](#aula-3-specwriter-na-prática)
+
 
 ## Aula 1: PRD Writer e Tracking
 
@@ -79,3 +81,41 @@ Esta aula mostra, na prática, a geração do `PRDProgress.json` a partir de um 
 * **O que evita:** Que o agente avance para outra frente antes da hora ou misture responsabilidades.
 * **Mecanismo simples:** O arquivo funciona como contenção e direcionamento.
 * **Quando é mais útil:** Quando vários agentes passam a interagir com o mesmo projeto.
+
+## Aula 3: SpecWriter na prática
+
+Esta aula apresenta a versão modificada do **Spec Writer**, que passa a gerar o `contract.md` junto do `spec.md` e do `plan.md`. O novo artefato converte os **critérios de aceitação do PRD** para o formato **GWT** (`Given`, `When`, `Then`) e cria uma ponte entre requisito e desenvolvimento. A skill parte do PRD e de uma feature específica, com opções para **aceitar confirmações automaticamente** e **abrir uma issue no GitHub**.
+
+---
+
+### 1. Contract.md como camada executável dos critérios de aceitação
+* **Função:** O `contract.md` transforma os critérios de aceitação do `PRD.md` em um formato mais legível e operacional para implementação.
+* **Organização em GWT:** O comportamento esperado é descrito em `Given`, `When`, `Then`, o que facilita validar se a feature atende ao que foi definido no produto.
+* **Novidade:** Os critérios do PRD são derivados para um artefato intermediário voltado à execução da feature.
+
+### 2. Formato GWT para descrever comportamento
+* **Três partes:** GWT expressa um contrato funcional com contexto inicial, ação executada e resultado esperado.
+* **Exemplo de login:** Dado que existe uma tela de login, quando os dados do formulário são preenchidos e o botão é acionado, então o usuário deve estar autenticado.
+* **Menos ambiguidade:** O formato obriga a explicitar pré-condição, interação e efeito observável.
+
+### 3. Continuidade dos artefatos `spec.md` e `plan.md`
+* **Complemento, não substituição:** A skill modificada mantém os artefatos anteriores.
+* **`spec.md`:** Continua sendo a especificação técnica da feature.
+* **`plan.md`:** Mantém o passo a passo de implementação.
+* **Ganho do `contract.md`:** Fica entre a intenção do produto e a execução técnica, criando uma ponte mais clara entre requisito e desenvolvimento.
+
+### 4. Entrevista técnica e confirmação automática
+* **Entrevista técnica:** O Spec Writer pode conduzi-la para esclarecer detalhes antes de gerar a feature.
+* **Comando `auto accept`:** Elimina a necessidade de responder cada confirmação manualmente e assume aceite automático das perguntas e decisões propostas.
+* **Quando é útil:** Em demonstração, prototipação rápida ou geração inicial de artefatos.
+* **Pressuposto:** Exige confiança no fluxo definido.
+
+### 5. Automação opcional com criação de issue
+* **Instrução `create issue`:** Além de gerar os arquivos da feature, o fluxo pode abrir uma issue no GitHub.
+* **Ganho:** Aproxima especificação e rastreamento operacional, reduzindo trabalho manual na passagem do planejamento para a execução.
+* **Em times com backlog:** Ajuda a manter consistência entre o que foi especificado e o que entrou no fluxo de desenvolvimento.
+
+### 6. Geração de feature a partir do PRD
+* **Como acionar:** Ao informar que a geração deve usar o PRD e apontar uma feature específica, como a feature 01, o Spec Writer lê o contexto existente e produz os artefatos correspondentes.
+* **Ponto central:** Não é apenas "gerar arquivos", mas reaproveitar a definição consolidada no `PRD.md` para produzir especificação técnica, plano e contrato comportamental alinhados.
+* **O que evita:** Reescrever requisitos e criar divergência entre intenção de produto e implementação.
