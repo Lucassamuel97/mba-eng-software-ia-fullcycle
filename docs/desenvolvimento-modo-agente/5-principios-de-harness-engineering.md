@@ -8,6 +8,8 @@
 
 - [Aula 3: Artefatos e estado](#aula-3-artefatos-e-estado)
 
+- [Aula 4: Unidades pequenas e verificáveis](#aula-4-unidades-pequenas-e-verificáveis)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -169,3 +171,44 @@ Trata os **artefatos** como a **memória operacional** do projeto: preservam dec
 * **Duas funções obrigatórias:** Indicar onde o processo parou e registrar critérios de passagem ou falha.
 * **Clareza acima do formato:** O formato é secundário diante da clareza operacional que oferece.
 * **Onboarding rápido:** Acontece quando o agente consegue ler a documentação, identificar o próximo passo e entender o status atual; em ambientes com contexto limitado, essa rapidez é parte do próprio design do harness.
+
+## Aula 4: Unidades pequenas e verificáveis
+
+Define a **unidade pequena e verificável** como um pedaço de trabalho delimitado o bastante para se decidir, **sem ambiguidade**, se foi concluído. "Pequeno" é **relativo** ao projeto, à especificação e ao modelo; o critério real é permitir **validação objetiva**. A partir daí, a aula conecta a decomposição em **blocos que desbloqueiam outros**, a **expansão de prompts curtos** em especificações e os **commits** como evidência de progresso.
+
+---
+
+### 1. Unidade pequena e verificável
+* **Definição:** Pedaço de trabalho delimitado o suficiente para que o agente e o sistema decidam, sem ambiguidade, se ele foi concluído ou não.
+* **Sem tamanho fixo:** Depende do projeto, da qualidade da especificação e da capacidade do modelo.
+* **Exemplos:** Em alguns contextos, pode ser criar uma tabela no banco; em outros, implementar uma feature de login inteira.
+* **Critério real:** Não é "ser minúscula", mas permitir **validação objetiva**.
+
+### 2. Verificabilidade e atomicidade
+* **Verificável:** Deve existir um critério claro para afirmar que a unidade está pronta e funcionando, sem julgamento subjetivo.
+* **Atômica:** Ou está feita, ou não está.
+* **Efeito do caráter binário:** Permite ao agente avançar com segurança e ao harness avaliar o progresso de forma confiável.
+
+### 3. Tamanho relativo ao contexto
+* **"Pequeno" é relativo:** Depende do domínio e do nível de detalhamento disponível.
+* **Unidades maiores:** Podem continuar tratáveis e verificáveis à medida que o modelo melhora e a especificação fica mais precisa.
+* **O que importa:** Cada pedaço de trabalho deve produzir um estado observável e validável.
+* **Exemplo do login:** A mesma feature pode ser uma unidade adequada ou uma decomposição ruim, dependendo da complexidade do sistema.
+
+### 4. Decomposição em blocos que desbloqueiam outros
+* **Do goal aos blocos:** O projeto começa com um goal maior e é quebrado em blocos menores cuja conclusão libera trabalho subsequente.
+* **Relação com as waves do SDD:** Cada bloco concluído reduz incerteza e abre espaço para os próximos passos com menos dependências pendentes.
+* **Progresso mensurável:** Vira uma sequência de desbloqueios, em vez de um esforço monolítico difícil de medir.
+* **Ganho para o harness:** Melhora coordenação, avaliação e previsibilidade.
+
+### 5. Expansão de especificação a partir de prompts curtos
+* **Ponto de partida:** Um prompt curto serve, desde que seja expandido para uma especificação detalhada antes da execução.
+* **Expansão progressiva:** Com o uso de skill e spec-driven development, deixa explícito o que o agente precisa construir e reduz a margem para interpretação errada.
+* **Especificação madura:** Cada feature pode ser implementada como uma unidade verificável.
+* **Resultado:** Clareza de instrução e capacidade de validação crescem juntas.
+
+### 6. Implementação incremental com commits
+* **Artefatos observáveis:** Um agente gerador que implementa uma feature e registra commits ao longo do processo materializa as unidades pequenas.
+* **Commit como evidência:** Cada um indica progresso dentro de um bloco delimitado, desde que o bloco tenha critério claro de conclusão.
+* **Conexão:** Une decomposição, estado e persistência no repositório.
+* **O que importa para o harness:** Que a execução deixe rastros verificáveis e compatíveis com a estrutura das tarefas.
