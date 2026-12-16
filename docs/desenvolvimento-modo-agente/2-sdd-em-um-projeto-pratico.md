@@ -8,6 +8,8 @@
 
 - [Aula 3: Desenvolvendo primeira feature e PR](#aula-3-desenvolvendo-primeira-feature-e-pr)
 
+- [Aula 4: Feature de autenticação e guidance](#aula-4-feature-de-autenticação-e-guidance)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -179,3 +181,75 @@ A primeira feature, a **landing page**, é implementada a partir da **especifica
 * **Recorte claro:** Quanto mais claro o recorte da feature, mais cedo aparecem edge cases, dependências e pontos de integração entre etapas do projeto.
 * **Antecipar incertezas:** Em vez de descobrir os problemas só no fim, o processo transforma parte deles em instruções verificáveis.
 * **Continuidade:** Essa é a base para uma feature evoluir naturalmente para a próxima sem perder coerência arquitetural ou funcional.
+
+## Aula 4: Feature de autenticação e guidance
+
+A **autenticação** é tratada como **Core Feature**: a base de acesso da área interna, com escopo técnico maior que o da landing page. A aula mostra como ela se **costura** à feature anterior por meio de um **stub**, como a especificação cobre fluxos, persistência e infraestrutura, e como o plano divide o trabalho em **stages e steps**. Também introduz um **guidance mínimo** no `CLAUDE.md`, dentro da ideia de guidance progressivo.
+
+---
+
+### 1. Autenticação como Core Feature
+* **Base operacional:** A autenticação é uma Core Feature quando estabelece a base da área interna do sistema.
+* **Infraestrutura de acesso:** Não é um detalhe isolado; sustenta rotas protegidas, sessão de usuário e redirecionamento para `/app`.
+* **Escopo técnico maior:** Precisa articular persistência, leitura de sessão, formulários, validação e fluxo de navegação.
+
+### 2. Costura entre features
+* **Feature não nasce isolada:** Ela precisa se conectar ao que a anterior deixou preparado, partindo do bootstrap já criado.
+* **Exemplo:** O `getSession` em `_lib/session.ts` existe como stub justamente para permitir essa continuidade, mesmo antes da autenticação real.
+* **Ganho:** A costura reduz retrabalho e cria pontos de extensão explícitos.
+* **Por que importa em SDD:** É essencial quando o desenvolvimento evolui por incrementos encadeados.
+
+### 3. Stub como contrato provisório
+* **Definição:** Um stub é uma implementação mínima que preserva a interface esperada enquanto a lógica definitiva ainda não existe.
+* **Neste caso:** `getSession` retorna `null`, não porque essa seja a regra final, mas porque a Feature 1 precisava deixar um contrato utilizável pela Feature 2.
+* **Valor:** Permite integração progressiva sem bloquear o avanço das próximas entregas.
+
+### 4. Especificação detalhada para fluxos de autenticação
+* **Fluxos cobertos:** A especificação descreve `register`, `login` e `logout` em nível operacional.
+* **O que inclui:** Páginas, formulários, `server actions`, validações, consulta de usuário, verificação de password e decisões de redirecionamento.
+* **Mais back-end, spec maior:** É preciso cobrir estados, transições e regras de persistência com mais precisão.
+
+### 5. Data flow como guia de implementação
+* **Função:** O data flow transforma requisitos em uma sequência executável de passos.
+* **Registro:** Parte do acesso à rota, passa pelo submit do form, executa validações e decide se cria ou rejeita o usuário.
+* **Login:** Inclui a busca do usuário e a verificação de credenciais.
+* **Logout:** Encerra a sessão.
+* **Ganho:** O encadeamento evita lacunas entre interface, regra de negócio e persistência.
+
+### 6. Decisões técnicas e assumptions
+* **Decisões técnicas:** Registram escolhas feitas durante a definição da feature, como modelagem, contratos e abordagem de implementação.
+* **Assumptions:** Representam inferências não confirmadas explicitamente, mas necessárias para o sistema avançar.
+* **Por que separar:** Permite revisar o que foi decidido conscientemente e o que ainda depende de validação.
+
+### 7. Correlação entre critérios de aceitação e testes
+* **Critério útil não fica solto:** Ele precisa apontar, a partir do PRD, para recursos implementados e para testes que comprovem seu atendimento.
+* **Rastreabilidade:** A correlação entre critério, recurso e teste facilita validar se a feature realmente entrega o comportamento esperado.
+* **Em autenticação:** É especialmente relevante, porque pequenos desvios de fluxo comprometem acesso, segurança e experiência do usuário.
+
+### 8. Especificação ampliada por persistência e infraestrutura
+* **Além da interface:** Com banco de dados, SQL, modelagem em Prisma, variáveis de ambiente e Docker Compose, a especificação passa a cobrir também a infraestrutura de execução.
+* **Documento mais denso:** Isso explica por que a autenticação gera mais conteúdo do que uma landing page.
+* **Detalhe não é excesso:** Ele reflete o número maior de componentes que precisam funcionar em conjunto.
+
+### 9. Plano em stages e steps
+* **Organização:** O plano de execução divide a implementação em stages e steps para reduzir ambiguidade operacional.
+* **Etapas menores:** Em vez de pedir "implemente autenticação", a feature já separa pré-requisitos, fundação de banco, Prisma, autenticação e `server actions`.
+* **Ganho:** A decomposição melhora a previsibilidade do agente e facilita acompanhar progresso, dependências e ordem de construção.
+
+### 10. Guidance mínimo no `CLAUDE.md`
+* **Instruções permanentes:** Mantida a separação entre especificação e guidance, o `CLAUDE.md` pode carregar regras fixas para evitar repetir prompts operacionais.
+* **Regra usada:** `Load Next Best Practices skill at the start of any session that will touch code TS, TSX, route, server actions, Prisma, etc.`
+* **Guidance leve:** Não define toda a execução, mas orienta o agente a iniciar com boas práticas adequadas ao tipo de código.
+* **Efeito:** Reduz fricção sem ainda entrar em um harness mais rígido.
+
+### 11. Branch por feature e execução isolada
+* **Trabalho isolado:** Criar uma branch com o nome da feature separa o trabalho do fluxo principal e preserva a rastreabilidade entre especificação e implementação.
+* **Prática repetida:** Já vinha do fluxo anterior e é aplicada novamente para a F02 antes de acionar o agente.
+* **Quando é mais útil:** Quando a feature altera banco, sessão e rotas, porque concentra mudanças correlatas em um único contexto de revisão.
+
+### 12. Foco em SDD com guidance progressivo
+* **Ponto central:** Não é maximizar o controle do agente desde o início, mas aplicar guidance progressivo.
+* **Primeiro:** A especificação estrutura o problema.
+* **Depois:** Pequenas instruções permanentes refinam o comportamento do agente.
+* **Por fim:** Mecanismos mais intencionais, como Harness Engineering, entram quando houver necessidade de controle mais forte.
+* **Ideia preservada:** A especificação conduz, e o guidance complementa.
