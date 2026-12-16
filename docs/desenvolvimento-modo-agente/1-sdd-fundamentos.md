@@ -26,6 +26,8 @@
 
 - [Aula 12: Spec-writer](#aula-12-spec-writer)
 
+- [Aula 13: Criando especificação e plano](#aula-13-criando-especificação-e-plano)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -674,3 +676,52 @@ Esta aula apresenta o **Spec Writer**, a skill que traduz uma feature do PRD em 
 * **Seções do `spec.md`:** Overview, arquitetura, decisões, componentes, contratos de API, data model e testes.
 * **Seções do `plan.md`:** Technical overview, impacto arquitetural, expectativas, pré-requisitos, passos e diagramas.
 * **Critérios de complexidade:** São arbitrários e refletem heurísticas práticas de projeto, não uma taxonomia universal.
+
+## Aula 13: Criando especificação e plano
+
+Esta aula mostra o **Spec Writer em ação** na primeira feature do projeto, a **landing page**. Com o PRD pronto, a skill lê o estado do projeto, monta um sumário técnico e conduz uma **entrevista guiada por recomendações** de stack e arquitetura. Quanto mais profunda a entrevista, inclusive sobre **edge cases**, mais **previsível** a implementação.
+
+---
+
+### 1. Da especificação de produto para a especificação técnica
+* **Mudança de foco:** Sai do que a feature deve entregar e entra em **como ela será estruturada** para implementação.
+* **Base:** O PRD já definiu escopo, capacidades e dependências; o Spec Writer parte dele para decisões mais operacionais.
+* **Resultado:** Requisitos funcionais viram decisões de arquitetura, stack e organização da feature, com menos ambiguidade no início da execução.
+
+### 2. Leitura de contexto e estado do projeto
+* **Inspeção inicial:** A ferramenta examina o diretório e identifica o estado da codebase.
+* **`Greenfield only`:** Com apenas um PRD disponível, a especificação depende quase totalmente dele para inferir estrutura inicial e restrições.
+* **Por que importa:** A recomendação técnica muda bastante entre um projeto sem código e um com padrões consolidados.
+
+### 3. Feature de foundation como ponto de partida
+* **Landing page como base:** Influencia decisões que podem se propagar para várias features posteriores.
+* **Simples, mas estrutural:** Força escolhas de framework, roteamento, estilo global e convenções de organização.
+* **Conclusão:** Uma feature aparentemente pequena pode ter impacto desproporcional na arquitetura do restante do sistema.
+
+### 4. Sumário técnico inicial da feature
+* **Primeiro resultado útil:** Reconstrói a feature em termos implementáveis.
+* **Na landing page:** Página pública na rota `/`, CTA como `Create Account`, acesso a login e descrição do fluxo esperado.
+* **Função:** É a ponte entre o PRD e a clarificação técnica, porque delimita o que será detalhado a seguir.
+
+### 5. Entrevista técnica guiada por recomendações
+* **Propõe alternativas:** Em vez de perguntar genericamente qual stack usar, sugere opções como Next.js, App Router, TypeScript e React 19.
+* **O que o usuário faz:** Confirma, ajusta ou substitui cada escolha.
+* **Valor:** A especificação vira um processo de **decisão assistida**, não um preenchimento manual de requisitos.
+
+### 6. Recomendações de stack e liberdade de substituição
+* **Não são imposições:** Se a ferramenta propõe Next.js 15, é possível responder com Next.js 16 ou trocar a stack para Go ou Java.
+* **Condição:** A escolha precisa continuar coerente com a feature e com o projeto.
+* **Utilidade:** Oferece um ponto de partida tecnicamente plausível e reduz o custo de decidir do zero.
+
+### 7. Clarificação arquitetural progressiva
+* **Perguntas mais profundas:** Com o avanço da entrevista, passam a tratar da estrutura real de implementação.
+* **Exemplos:** `Global CSS`, uso de Tailwind, módulos e padrões de organização.
+* **Ganho:** Além de documentação melhor, reduz o espaço para interpretações divergentes e a inconsistência entre features.
+
+### 8. Edge cases como mecanismo de robustez
+* **Situações menos óbvias:** Perguntar o que fazer nelas força a especificação a cobrir comportamentos normalmente esquecidos em uma primeira passagem.
+* **Efeito na implementação:** A IA opera com regras mais completas e menos necessidade de improviso.
+
+### 9. Especificação mais profunda, implementação mais previsível
+* **Relação direta:** Quanto mais detalhadas as respostas sobre arquitetura, comportamento e exceções, mais claro o caminho para a IA.
+* **Não é burocracia:** Em SDD, esse aprofundamento converte intenção vaga em **instrução técnica executável**.
