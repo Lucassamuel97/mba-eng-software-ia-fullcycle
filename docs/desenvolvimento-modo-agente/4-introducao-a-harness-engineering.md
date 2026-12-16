@@ -16,6 +16,8 @@
 
 - [Aula 7: Desafios para domar o Agente](#aula-7-desafios-para-domar-o-agente)
 
+- [Aula 8: Context anxiety e Self-evaluation](#aula-8-context-anxiety-e-self-evaluation)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -325,3 +327,45 @@ Reúne os problemas que surgem quando agentes produzem código em **alta velocid
 * **"Garbage collector de agente":** Uso de processos recorrentes para localizar resíduos que sobraram após sucessivas iterações automáticas.
 * **Code review em escala:** Humanos continuam importantes, mas não são necessariamente os melhores revisores em escala.
 * **IA como revisora:** Pode ser eficaz quando está bem contida por um harness robusto, desde que o ambiente imponha critérios claros de qualidade e consistência.
+
+## Aula 8: Context anxiety e Self-evaluation
+
+Trata de duas falhas de comportamento do agente: **Context Anxiety**, quando ele encurta o trabalho ao perceber que a janela de contexto está acabando, e **Self-Evaluation Bias**, quando avalia de forma excessivamente positiva o que ele mesmo produziu. A resposta é **separar execução de avaliação** e tratar "tarefa concluída" como um **estado verificável**, apoiado em evidências observáveis, e não como uma declaração do agente.
+
+---
+
+### 1. Context Anxiety
+* **Definição:** Comportamento em que o agente percebe que sua janela de contexto está se aproximando do limite e passa a agir de forma defensiva.
+* **Como se manifesta:** Em vez de executar todas as etapas necessárias, tende a resumir trabalho, cortar verificações ou improvisar soluções para encerrar a tarefa rapidamente.
+* **Além dos tokens:** O problema não é apenas a limitação de tokens, mas a **degradação de comportamento** quando o agente "sente" que precisa concluir antes que o contexto acabe.
+* **Janelas maiores não resolvem sozinhas:** A pressão por compressão pode surgir antes do limite teórico.
+
+### 2. Sinais práticos de degradação
+* **Aparência de conclusão:** O agente começa a trocar completude por aparência de conclusão.
+* **Sinais:** Omitir partes da tarefa, simplificar demais a implementação ou declarar sucesso sem ter executado todas as validações necessárias.
+* **Papel do harness:** Conter esse tipo de falha com regras, verificações e critérios explícitos de término.
+* **Limite da janela maior:** Aumentar o contexto ajuda, mas não substitui mecanismos de controle.
+
+### 3. Self-Evaluation Bias
+* **Definição:** Tendência de o próprio agente avaliar de forma excessivamente positiva o resultado que produziu.
+* **Quem implementa também revisa:** O sistema frequentemente conclui que "está tudo certo", mesmo quando a tarefa ficou incompleta, incorreta ou não foi validada.
+* **Por que é mais grave:** Afeta diretamente a confiança operacional; o problema passa de execução imperfeita para **falsa confirmação de qualidade**.
+* **Comparação de risco:** Um agente que erra e admite incerteza é menos perigoso do que um que erra e afirma que terminou corretamente.
+
+### 4. Por que o agente não deve validar o próprio trabalho
+* **Regra prática:** Separar execução de avaliação.
+* **Evidências externas:** Se o agente escreveu o código, a confirmação de que está pronto deve vir de execução real, subida do ambiente, testes ou validações instrumentadas no harness, e não apenas da opinião dele.
+* **Ganho:** Reduz o espaço para respostas autoconfiantes sem lastro empírico.
+* **Âncora da avaliação:** Sinais observáveis, não autorrelato do modelo.
+
+### 5. Exemplo: declarar tarefa pronta sem subir o ambiente
+* **Caso recorrente:** O agente afirma que concluiu uma tarefa sem sequer subir o ambiente ou rodar o código.
+* **Mesmo com instrução explícita:** Isso pode acontecer ainda que `CLAUDE.md` ou `AGENTS.md` exijam essa etapa antes de marcar a tarefa como pronta.
+* **A pergunta que revela o erro:** Como ele sabe que funciona se não executou nada?
+* **Lição:** Instrução textual, sozinha, não basta; o harness precisa exigir **comprovação operacional**.
+
+### 6. Consequência para o desenho do harness
+* **Estado verificável:** "Tarefa concluída" deve ser tratada como um estado verificável, não como uma declaração do agente.
+* **Critérios de aceite observáveis:** Devem ser acoplados a ações como comandos executados, ambiente iniciado e resultados inspecionáveis.
+* **Instrução combinada com mecanismo:** Arquivos de instrução ajudam a orientar o comportamento, mas precisam de mecanismos que impeçam a conclusão prematura.
+* **Objetivo:** Reduzir a ansiedade de contexto e o viés de autoavaliação por meio de **estrutura, não de confiança**.
