@@ -10,6 +10,8 @@
 
 - [Aula 4: AGENTS.md](#aula-4-agentsmd)
 
+- [Aula 5: Gates do Projeto](#aula-5-gates-do-projeto)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -242,3 +244,60 @@ Esta aula trata o `AGENTS.md` (e o `CLAUDE.md`) como a **camada operacional do p
 * **Caso do Next.js 16:** Vale manter uma observação explícita de que a versão atual exige consulta à documentação correta, porque o agente pode confundir comportamentos com versões anteriores.
 * **Correção de contexto:** A nota não ensina Next.js do zero, mas evita que o agente aplique conhecimento defasado.
 * **Quando é útil:** Enquanto o ecossistema ainda estiver se estabilizando no modelo do framework, esse lembrete reduz erros recorrentes.
+
+## Aula 5: Gates do Projeto
+
+Esta aula apresenta os **gates determinísticos**, verificações automáticas que passam ou falham sem depender da interpretação do LLM nem de julgamento humano. Cada gate cobre um tipo de problema: **TSC** para tipos, **ESLint** para warnings, **Dependency Cruiser** e **Check Architecture** para arquitetura, **testes** para comportamento e **Knip** para código morto. Reunidos em um **ponto único de entrada**, eles viram feedback de baixo custo para o agente corrigir o próprio trabalho.
+
+---
+
+### 1. Gates determinísticos
+* **Resultado objetivo:** São verificações automáticas que ou passam ou falham.
+* **O que validam:** Regras que não dependem de interpretação do LLM nem de julgamento humano, como compilação, imports proibidos ou testes quebrados.
+* **Em projetos com agentes:** Criam um mecanismo confiável para impedir que alterações avancem quando violam requisitos mínimos do codebase.
+
+### 2. Papel dos gates no fluxo com agentes
+* **Critérios explícitos:** O projeto precisa reagir às mudanças no código sem avaliações subjetivas como "parece bom".
+* **Expectativas executáveis:** Em vez de confiar que o agente manterá sozinho os padrões arquiteturais e de qualidade, os gates transformam essas expectativas em checagens.
+* **Ganho:** Reduzem o desvio gradual no código e evitam gastar tokens com problemas que scripts determinísticos poderiam detectar.
+
+### 3. TSC como gate de contrato
+* **Validação de tipos:** O TSC verifica o código do ponto de vista de tipos sem exigir um build completo.
+* **O que detecta:** Incompatibilidades entre interfaces e implementações, contratos quebrados e inconsistências entre camadas que ainda não apareceram em runtime.
+* **Primeira barreira:** Por ser o gate mais básico, é a primeira proteção contra regressões estruturais no TypeScript.
+
+### 4. ESLint com tolerância zero a warnings
+* **Além do estilo:** O ESLint deixa de ser apenas uma ferramenta de estilo quando warnings passam a quebrar o gate.
+* **O que impede:** Pequenos desvios que se acumulam até virar degradação sistêmica, algo especialmente comum quando agentes iteram rapidamente sobre o código.
+* **Regra prática:** Se há warning, há falha, e o feedback precisa ser tratado imediatamente.
+
+### 5. Dependency Cruiser para proteger fronteiras arquiteturais
+* **O que verifica:** Se as importações respeitam as fronteiras da Clean Architecture entre domínio, aplicação e infraestrutura.
+* **Ponto central:** Violações arquiteturais podem compilar normalmente e ainda assim corromper o desenho do sistema.
+* **Papel:** Atua como guardião das dependências entre módulos e detecta acoplamentos indevidos no momento em que surgem.
+
+### 6. Check Architecture para regras específicas do projeto
+* **Além das importações:** Nem toda regra arquitetural pode ser expressa apenas como "quem pode importar quem".
+* **Script customizado:** Um `Check Architecture`, escrito em TypeScript, permite codificar restrições particulares do projeto.
+* **Exemplos de restrição:** Limitar `process.env` ao `env.ts`, concentrar o composition root em `main.ts` ou proibir `try-catch` direto em handlers.
+* **Por que existe:** Convenções críticas do projeto precisam virar regra executável, não apenas documentação.
+
+### 7. Testes automatizados como gate de comportamento
+* **Limite dos outros gates:** Compilação, lint e arquitetura validam estrutura, mas não garantem que o sistema continue se comportando corretamente.
+* **Função dos testes:** Verificar regressão funcional e confirmar que implementações novas atendem ao comportamento esperado, dentro do nível de cobertura adotado.
+* **O que capturam:** Os casos em que a estrutura está correta e o comportamento está errado.
+
+### 8. Knip e detecção de código morto
+* **O que procura:** Exports não usados, arquivos órfãos, dependências obsoletas e tipos sem referência.
+* **Origem no fluxo com agentes:** O problema aparece quando uma abordagem é iniciada, abandonada e deixa resíduos no repositório.
+* **Ganho:** Mantém o projeto enxuto e reduz a chance de o agente ou o time interagir com artefatos que já não participam do sistema real.
+
+### 9. Orquestração em um ponto único de entrada
+* **Script único:** Executar todos os gates por um arquivo como `runGate.mjs` transforma verificações isoladas em um pipeline explícito.
+* **Rotina mais simples:** Elimina a necessidade de lembrar comandos dispersos e padroniza a ordem de execução.
+* **Ganho maior:** O projeto passa a ter uma interface única para validação completa.
+
+### 10. Gates como mecanismo de feedback para o agente
+* **Erro como insumo:** Quando o agente implementa uma feature e o gate falha, o erro retornado serve diretamente para a correção.
+* **Mais do que bloquear:** O gate informa exatamente qual regra foi violada e permite uma nova iteração guiada por evidência concreta.
+* **Parte do harness:** Os gates restringem o espaço de ação do agente com feedback determinístico e de baixo custo.
