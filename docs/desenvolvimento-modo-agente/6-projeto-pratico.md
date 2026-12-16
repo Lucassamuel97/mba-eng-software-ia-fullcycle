@@ -6,6 +6,8 @@
 
 - [Aula 2: SKILL.md e Referências](#aula-2-skillmd-e-referências)
 
+- [Aula 3: Scaffolding e scripts na skill](#aula-3-scaffolding-e-scripts-na-skill)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -131,3 +133,46 @@ Esta aula detalha o conteúdo de uma `skill.md` voltada ao **back-end**, que tra
 * **Falhas de inferência:** Alguns erros surgem da própria inferência da IA e exigem mecanismos complementares, como `gates` e `scaffolding`.
 * **Divisão de papéis:** A skill orienta; os `gates` verificam; o `scaffolding` restringe e acelera a criação dentro de trilhos já preparados.
 * **Trabalho em conjunto:** O sistema de controle fica mais robusto quando esses elementos são combinados.
+
+## Aula 3: Scaffolding e scripts na skill
+
+Esta aula mostra a skill deixando de ser apenas orientação para incorporar **automação executável**. Com uma pasta `scripts` e um **scaffold interativo**, ela dá à IA meios concretos de gerar o esqueleto do projeto, instalar dependências e preparar o ambiente. O resultado é uma **fundação padronizada** antes de qualquer regra de negócio, o que torna a skill um componente efetivo do **harness**.
+
+---
+
+### 1. Templates e scaffold como ponto de partida
+* **Camada operacional:** A skill pode apontar para um template pronto ou acionar um scaffold básico que gera o esqueleto inicial do projeto.
+* **O que evita:** Começar de um diretório vazio e repetir decisões na criação de novos serviços.
+* **Nem sempre compensa:** O custo de padronização só se justifica quando a estrutura precisa ser reaplicada com frequência, inclusive em escala de equipe.
+
+### 2. Scripts dentro da skill
+* **Skill autocontida:** Ela pode incluir uma pasta `scripts` com utilitários executáveis, em vez de depender apenas de instruções textuais em `skill.md`.
+* **Ponto de entrada:** Um arquivo como `scaffolding.sh` recebe a chamada e delega a lógica mais detalhada para um script em JavaScript.
+* **Separação de partes:** Dividir shell script, argumentos, nomes e comandos evita um único arquivo grande e facilita manutenção, leitura e evolução do fluxo.
+
+### 3. Fluxo interativo de geração do projeto
+* **Perguntas objetivas:** O scaffold pode conduzir a criação do projeto perguntando sobre:
+  - nome da aplicação;
+  - uso da pasta atual ou de uma nova pasta;
+  - inclusão de back-end e front-end;
+  - ativação de Prisma;
+  - instalação de dependências;
+  - execução de gates;
+  - inicialização do Git.
+* **Entradas explícitas:** Decisões arquiteturais e operacionais recorrentes deixam de ficar implícitas para a IA inferir.
+* **Resultado:** Um bootstrap reproduzível, com menos ambiguidade e menor risco de esquecer etapas importantes.
+
+### 4. Execução direta ou mediada pela IA
+* **Execução manual:** O script pode ser chamado por um caminho como `.claude/skills/clean-arc/scripts/scaffolding.sh`, mas esse não é o ponto central.
+* **Execução pelo agente:** A mesma ação pode ser delegada, pedindo que o agente execute o scaffold para criar a base do projeto.
+* **Diferença importante:** A skill não serve apenas para documentar como fazer, mas para dar à IA meios concretos de fazer.
+
+### 5. Skill como parte do harness
+* **Além da orientação:** A skill, que é a camada operacional do projeto, passa a incorporar automação executável.
+* **Componente efetivo:** Com isso, torna-se parte do harness.
+* **Conjunto completo:** Ao reunir instruções, referências e scripts, ela cria um ambiente em que a IA prepara o terreno antes de escrever código de negócio.
+
+### 6. Base pronta antes do desenvolvimento
+* **Fundação primeiro:** O projeto precisa de uma base consistente antes de regras de negócio, DDD e implementação funcional.
+* **O que o scaffold entrega:** Instala dependências, organiza arquivos e deixa o ambiente pronto para os próximos scripts, como `scripts/init`.
+* **Consequência prática:** O desenvolvimento começa sobre uma fundação padronizada, e não sobre decisões improvisadas a cada novo projeto.
