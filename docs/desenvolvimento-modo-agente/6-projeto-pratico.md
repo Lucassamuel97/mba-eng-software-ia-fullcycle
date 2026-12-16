@@ -8,6 +8,8 @@
 
 - [Aula 3: Scaffolding e scripts na skill](#aula-3-scaffolding-e-scripts-na-skill)
 
+- [Aula 4: AGENTS.md](#aula-4-agentsmd)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -176,3 +178,67 @@ Esta aula mostra a skill deixando de ser apenas orientação para incorporar **a
 * **Fundação primeiro:** O projeto precisa de uma base consistente antes de regras de negócio, DDD e implementação funcional.
 * **O que o scaffold entrega:** Instala dependências, organiza arquivos e deixa o ambiente pronto para os próximos scripts, como `scripts/init`.
 * **Consequência prática:** O desenvolvimento começa sobre uma fundação padronizada, e não sobre decisões improvisadas a cada novo projeto.
+
+## Aula 4: AGENTS.md
+
+Esta aula trata o `AGENTS.md` (e o `CLAUDE.md`) como a **camada operacional do projeto**, o ponto de entrada que diz aos agentes como trabalhar naquele repositório. O arquivo nasce do scaffolding como **baseline** e é refinado com instruções explícitas de ambiente, **Quality Gates**, convenções mensuráveis, regras de teste, topologia do monorepo e isolamento de banco. A ideia comum a todas as seções é **reduzir a inferência do agente** com regras claras e verificáveis.
+
+---
+
+### 1. AGENTS.md e CLAUDE.md como camada operacional do projeto
+* **Pontos de entrada:** `AGENTS.md` e `CLAUDE.md` são os pontos de entrada operacionais para diferentes agentes e plataformas.
+* **Link simbólico:** A prática recomendada é fazer um arquivo apontar para o outro, preservando o mesmo conteúdo para ferramentas que esperam nomes diferentes.
+* **O que evita:** Duplicação, instruções divergentes e o risco de um agente seguir regras desatualizadas enquanto outro usa uma versão diferente.
+
+### 2. O arquivo gerado pelo scaffolding é uma base, não uma versão final
+* **Baseline operacional:** O arquivo inicial criado no scaffolding já traz instruções úteis, mas não deve ser tratado como definitivo.
+* **Refinamento contínuo:** Ele evolui conforme surgem necessidades reais, ambiguidades de comportamento do agente e novas restrições técnicas.
+* **Utilidade:** Acelera a padronização sem exigir escrita manual de tudo desde o início.
+
+### 3. Instruções de ambiente precisam ser explícitas
+* **Seção `environment`:** Deve dizer com clareza como subir, parar e limpar o ambiente local, por exemplo com `init.sh`, `stop.sh` e rotinas de reset de estado.
+* **Motivo:** O agente precisa executar o projeto de forma previsível, sem inferir comandos nem improvisar scripts alternativos.
+* **Efeito:** Quanto mais determinística a seção, menor a chance de falhas por ambiente mal inicializado ou processos órfãos.
+
+### 4. Reaproveitar a skill de back-end evita validações paralelas
+* **Reuso obrigatório:** O `AGENTS.md` deve instruir o agente a usar os linters e `self-audit gates` já providos pela Clean Architecture Skill.
+* **Foco da regra:** Não é explicar a skill novamente, e sim impedir mecanismos paralelos de validação que competem com o padrão do projeto.
+* **Risco:** Quando cada agente inventa seus próprios scripts, a validação deixa de ser consistente e o Harness perde previsibilidade.
+
+### 5. Quality Gates transformam regras em verificação executável
+* **De texto a autovalidação:** Com `Quality Gates`, as exigências do projeto passam a orientar a autovalidação da IA.
+* **Objetivo:** Fazer o agente checar se está obedecendo exatamente às regras desejadas antes de considerar a tarefa concluída.
+* **Por que é central:** Reduz a dependência de revisão manual para detectar desvios repetitivos de arquitetura, estilo ou processo.
+
+### 6. Convenções de código precisam ser objetivas e mensuráveis
+* **Regras explícitas:** Manter arquivos com menos de 400 linhas, seguir SOLID e respeitar o Single Responsibility Principle funcionam melhor quando estão escritos no arquivo operacional.
+* **Consequência prática:** O agente quebra responsabilidades cedo, em vez de concentrar comportamento demais em um único arquivo.
+* **Nomenclatura buscável:** Também entram convenções voltadas à buscabilidade do codebase, como preferir nomes fáceis de localizar com `grep`.
+
+### 7. Testes de front-end podem restringir deliberadamente a ferramenta
+* **Ferramenta definida:** Para navegação e validação de interface, a instrução é usar Playwright CLI por meio da skill correspondente.
+* **O que fica de fora:** O Playwright "normal" e a geração de estrutura E2E dedicada.
+* **Motivo:** A restrição não é cosmética; ela força um caminho mais rápido e mais alinhado ao fluxo operacional escolhido para o projeto.
+* **Redundância intencional:** Quando a ferramenta padrão já foi decidida, o arquivo precisa ser redundante o suficiente para bloquear recaídas para alternativas indesejadas.
+
+### 8. Regras de teste de back-end devem orientar comportamento automático
+* **Exigências básicas:** Cada nova função vem acompanhada de teste, bugs corrigidos geram testes de regressão e dependências externas são mockadas.
+* **Qualidades dos testes:** Devem ser independentes, repetíveis, autovalidáveis e oportunos.
+* **Efeito:** O agente produz uma suíte confiável, em vez de testes frágeis ou acoplados ao ambiente.
+* **Valor da seção:** Converte boas práticas em exigências operacionais explícitas.
+
+### 9. O AGENTS.md precisa descrever a topologia real do monorepo
+* **Estrutura declarada:** Se o projeto é um monorepo com `apps/web` para Next.js 16 e `apps/backend` para o back-end, isso deve aparecer claramente no arquivo.
+* **Arquivos de pacote:** Também deve constar a existência de `package.json` por aplicação e, possivelmente, de um arquivo raiz agregador.
+* **Uso pelo agente:** Decidir onde instalar dependências, onde executar scripts e como interpretar o namespace do repositório.
+* **Sem essa topologia:** O agente tende a inferir uma estrutura genérica e errar o contexto de execução.
+
+### 10. Banco por branch isola trabalho paralelo
+* **Um banco por branch:** Criar um banco de dados novo para cada branch evita que mudanças de uma linha de trabalho contaminem outra.
+* **Uso com `worktree`:** Múltiplas cópias do repositório podem coexistir ao mesmo tempo sem disputar o mesmo estado persistido.
+* **Postgres em container:** Mesmo que o projeto não use Docker integralmente, faz sentido declarar que o Postgres local roda em container, se essa for a realidade operacional.
+
+### 11. Instruções específicas de framework reduzem inferência errada
+* **Caso do Next.js 16:** Vale manter uma observação explícita de que a versão atual exige consulta à documentação correta, porque o agente pode confundir comportamentos com versões anteriores.
+* **Correção de contexto:** A nota não ensina Next.js do zero, mas evita que o agente aplique conhecimento defasado.
+* **Quando é útil:** Enquanto o ecossistema ainda estiver se estabilizando no modelo do framework, esse lembrete reduz erros recorrentes.
