@@ -10,6 +10,8 @@
 
 - [Aula 4: Feature de autenticação e guidance](#aula-4-feature-de-autenticação-e-guidance)
 
+- [Aula 5: Playwright-cli e potenciais problemas](#aula-5-playwright-cli-e-potenciais-problemas)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -253,3 +255,48 @@ A **autenticação** é tratada como **Core Feature**: a base de acesso da área
 * **Depois:** Pequenas instruções permanentes refinam o comportamento do agente.
 * **Por fim:** Mecanismos mais intencionais, como Harness Engineering, entram quando houver necessidade de controle mais forte.
 * **Ideia preservada:** A especificação conduz, e o guidance complementa.
+
+## Aula 5: Playwright-cli e potenciais problemas
+
+O **Playwright CLI** permite que o agente opere o navegador por **linha de comando e skills**, em vez de depender do MCP. A aula explica o **Headless Mode**, o preview em outros ambientes, o erro comum de instalar o **pacote errado** e o comando que adiciona a skill. Fecha com um alerta: uma saída **bem organizada** do agente ainda pode estar desconectada do contexto real do projeto.
+
+---
+
+### 1. Playwright CLI como alternativa ao uso via MCP
+* **O que é:** Uma forma de operar o Playwright orientada ao uso por agentes de IA, via linha de comando e skills, em vez da interação predominante via MCP.
+* **O que muda:** Em relação ao uso anterior para automação visual, a diferença está no canal de operação: o agente executa capacidades do navegador por comandos e instruções encapsuladas em uma skill.
+* **Ganho:** Tende a melhorar a velocidade e a fluidez em certos fluxos agentivos.
+* **Onde mais ajuda:** Quando o objetivo é testar ou inspecionar a aplicação sem depender da mediação típica do MCP.
+
+### 2. Execução em Headless Mode e inspeção opcional
+* **Headless Mode:** O navegador pode rodar como processo, sem abrir a interface gráfica na tela.
+* **Vantagem:** Reduz atrito operacional e favorece automações rápidas, porque o agente navega e testa sem ocupar a sessão visual do desenvolvedor.
+* **Inspeção quando necessário:** Ainda é possível pedir a abertura do navegador e observar diretamente o que está sendo executado.
+
+### 3. Preview em ambientes como Claude Desktop e comportamento semelhante no Codex
+* **Preview:** Em ambientes como Claude Desktop, a execução pode ser acompanhada por uma visualização do que está sendo desenvolvido.
+* **Apoio de observabilidade:** Permite verificar o resultado da automação mesmo quando a interação principal ocorre por CLI.
+* **No Codex:** O mesmo padrão tende a se repetir, desde que a skill correspondente esteja instalada e disponível no ambiente.
+
+### 4. Erro comum de instalação: Playwright normal no lugar do Playwright CLI
+* **Ponto mais sensível:** Distinguir o pacote correto na instalação.
+* **Variante certa:** Em vez de instalar apenas o Playwright padrão, é necessário usar a variante de CLI com a referência adequada.
+* **Por que o erro acontece:** Muitos modelos interpretam o pedido de forma imprecisa e instalam o pacote errado.
+* **Consequência:** O Playwright normal não entrega automaticamente o fluxo baseado em skill de que o agente precisa para operar dessa forma.
+
+### 5. Instalação da skill com `playwright-cli install --skills`
+* **Comando:** Depois de instalar o Playwright CLI, `playwright-cli install --skills` adiciona ao computador a skill que expõe essas capacidades ao agente.
+* **Ponte prática:** A skill liga o agente aos comandos de automação; sem ela, o binário pode existir, mas o fluxo agentivo fica incompleto.
+* **Com a skill presente:** O agente consegue usar o Playwright CLI para testar a aplicação de forma integrada ao ambiente de desenvolvimento.
+
+### 6. Capacidades expostas pela skill
+* **Testes e registro:** Geração de testes, `storage state`, `tracing`, `video recording` e captura de snapshots.
+* **Interação e inspeção:** Navegação, uso de teclado e mouse, manipulação de abas, acesso a `network` e `dev tools`.
+* **Ponto operacional único:** Reúne em um só lugar várias capacidades úteis para validação funcional e inspeção do browser.
+* **Menos improviso:** Em vez de improvisar comandos isolados, o agente atua sobre um conjunto de ações já organizadas e documentadas.
+
+### 7. Sinais de problema em saídas geradas pelo agente
+* **O que observar:** Sumários com etapas como fundação, estágios, rotas, testes de integração e instruções locais para subir banco, copiar `.env`, rodar migração, iniciar a aplicação e executar testes.
+* **O que verificar:** Se esse conteúdo corresponde de fato ao contexto do projeto.
+* **Preocupação real:** Não são os comandos em si, mas a possibilidade de a IA produzir uma sequência plausível sem estar ancorada no guidance correto.
+* **Desvio comum:** A saída parece organizada, porém pode introduzir dependências, etapas ou infraestrutura que não eram necessárias.
