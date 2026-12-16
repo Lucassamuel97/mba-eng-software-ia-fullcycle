@@ -12,6 +12,8 @@
 
 - [Aula 5: Playwright-cli e potenciais problemas](#aula-5-playwright-cli-e-potenciais-problemas)
 
+- [Aula 6: Acessando feature e entendendo problemas](#aula-6-acessando-feature-e-entendendo-problemas)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -300,3 +302,63 @@ O **Playwright CLI** permite que o agente opere o navegador por **linha de coman
 * **O que verificar:** Se esse conteúdo corresponde de fato ao contexto do projeto.
 * **Preocupação real:** Não são os comandos em si, mas a possibilidade de a IA produzir uma sequência plausível sem estar ancorada no guidance correto.
 * **Desvio comum:** A saída parece organizada, porém pode introduzir dependências, etapas ou infraestrutura que não eram necessárias.
+
+## Aula 6: Acessando feature e entendendo problemas
+
+Ao acessar a feature de autenticação, fica claro que **guidance insuficiente** gera código sem execução real. A aula mostra que o problema não está só no prompt, mas no **sistema ao redor** do agente, e apresenta o **harness** como a camada que automatiza ambiente, portas e processos. Validar passa a significar **percorrer o fluxo real** da aplicação, o que abre caminho para deslocar a revisão humana para a **pull request**.
+
+---
+
+### 1. Guidance insuficiente gera código sem execução real
+* **Guidance zero:** Produz um agente que escreve código, mas não necessariamente valida o que implementou no ambiente real.
+* **Sintoma mais claro:** Faltam passos operacionais básicos, como criar `.env.local`, subir dependências com Docker, aplicar migrações e iniciar a aplicação.
+* **Modelo forte não compensa:** Ele não substitui limites, critérios e instruções de comportamento.
+* **Consequência:** A implementação pode parecer correta no diff e ainda assim falhar no primeiro acesso local.
+
+### 2. O problema não está só no prompt, mas no sistema ao redor
+* **Alcance da skill:** `Next Best Practice` ajuda na qualidade do código, mas não cobre o ciclo operacional completo da feature.
+* **Boundaries explícitos:** O agente precisa saber que "implementar" inclui preparar o ambiente, executar comandos e verificar se a aplicação realmente sobe.
+* **Sem esse contrato:** Ele tende a parar no nível mais barato: gerar arquivos e encerrar a tarefa.
+* **Resultado:** Desperdício de token com tentativas reativas e correções manuais.
+
+### 3. Harness reduz atrito operacional recorrente
+* **Definição:** Harness é a camada de automação que encapsula tarefas repetitivas de execução, inicialização e recuperação do ambiente.
+* **Por que existe:** Evita que o agente improvise, a cada rodada, comandos como `docker compose up -d`, cópia de variáveis, migrações e gerenciamento de processos.
+* **Com a infraestrutura pronta:** O agente opera com menos ambiguidade e menos chance de travar em detalhes periféricos.
+* **Deslocamento de esforço:** Sai do improviso operacional e vai para a validação da feature.
+
+### 4. Scripts de ambiente precisam tratar portas, processos e estado prévio
+* **Ambiente raramente limpo:** Conflitos com processos antigos fazem parte do fluxo normal entre uma execução e outra.
+* **Exemplo:** Um servidor Next já rodando em background mostra por que scripts de subida e descida precisam detectar portas ocupadas, matar processos anteriores e reiniciar com previsibilidade.
+* **Sem esse tratamento:** O agente entra em tentativas sucessivas, gasta contexto e consome token em problemas que deveriam estar automatizados.
+* **Definição de pronto:** A robustez operacional faz parte dela.
+
+### 5. Validar a feature exige acessar o fluxo real da aplicação
+* **De onde vem a confirmação:** Da execução do fluxo de usuário, não apenas da leitura do código gerado.
+* **Passos da validação:** Abrir a aplicação, criar uma conta, preencher as restrições de senha esperadas e observar o comportamento após o envio.
+* **O que o teste confirma:** Interface, backend, banco e navegação ao mesmo tempo.
+* **Sem execução:** Se o agente só "digitou código", esse tipo de evidência simplesmente não existe.
+
+### 6. O redirecionamento para `/app` prepara a integração com a próxima feature
+* **Ponto novo:** Com as rotas e o redirecionamento já definidos, resta verificar se essa costura foi implementada de forma utilizável no sistema em execução.
+* **Comportamento:** Após criar a conta, o usuário é enviado para `/app`, ponto de entrada previsto para a próxima feature, a do dashboard.
+* **Superfície de integração:** A feature atual não foi construída isoladamente; ela já entrega o que outra feature vai consumir.
+* **Em SDD:** Esse tipo de preparação reduz retrabalho entre etapas consecutivas.
+
+### 7. Login e registro precisam ser avaliados como fluxo autenticado
+* **Estado de sessão:** A presença da página de login só faz sentido quando observada junto dele.
+* **Efeito no teste manual:** Se o usuário já está autenticado, o sistema pode redirecioná-lo diretamente, o que altera a forma de testar a navegação.
+* **Evitar falsos diagnósticos:** Pode parecer que uma rota não existe quando, na verdade, a sessão ativa está mudando o comportamento.
+* **Regra:** Testar feature autenticada exige controlar explicitamente o estado do usuário.
+
+### 8. Agente maduro desloca a revisão para a pull request
+* **Foco humano:** Quando o agente está bem domado por guidance e harness, a atenção sai da operação manual e vai para a revisão do resultado.
+* **Fluxo esperado:** O agente executa, valida, commita e abre a pull request; a pessoa faz a inspeção final do código e dos artefatos gerados.
+* **Revisão continua:** Ela não é eliminada; muda apenas o ponto de intervenção.
+* **Ganho principal:** Transformar execução assistida em pipeline repetível.
+
+### 9. Plataformas com execução integrada ampliam esse modelo
+* **Migração possível:** Com ambiente e harness organizados, a execução pode sair do terminal local para plataformas que já oferecem shell, processos e automação integrados.
+* **Mesma lógica:** Vale para ferramentas diferentes, como soluções da própria Claude ou apps com recursos semelhantes.
+* **Onde está o valor:** Em delegar não só a escrita do código, mas também a operação controlada do ciclo de desenvolvimento.
+* **Requisito que não muda:** Instruções claras e infraestrutura previsível.
