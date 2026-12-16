@@ -18,6 +18,8 @@
 
 - [Aula 8: Desafio de Integração entre Features](#aula-8-desafio-de-integração-entre-features)
 
+- [Aula 9: Detalhes finais da Skill](#aula-9-detalhes-finais-da-skill)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -437,3 +439,50 @@ Esta aula trata do ponto mais frágil em SDD: a **ligação entre as features**,
 * **Sem acordo explícito:** Se entradas, saídas e transições não estão combinadas, o merge produz funcionalidades isoladas em vez de um fluxo unificado.
 * **Risco principal:** Não é apenas conflito de código, mas **conflito de comportamento** entre partes que deveriam cooperar.
 * **Ganho:** Minimizar esse risco reduz a necessidade de voltar ao modo manual para orientar a IA passo a passo.
+
+## Aula 9: Detalhes finais da Skill
+
+Esta aula fecha a leitura da skill de PRD com as partes que transformam a especificação em **ordem de execução**: **core scope**, tratamento de erro, **tabela de dependências**, **Execution Waves** e o diagrama Mermaid. Também mostra como a skill **valida o próprio artefato** antes de aceitá-lo. O valor está em entender essas estruturas, para usar a skill como está ou adaptar o padrão.
+
+---
+
+### 1. Core scope e adições ao core
+* **Core scope:** É o conjunto de features que sustenta o restante da especificação.
+* **Base × extensão:** A skill explicita quais funcionalidades são base e quais entram depois.
+* **Menos ambiguidade:** Impede tratar dependências estruturais como se fossem incrementos opcionais.
+* **Efeito:** Melhora a ordem de construção e evita que o agente planeje o sistema como um bloco indiferenciado.
+
+### 2. Tratamento de erro e restrições negativas
+* **Além do fluxo ideal:** A especificação precisa dizer o que acontece quando algo falha.
+* **Por quê:** Agentes preenchem lacunas com inferência; sem o comportamento de erro delimitado, a solução pode ficar genérica ou inconsistente.
+* **Regras gerais:** Essa seção reforça o controle ao exigir precisão.
+* **Out of scope:** Delimita explicitamente o que não pertence à feature e evita desvio de escopo durante a geração.
+
+### 3. Tabela de dependências e foundation features
+* **Função da tabela:** Transformar relações implícitas entre features em uma **ordem explícita de desenvolvimento**.
+* **Foundation features:** São as funcionalidades que precisam existir antes de qualquer outra.
+* **Crítico em projetos Greenfield:** Ainda não há código nem infraestrutura para sustentar paralelismo amplo.
+* **Sem essa base:** Desenvolver várias features ao mesmo tempo tende a gerar conflitos de integração em cascata.
+
+### 4. Execution Waves
+* **O que são:** Grupos do que pode ser executado **em paralelo** sem violar dependências.
+* **Mais que precedência:** Organizam fases paralelizáveis e ajudam a transformar a especificação em plano de execução.
+* **Quando são úteis:** Quando algumas features já têm base para avançar juntas e outras ainda dependem da conclusão do núcleo.
+* **Resultado:** Um fluxo menos caótico e mais compatível com desenvolvimento assistido por agentes.
+
+### 5. Diagrama Mermaid das dependências
+* **O que mostra:** A malha de dependências entre features e waves.
+* **Complementa a tabela:** Não a substitui, mas torna visíveis gargalos, encadeamentos longos e pontos de paralelismo.
+* **Em especificações maiores:** Reduz erro de interpretação, porque mostra a estrutura global de imediato.
+* **Uso prático:** Validar se a ordem planejada faz sentido antes de começar a implementação.
+
+### 6. Checklist de validação interna
+* **O que verifica:** Consistência entre seções, correção das dependências, coerência do gráfico e alinhamento das waves.
+* **Quem revisa:** A própria IA, sobre o artefato que acabou de gerar.
+* **O que evita:** Falhas estruturais comuns, como dependências contraditórias ou fases paralelas impossíveis.
+* **Princípio:** Gerar a especificação é insuficiente; é preciso **forçar uma checagem interna** antes de aceitar o documento.
+
+### 7. Foundation do SDD na skill
+* **Base prática do SDD:** A geração estruturada concentra contexto, ordem de construção, restrições e critérios de coerência em um artefato reutilizável.
+* **O valor não é só o texto:** Está em entender as estruturas por trás dele — autovalidação, integração entre features, delimitação de escopo e planejamento por dependências.
+* **O que isso permite:** Usar a skill existente ou adaptar o padrão para soluções próprias ou de terceiros sem perder rigor.
