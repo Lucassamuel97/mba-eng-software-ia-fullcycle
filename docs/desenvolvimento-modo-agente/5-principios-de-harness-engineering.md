@@ -16,6 +16,8 @@
 
 - [Aula 7: Critérios de qualidade e rubrics](#aula-7-critérios-de-qualidade-e-rubrics)
 
+- [Aula 8: Verificação funcional](#aula-8-verificação-funcional)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -355,3 +357,44 @@ Passar ou falhar cobre só a parte **determinística** da avaliação; algo que 
 * **Quando usar rubrica:** Quando o objetivo exige julgamento qualitativo, como design de página, navegação, comportamento do sistema ou qualidade do código.
 * **Processo repetível:** O importante é transformar o julgamento em **nota, gate e justificativa**.
 * **Resultado:** A qualidade subjetiva passa a participar do pipeline de decisão e revisão.
+
+## Aula 8: Verificação funcional
+
+Trata da validação do **comportamento real da aplicação no browser**, porque um sistema pode passar nos testes e ainda falhar no fluxo do usuário. Ferramentas como **Playwright** e **Puppeteer** executam as ações, mas o que deve ser validado vem de um **contrato explícito**, comum a quem desenvolve e a quem testa. Com ele, o agente cumpre uma **checklist objetiva** em vez de navegar sem direção.
+
+---
+
+### 1. Verificação funcional além do código
+* **O que valida:** O comportamento real da aplicação na interface, e não apenas a correção local do código ou o sucesso de testes unitários.
+* **Por que existe:** Uma aplicação pode continuar "passando nos testes" e ainda assim falhar no fluxo que o usuário executa.
+* **Relevância no front-end:** Mudanças em uma área podem quebrar outra sem que todos os efeitos apareçam em testes de código isolados.
+
+### 2. Regressões em sistemas que crescem
+* **Crescimento e risco:** Quanto maior o sistema, maior a chance de regressões entre partes que evoluem em paralelo.
+* **Feature concluída:** Não depende só de implementar um trecho de código, mas de confirmar que os pontos principais do sistema continuam operando no ambiente real.
+* **Camada de segurança:** Navegar pela aplicação e validar features críticas cobre falhas que testes mais locais podem não detectar.
+
+### 3. Ferramentas de navegação automatizada
+* **Playwright e Puppeteer:** Executam ações no browser para verificar se a aplicação responde como esperado.
+* **Valor:** Não está apenas em automatizar cliques e navegação, mas em permitir que a validação siga fluxos funcionais completos.
+* **Limite:** São mecanismo de execução; o critério do que validar precisa vir de uma definição anterior.
+
+### 4. Contrato de verificação funcional
+* **Ponto central:** Não é mandar um agente "navegar e ver se está tudo funcionando", mas definir um **contrato explícito** do que precisa ser testado para considerar a feature pronta.
+* **O que descreve:** O comportamento esperado do software, como referência comum entre quem implementa e quem valida.
+* **Sem esse acordo:** A avaliação fica subjetiva, incompleta e difícil de reproduzir.
+
+### 5. Alinhamento entre desenvolvimento e teste
+* **Mesmo contrato para os dois lados:** Quem desenvolve implementa para satisfazê-lo; quem testa valida exatamente o mesmo contrato.
+* **O que evita:** Ambiguidade e o cenário em que a feature parece pronta para uma parte do processo, mas falha nos critérios da outra.
+* **Em Harness Engineering:** O teste funcional passa a ser parte do fluxo de entrega, e não uma inspeção solta no final.
+
+### 6. Checklist executável para agentes
+* **Execução objetiva:** Com o contrato definido, o agente usa Playwright, Puppeteer ou ferramenta equivalente para executar uma checklist.
+* **Papel do agente:** Deixa de improvisar exploração livre da interface e passa a cumprir um mapa de ações e verificações previamente estabelecido.
+* **Critério de aceite:** Se os itens do contrato passam, a feature atende ao critério funcional combinado.
+
+### 7. Verificação funcional como processo
+* **Visão do todo:** Testes de engenharia não devem olhar apenas para uma feature isolada ou um pedaço pequeno do sistema.
+* **Clareza necessária:** O que precisa ser testado e como isso será validado de forma consistente.
+* **Papel do harness:** Organizar um mapa de ações que garanta cobertura dos pontos essenciais do sistema, em vez de deixar a IA sair navegando sem direção.
