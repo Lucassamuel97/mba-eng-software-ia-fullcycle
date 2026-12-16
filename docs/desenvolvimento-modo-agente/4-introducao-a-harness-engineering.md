@@ -14,6 +14,8 @@
 
 - [Aula 6: Parênteses para artigos importantes](#aula-6-parênteses-para-artigos-importantes)
 
+- [Aula 7: Desafios para domar o Agente](#aula-7-desafios-para-domar-o-agente)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -269,3 +271,57 @@ Uma pausa para recomendar a **leitura direta das fontes** que embasam o capítul
 * **Papéis diferentes:** O conteúdo guiado organiza o percurso; a leitura direta das fontes amplia profundidade e precisão.
 * **Detalhes aparecem antes:** Em temas emergentes, costumam surgir primeiro em posts de engenharia, essays técnicos e textos de autores de referência, antes de virarem consenso didático.
 * **Resultado:** Uma formação mais crítica e menos dependente de resumos.
+
+## Aula 7: Desafios para domar o Agente
+
+Reúne os problemas que surgem quando agentes produzem código em **alta velocidade**: documentação que **envelhece**, PRs grandes demais para **revisão humana**, **deriva arquitetural** por pequenas violações acumuladas e **código morto** que o agente passa a tratar como exemplo válido. Instruções estáticas são úteis como base, mas insuficientes como único controle. O harness precisa **conter o fluxo**, garantir qualidade mínima antes da revisão e incluir **limpeza recorrente** e **revisão assistida por IA**.
+
+---
+
+### 1. Limites do harness documental
+* **Orientam, mas não carregam tudo:** Arquivos como `CLAUDE.md`, `AGENTS.md` e registros de decisão não conseguem representar toda a complexidade real de um codebase maduro.
+* **Acúmulo mais rápido que o registro:** Regras de negócio, exceções históricas, motivos de falha e decisões arquiteturais crescem além do que esses artefatos conseguem representar.
+* **Envelhecimento:** A documentação fica desatualizada com facilidade quando módulos mudam, pull requests são mergeadas e o comportamento esperado do sistema evolui.
+* **Conclusão:** Instruções estáticas são úteis como base, mas insuficientes como mecanismo único de controle.
+
+### 2. Estruturas iniciais como apoio temporário
+* **Guia inicial:** Uma árvore de diretórios explícita pode reduzir a ambiguidade.
+* **Quando ajuda mais:** No começo de um projeto ou ao entrar em um codebase grande já existente, quando o agente ainda não tem pistas suficientes para navegar com segurança.
+* **Problema:** A estrutura do sistema muda, e qualquer representação rígida dela tende a ficar obsoleta.
+* **Uso adequado:** Funciona melhor como instrumento transitório do que como fonte permanente de verdade.
+
+### 3. Confiabilidade sob alta velocidade de entrega
+* **Descompasso:** A velocidade de produção com agentes pode ultrapassar a capacidade humana de validação, o que vira um problema operacional.
+* **Sintomas:** Com várias features críticas avançando ao mesmo tempo, surgem pull requests grandes, interfaces alteradas e conflitos frequentes entre mudanças concorrentes.
+* **Novo gargalo:** Deixa de ser escrever código e passa a ser revisar, integrar e garantir que tudo continua funcionando após o merge.
+* **Papel do harness:** Tratar confiabilidade como **disciplina de contenção de fluxo**, não apenas como instrução de comportamento do modelo.
+
+### 4. Escala de PRs e limite do code review humano
+* **Mudança de risco:** Com dezenas de PRs por dia, o risco principal passa a ser integração incorreta, não falta de produtividade.
+* **Baixa auditabilidade:** Em revisões com milhares de linhas alteradas, nenhum humano consegue validar com profundidade cada impacto estrutural, regressão potencial e interação entre mudanças paralelas.
+* **Revisão manual não basta:** Confiar apenas nela é insuficiente nesse cenário.
+* **O que o harness deve garantir:** Que o código já chegue com um nível mínimo de funcionamento e qualidade antes de depender do olhar humano.
+
+### 5. Desvio gradual da arquitetura
+* **Erosão por pequenas violações:** A arquitetura não se perde de uma vez, mas por violações acumuladas.
+* **Exemplos de desvio local:** Um DTO fora do padrão, um `if` acessando algo indevido ou uma dependência colocada no lugar errado.
+* **Propagação pela IA:** O agente é muito bom em detectar e propagar padrões; os desvios viram exemplos e são ampliados até se tornarem o **novo normal** do codebase.
+* **Deriva arquitetural:** Repositórios aparecem em services, regras de negócio escorrem para controllers e a estrutura original se degrada sem ruptura explícita.
+
+### 6. Pressão por entrega acelera a degradação
+* **Menos tolerância a correções:** Quanto maior a pressão por velocidade, menor tende a ser o espaço para correções estruturais que não entregam feature imediatamente.
+* **Desvios parecem baratos:** Cada um é aceito porque custa pouco no curto prazo.
+* **Cobrança posterior:** O acúmulo vira caos local, dificuldade de manutenção e perda de previsibilidade do agente.
+* **Harness como proteção:** Organizá-lo é uma estratégia para impedir que a urgência operacional redefina a arquitetura por erosão.
+
+### 7. Dívida técnica e código morto em codebases agênticos
+* **Crescimento acelerado:** O codebase fica mais complexo com ou sem IA, mas agentes aceleram a expansão e, com ela, o acúmulo de resíduos.
+* **Falta de refatoração:** Sem refatoração contínua e intencional, partes antigas deixam de fazer sentido e permanecem no sistema sem utilidade real.
+* **O que é código morto:** Fluxos abandonados, recursos substituídos e trechos que deveriam ter sido removidos quando a feature mudou.
+* **Consequências:** Aumenta a fricção, eleva o risco de regressão e dificulta decisões futuras do agente, que passa a enxergar exemplos inválidos como válidos.
+
+### 8. Garbage collection de agente e revisão assistida por IA
+* **Limpeza como rotina:** Quando o volume de mudanças torna a revisão humana insuficiente, remover código morto deixa de ser higiene opcional e vira rotina operacional.
+* **"Garbage collector de agente":** Uso de processos recorrentes para localizar resíduos que sobraram após sucessivas iterações automáticas.
+* **Code review em escala:** Humanos continuam importantes, mas não são necessariamente os melhores revisores em escala.
+* **IA como revisora:** Pode ser eficaz quando está bem contida por um harness robusto, desde que o ambiente imponha critérios claros de qualidade e consistência.
