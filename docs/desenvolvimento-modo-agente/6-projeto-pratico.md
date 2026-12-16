@@ -18,6 +18,8 @@
 
 - [Aula 8: Tokens e Design System](#aula-8-tokens-e-design-system)
 
+- [Aula 9: Design System e AGENTS.md](#aula-9-design-system-e-agentsmd)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -456,3 +458,57 @@ Esta aula mostra como transformar identidade visual em **artefatos consumíveis 
 * **Mesmo papel:** Claude Design, Figma ou qualquer outra ferramenta servem, se conseguirem gerar referências de tela e extrair tokens de forma utilizável.
 * **Onde está o valor:** Na capacidade de transformar identidade visual em artefatos consumíveis pela IA, não na plataforma específica.
 * **Quem produz:** Em ambientes reais, o insumo pode vir de um designer da equipe ou do próprio desenvolvedor, desde que o resultado final esteja estruturado e acessível.
+
+## Aula 9: Design System e AGENTS.md
+
+Esta aula conecta os artefatos de design ao comportamento do agente. Os **tokens exportados** e as **páginas já desenhadas** viram fontes indicadas no `AGENTS.md`, que também aponta para uma **skill de Tailwind CSS** e restringe o uso de `raw CSS`. Esse conjunto de barreiras não garante acerto total, mas reduz a inferência livre e é **ajustado de forma iterativa** conforme os desvios aparecem.
+
+---
+
+### 1. Artefatos exportados como referência operacional
+* **Fonte objetiva:** Tokens exportados do Claude Design funcionam como uma fonte de verdade visual.
+* **HTML autocontido:** Um arquivo com cores, documentos e demais definições reduz a necessidade de o agente inferir estilos a partir de descrições vagas.
+* **Artefato concreto:** Em vez de pedir "use algo parecido", você aponta para um artefato que concentra os valores do design system.
+* **Ganho:** Mais consistência entre componentes novos e a base visual já definida.
+
+### 2. Páginas desenhadas como guia para novas telas
+* **Complemento aos tokens:** O arquivo com as páginas já desenhadas mostra composição, hierarquia e padrões de layout.
+* **Novidade:** Usar essas páginas como referência direta para gerar as próximas telas, não apenas como documentação passiva.
+* **Exemplos reais:** O agente trabalha com exemplos do próprio produto, o que reduz desvios de estrutura e estilo.
+* **Proximidade:** Quanto mais perto do resultado esperado estiverem as referências, menor a margem de interpretação.
+
+### 3. Instruções de UI no `AGENTS.md`
+* **Localização explícita:** O `AGENTS.md` passa a dizer onde estão os tokens e onde estão as páginas de referência.
+* **Contexto acionável:** Arquivos soltos viram fontes que o agente sabe que deve consultar antes de criar qualquer página, componente ou elemento visual.
+* **Onde está o valor:** Em amarrar caminhos, arquivos e regras de uso, não em descrever princípios abstratos de design.
+* **Efeito:** A geração de UI deixa de depender apenas de bom senso implícito.
+
+### 4. Reuso de skill de Tailwind CSS
+* **Especialização:** Uma skill dedicada a Tailwind CSS ajusta o comportamento do agente ao stack visual adotado no projeto.
+* **Abordagem direcionada:** A implementação segue classes utilitárias e convenções já esperadas, em vez de deixar a escolha em aberto.
+* **Quando é útil:** Quando o projeto quer consistência de composição e evitar soluções ad hoc.
+* **Refinamento possível:** Quem domina Tailwind ainda pode refinar as instruções, mas a base já fica operacional para execução assistida.
+
+### 5. Preferência por classes utilitárias e primitivos
+* **Orientação:** Usar sempre classes de Tailwind e tipos primitivos, restringindo a liberdade de implementação em favor de previsibilidade.
+* **O que evita:** Que cada tela introduza padrões próprios de estilização, o que fragmentaria o front-end ao longo do tempo.
+* **Na prática:** O agente tende a combinar utilitários existentes em vez de criar exceções locais.
+* **Resultado esperado:** Uma UI mais uniforme e mais fácil de manter.
+
+### 6. Evitar `raw CSS` e acúmulo em `global.css`
+* **Proibição como padrão:** Barrar `raw CSS` impede que estilos fiquem espalhados ou concentrados em arquivos genéricos sem controle fino.
+* **Risco do `global.css`:** Transformar um arquivo global em depósito de correções pontuais enfraquece o design system.
+* **Vantagem das classes utilitárias:** A relação entre estrutura e aparência permanece mais local e auditável.
+* **Exceções:** Podem existir, mas deixam de ser o fluxo principal.
+
+### 7. Cercar a produção do design com restrições explícitas
+* **Probabilidade, não garantia:** Guiar a geração de UI aumenta a chance de um resultado aceitável, sem garantir acerto total.
+* **Conjunto de barreiras:** Instruções, tokens, páginas exportadas e skill de Tailwind limitam decisões ruins e favorecem decisões alinhadas ao projeto.
+* **Harness engineering no front-end:** O uso prático é reduzir a inferência livre e substituir ambiguidade por contexto verificável.
+* **Erro controlado:** O agente continua exigindo ajuste, mas agora erra dentro de um espaço mais controlado.
+
+### 8. Ajuste iterativo das instruções
+* **Primeira versão não é definitiva:** Regras de UI para agentes evoluem com o uso.
+* **Quando revisar:** Se o resultado não segue bem os tokens, não respeita as páginas de referência ou degrada a organização do CSS, o caminho é revisar o `AGENTS.md` e apertar as restrições.
+* **Processo incremental:** Observar o comportamento produzido, identificar onde a instrução foi permissiva demais e corrigir a origem do desvio.
+* **Objetivo:** Não é prever tudo, mas construir um sistema de orientação que melhore com o uso.
