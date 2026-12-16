@@ -24,6 +24,8 @@
 
 - [Aula 11: Entendendo o PRD gerado](#aula-11-entendendo-o-prd-gerado)
 
+- [Aula 12: Spec-writer](#aula-12-spec-writer)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -600,3 +602,75 @@ Esta aula ensina a **ler o PRD** do VideoMax como um mapa do comportamento do pr
 * **Cross-feature integration:** Os critérios também verificam se uma feature se conecta corretamente à outra.
 * **Lacuna que isso fecha:** Landing page, autenticação, upload e library existirem separadamente sem formar uma jornada contínua.
 * **Em SDD:** Essa camada transforma a especificação em **referência operacional** para desenvolvimento e verificação.
+
+## Aula 12: Spec-writer
+
+Esta aula apresenta o **Spec Writer**, a skill que traduz uma feature do PRD em dois documentos técnicos: **`spec.md`** (como a feature deve existir tecnicamente) e **`plan.md`** (em que ordem implementá-la). O fluxo lê o PRD, verifica dependências, explora a codebase em **duas camadas**, conduz uma **entrevista técnica** e ajusta a profundidade pela **complexidade** da feature.
+
+---
+
+### 1. Papel do Spec Writer no fluxo de SDD
+* **O que faz:** Deriva artefatos técnicos a partir do PRD já consolidado, sem redefinir o produto.
+* **Saída:** Uma especificação técnica detalhada e um plano de implementação para a feature.
+* **Divisão de papéis:** O PRD é a fonte de verdade funcional; o Spec Writer é o mecanismo de tradução para execução técnica.
+
+### 2. Saída por single feature
+* **Dois arquivos por feature:** `spec.md` e `plan.md`, dentro de `docs`, organizados com o ID e o nome da feature.
+* **`spec.md`:** Concentra decisões e detalhes de implementação.
+* **`plan.md`:** Resume as fases e os passos necessários para concluir a feature.
+* **Por que separar:** Evita misturar profundidade técnica com sequenciamento de trabalho.
+
+### 3. PRD como entrada obrigatória
+* **Por que é obrigatório:** A skill depende dele para identificar escopo, dependências e critérios de aceitação.
+* **O que ela lê:** O que a feature consome e provê, o core scope block, os fluxos de erro e os critérios de integração entre features.
+* **Sem esse mapeamento:** A especificação perde contexto e tende a gerar uma implementação isolada demais.
+
+### 4. Verificação de dependências entre features
+* **Como verifica:** Consulta o grafo de dependências do PRD para entender como a feature se conecta às demais.
+* **Por que importa:** Uma implementação correta localmente pode falhar na integração se não respeitar o que precisa consumir ou expor.
+* **Exemplo (autenticação e dashboard):** A especificação já prevê o ponto de conexão, para que a próxima feature complete o fluxo sem retrabalho estrutural.
+
+### 5. Tratamento de projetos Greenfield e foundation features
+* **Decisão necessária:** Em projeto Greenfield, a skill avalia se já existe fundação suficiente para a feature pedida.
+* **Três cenários:** Fundação inexistente, parcial ou completa.
+* **Foundation features:** São pré-condições do sistema; gerar features de negócio cedo demais produz código sem apoio arquitetural.
+
+### 6. Descoberta de padrões da codebase em duas camadas
+* **Primeira camada — base técnica:** Linguagem, framework, banco de dados, ORM, autenticação, estratégia de API, testes, exceções e estrutura de pastas.
+* **Segunda camada — estilo global:** Decisões arquiteturais, convenções de nomenclatura, abstrações e padrões de implementação.
+* **Ganho:** Reduz soluções tecnicamente válidas, mas desalinhadas com o sistema existente.
+
+### 7. Comportamento em codebase vazia
+* **Sinais mínimos:** A skill procura scaffolding ou arquivos como `package.json`.
+* **Se nem isso existir:** Parte da exploração é ignorada, porque não há padrões reais a observar.
+* **O que evita:** Inferências artificiais sobre arquitetura; a especificação fica ancorada no que o projeto oferece.
+
+### 8. Entrevista técnica de clarificação
+* **Quando ocorre:** Depois da leitura do PRD e da codebase, no mesmo padrão da clarificação de produto.
+* **Foco diferente:** Arquitetura, organização, escopos principais e adições técnicas, sem repetir o que o PRD já resolveu.
+* **Objetivo:** Preencher lacunas de implementação, não rediscutir requisitos funcionais já estabilizados.
+
+### 9. Complexidade como regulador da profundidade
+* **Classificação:** A feature é trivial, simples, média ou complexa.
+* **Para que serve:** Calibrar as fases e os steps do plano — poucas fases para as triviais, mais etapas, contexto e detalhamento para as complexas.
+* **Equilíbrio:** Evita o subplanejamento de mudanças grandes e o excesso de formalismo em mudanças pequenas.
+
+### 10. Diferença entre `spec.md` e `plan.md`
+
+| Documento | Pergunta que responde | Conteúdo |
+| --- | --- | --- |
+| **`spec.md`** | Como a feature deve existir tecnicamente? | Documento profundo: esquemas, índices, migrações, pontos de escala, contratos e impactos técnicos |
+| **`plan.md`** | Em que ordem implementá-la? | Alto nível: fases, pré-requisitos, decisões e passos numerados para execução |
+
+* **Benefício:** Separar esses papéis melhora a atuação de agentes e desenvolvedores.
+
+### 11. Cross-cutting features e integração futura
+* **Registro explícito:** A especificação de uma feature cross-cutting precisa listar seus pontos de integração com outras partes do sistema.
+* **Exemplo da autenticação:** Não termina no login; prevê também o redirecionamento e os testes que permitirão o encaixe com o dashboard.
+* **Efeito:** Dependências futuras viram **contratos técnicos visíveis** desde a geração da especificação.
+
+### 12. Templates e estrutura dos documentos
+* **Padronização:** A geração final segue templates, o que uniformiza profundidade e formato.
+* **Seções do `spec.md`:** Overview, arquitetura, decisões, componentes, contratos de API, data model e testes.
+* **Seções do `plan.md`:** Technical overview, impacto arquitetural, expectativas, pré-requisitos, passos e diagramas.
+* **Critérios de complexidade:** São arbitrários e refletem heurísticas práticas de projeto, não uma taxonomia universal.
