@@ -14,6 +14,8 @@
 
 - [Aula 6: Acessando feature e entendendo problemas](#aula-6-acessando-feature-e-entendendo-problemas)
 
+- [Aula 7: Claude Desktop e Testes E2E com preview](#aula-7-claude-desktop-e-testes-e2e-com-preview)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -362,3 +364,69 @@ Ao acessar a feature de autenticação, fica claro que **guidance insuficiente**
 * **Mesma lógica:** Vale para ferramentas diferentes, como soluções da própria Claude ou apps com recursos semelhantes.
 * **Onde está o valor:** Em delegar não só a escrita do código, mas também a operação controlada do ciclo de desenvolvimento.
 * **Requisito que não muda:** Instruções claras e infraestrutura previsível.
+
+## Aula 7: Claude Desktop e Testes E2E com preview
+
+O trabalho com agentes sai da IDE única e passa para **consoles de orquestração**, em que cada sessão nasce vinculada a um repositório e a uma branch. A aula usa o **preview** para acompanhar **testes E2E** em tempo real, com os **critérios de aceitação** servindo de roteiro para a navegação do agente. A conclusão é que a visualização ajuda, mas a qualidade da validação depende da clareza do **guidance** e da **especificação**.
+
+---
+
+### 1. Orquestração de sessões e agentes fora da IDE
+* **Mudança de modelo:** O fluxo tende a sair de uma única IDE e migrar para a coordenação de múltiplas sessões, agentes e branches.
+* **Nova unidade de trabalho:** Deixa de ser apenas o arquivo aberto e passa a incluir contexto de execução, branch ativo e capacidade de gerar pull requests.
+* **Consoles de orquestração:** Claude Desktop, Codex App e recursos equivalentes no Cursor cumprem esse papel, não apenas o de editores.
+* **Por que importa:** Trabalhar com agentes exige observar estado, progresso e resultado operacional, e não só escrever código.
+
+### 2. Ambiente, repositório e branch como contexto operacional
+* **Sessão já vinculada:** A sessão do agente nasce ligada ao repositório e ao branch corretos, como `F02 Authentication System`.
+* **Menos erro operacional:** Em fluxos com pull request, o agente já trabalha no contexto em que a mudança será proposta.
+* **`Worktree` como evolução:** Fica para o paralelismo; aqui o foco está em uma única sessão com contexto bem definido.
+* **Local e remoto:** Os dois ambientes seguem a mesma lógica: o agente precisa saber onde está executando e sobre qual código está atuando.
+
+### 3. Diff e preview como superfícies complementares
+* **`diff`:** Continua útil para inspecionar alterações, mas perde eficiência quando o volume de arquivos cresce.
+* **`preview`:** Mostra o comportamento do sistema em execução enquanto o agente interage com a aplicação.
+* **Efeito observável:** Em vez de validar apenas a mudança textual, valida-se o que de fato acontece na aplicação.
+* **Por que a distinção importa:** Testes E2E e critérios de aceitação dependem de comportamento, navegação, renderização e estado da interface.
+
+### 4. Setup de preview com `.claude/launch.json`
+* **Arquivo de configuração:** O `preview` é configurado por um arquivo como `.claude/launch.json`, que define como o sistema deve ser iniciado para inspeção interativa.
+* **Ponto de entrada padronizado:** Transforma a execução manual em uma forma repetível de testar a aplicação.
+* **Vantagem prática:** Torna previsível o ato de "subir o sistema" para o agente e para a interface de acompanhamento.
+* **Resultado:** Quando a ferramenta entende esse setup, consegue abrir a aplicação e expor a execução em tempo real.
+
+### 5. Critérios de aceitação como roteiro executável
+* **Além do alinhamento:** Nas features 01 e 02 já especificadas, os critérios deixam de ser apenas texto e passam a orientar a navegação do agente.
+* **Como funciona:** Quando o comando pede para subir o sistema e navegar pelos critérios, o agente usa a especificação para decidir quais páginas abrir, quais campos preencher e quais resultados verificar.
+* **Implementação e validação mais próximas:** O teste segue a intenção funcional documentada.
+* **Ganho real:** Não está só em automatizar cliques, mas em automatizar a leitura do que precisa ser comprovado.
+
+### 6. Execução E2E observável em tempo real
+* **Use cases visíveis:** Ao carregar a página, abrir o registro, validar o login e testar senha fraca, o agente materializa os use cases em interações que podem ser vistas.
+* **O que o preview mostra:** Navegação, preenchimento de formulário, renderização correta e respostas do sistema, passo a passo.
+* **Utilidade principal:** Depuração e confiança operacional, porque se enxerga o teste enquanto ele acontece.
+* **Valor novo:** O Playwright pode estar por baixo dos panos, mas a novidade é a observabilidade integrada à sessão do agente.
+
+### 7. Dependências entre features e resultados esperados
+* **`404` nem sempre é falha isolada:** Um redirecionamento assim pode refletir a dependência explícita de uma feature ainda não concluída.
+* **Leitura correta:** Comparar o comportamento observado com o critério de aceitação real, e não apenas com a expectativa genérica de "não pode dar erro".
+* **Limite de responsabilidade:** Em fluxos encadeados, parte da validação é reconhecer onde termina a responsabilidade da feature atual.
+* **O que isso evita:** Corrigir como bug algo que é uma lacuna planejada para uma etapa posterior.
+
+### 8. Logs, sessão e depuração de fluxo autenticado
+* **Complemento do preview:** Os logs mostram o que a interface não revela com precisão, especialmente em autenticação e gerenciamento de sessão.
+* **Limpar o estado:** Para testar e-mail duplicado, o agente precisa fazer logout, limpar a sessão e voltar ao estado inicial; sem isso, o teste seguinte herda contexto indevido.
+* **Defeito de estado:** Um problema como cookie stale em `getSession` deixa de ser apenas visual.
+* **Sessão é parte do teste:** Em testes E2E de autenticação, controlá-la não é apenas preparação do ambiente.
+
+### 9. Guidance explícito para profundidade de teste
+* **Sem instrução para testar:** O agente tende a executar apenas um smoke test básico: subir a aplicação, verificar superficialmente e encerrar.
+* **Com guidance preciso:** O comportamento muda, porque ficam definidos os use cases, as histórias de usuário e os critérios que ele deve cobrir.
+* **Onde vale:** Tanto em execução interativa quanto em pipelines de CI/CD.
+* **Conclusão:** A qualidade da validação depende menos da ferramenta isolada e mais da clareza com que o objetivo de teste foi especificado.
+
+### 10. Observabilidade é útil, mas não exige supervisão contínua
+* **Sem assistir a tudo:** Ver o agente trabalhar em tempo real é valioso, mas o operador não precisa acompanhar cada passo.
+* **Inspeção sob demanda:** Com o fluxo bem configurado, o preview é usado quando há dúvida, bug ou necessidade de auditoria do comportamento.
+* **Foco operacional:** Definir bem o que deve ser testado e interpretar corretamente os resultados produzidos.
+* **O principal:** A interface visual ajuda, mas o que mais conta é a qualidade do guidance e da especificação.
