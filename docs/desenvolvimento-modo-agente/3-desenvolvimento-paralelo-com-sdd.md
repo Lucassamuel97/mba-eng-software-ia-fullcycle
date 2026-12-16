@@ -8,6 +8,8 @@
 
 - [Aula 3: Gerando features em batch com subagentes](#aula-3-gerando-features-em-batch-com-subagentes)
 
+- [Aula 4: Arquitetura do orquestrador para economia de tokens](#aula-4-arquitetura-do-orquestrador-para-economia-de-tokens)
+
 
 ## Aula 1: Integração entre features
 
@@ -154,3 +156,50 @@ O **Batch Mode** troca a entrevista interativa por feature pela geração de vá
 * **Por que respeitar dependências:** Uma feature posterior só faz sentido quando as anteriores já definiram a base técnica e funcional.
 * **Uso pela wave:** Ao gerar uma wave, o sistema usa exatamente esse encadeamento para decidir o que pode avançar em paralelo.
 * **Significado de paralelizar:** Não é executar qualquer coisa ao mesmo tempo, e sim executar em conjunto apenas o que já está liberado pela estrutura do projeto.
+
+## Aula 4: Arquitetura do orquestrador para economia de tokens
+
+Quando cada subagente explora o codebase por conta própria, o sistema paga várias vezes pelo **mesmo resultado**. A arquitetura proposta é **explorar uma vez, persistir o resultado em arquivo** (como `research.md`) e fazer os subagentes lerem esse artefato. Economizar tokens com segurança depende mais de **arquitetura de estado compartilhado** do que de prompts isolados.
+
+---
+
+### 1. Exploração redundante e desperdício de tokens
+* **Trabalho repetido:** Quando cada subagente recebe a instrução de explorar o codebase antes de executar sua própria feature, o sistema refaz o mesmo trabalho várias vezes.
+* **Custo:** Se três subagentes fazem a mesma exploração inicial e chegam ao mesmo resultado, o custo de tokens triplica sem ganho real de informação.
+* **Onde está o problema:** Não na execução paralela em si, mas no desenho da orquestração que duplica etapas comuns.
+
+### 2. Centralizar a exploração no orquestrador
+* **Quem explora:** A exploração inicial passa para o agente orquestrador, ou para um agente explorador dedicado, e o resultado é reutilizado nos subagentes.
+* **Ideia central:** Explorar uma vez e usar muitas vezes.
+* **Ganho:** Elimina a repetição da etapa mais cara do fluxo quando várias features dependem do mesmo entendimento inicial do codebase.
+
+### 3. Limite da transferência por contexto
+* **Problema restante:** Centralizar a exploração não resolve tudo quando o resultado fica apenas na janela de contexto do agente que explorou.
+* **Perda na passagem:** O conhecimento fino pode não ser repassado integralmente, porque o envio posterior tende a virar um resumo ou uma reformulação parcial.
+* **Consequência:** Economiza-se token na exploração, mas perde-se fidelidade informacional na transição entre agentes.
+
+### 4. Arquivo como interface de compartilhamento
+* **Arranjo mais robusto:** Persistir a exploração em um artefato explícito, como `research.md`, e instruir os subagentes a ler esse arquivo em vez de reexplorar o codebase.
+* **Interface entre agentes:** O arquivo preserva o conteúdo completo da análise e evita depender da memória contextual de quem executou a exploração.
+* **Resultado:** Um agente produz estado compartilhável e os demais consomem esse estado de forma determinística.
+
+### 5. Compartilhamento de estado entre agentes
+* **Contexto não é compartilhado por inteiro:** Agentes não compartilham automaticamente 100% de suas janelas de contexto.
+* **Necessidade:** Sistemas multiagente precisam de um mecanismo externo de estado compartilhado.
+* **Forma mais simples:** Um arquivo já implementa isso, com o mesmo princípio de frameworks e plataformas que mantêm estado comum entre subagentes.
+
+### 6. Estado compartilhado como padrão arquitetural
+* **Ferramentas com a mesma necessidade:** Claude Code com teammates, Google SDK e LangGraph permitem que múltiplos agentes avancem sobre um estado que pode ser lido e atualizado.
+* **O que importa:** Não é a tecnologia específica, mas a decisão arquitetural de externalizar o conhecimento intermediário.
+* **Quando persistir:** Sempre que vários agentes dependem da mesma base analítica; isso evita recomputação e reduz perda de contexto.
+
+### 7. Economia de tokens sem perda de informação
+* **Combinação correta:** Explorar uma vez, persistir o resultado e distribuir a leitura para os subagentes.
+* **Custo menor:** O fluxo remove explorações redundantes.
+* **Qualidade mantida:** Os agentes acessam a análise completa, não um resumo improvisado.
+* **Princípio:** Economizar tokens de forma segura depende mais de arquitetura de estado do que de prompts isolados.
+
+### 8. Autonomia arquitetural no uso de skills
+* **Paralelismo não basta:** Executar comandos em paralelo não é suficiente quando o objetivo é construir workflows confiáveis para uso real.
+* **Ganho relevante:** Entender por que a arquitetura foi montada de determinada forma, quais custos ela evita e quais limitações ela contorna.
+* **O que isso permite:** Escolher frameworks com critério ou montar uma orquestração própria, ajustada ao contexto da equipe e da empresa.
