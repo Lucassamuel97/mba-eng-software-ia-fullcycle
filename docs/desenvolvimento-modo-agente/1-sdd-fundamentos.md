@@ -12,6 +12,8 @@
 
 - [Aula 5: Fases de desenvolvimento do projeto prático](#aula-5-fases-de-desenvolvimento-do-projeto-prático)
 
+- [Aula 6: Entendimento da estrutura da Skill de PRD](#aula-6-entendimento-da-estrutura-da-skill-de-prd)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -284,3 +286,54 @@ Esta aula apresenta como o projeto prático será conduzido: em **três fases in
 * **Por que distinguir:** Nem toda instrução documental é requisito do sistema; parte pode ser apenas mecanismo de controle de execução.
 * **Como decidir:** Equilibrar autonomia do modelo, previsibilidade desejada e maturidade do ambiente.
 * **Benefício:** Evita confundir documentação do produto com infraestrutura de condução do agente.
+
+## Aula 6: Entendimento da estrutura da Skill de PRD
+
+Esta aula percorre a estrutura do **PRD Writer**, a skill que transforma uma intenção inicial incompleta em um PRD estruturado. O fluxo passa por **entendimento do contexto**, **entrevista de clarificação**, **construção em nove seções** e **validação por checklist** com autocorreção limitada. O ponto mais sensível de todo o processo é a **integração entre features**.
+
+---
+
+### 1. Skill de PRD Writer e seus inputs
+* **Entradas:** O que será desenvolvido, o nome do projeto, a pasta de destino e o caminho completo do arquivo de saída.
+* **Baixa fricção:** A entrada pode vir em linguagem natural, sem um esquema rígido logo no começo.
+* **Valor:** Transforma uma intenção inicial ainda incompleta em um artefato estruturado.
+
+### 2. Fase 1: entendimento do contexto
+* **O que faz:** Confirma o objetivo informado e inspeciona o ambiente disponível.
+* **Onde procura:** No codebase e na documentação existente, especialmente quando o PRD parte de um projeto que já existe.
+* **Além do texto digitado:** A skill também usa sinais do repositório para entender melhor o escopo.
+
+### 3. Fase 2: clarificação por entrevista
+* **Entrevista iterativa:** A IA faz **uma pergunta por vez** e aprofunda os detalhes a partir das respostas.
+* **Efeito:** Expande a descrição inicial e explicita features, integrações e processos que estavam implícitos.
+* **Entrada vaga, mais perguntas:** Quanto mais curta a descrição inicial, mais ambiguidades a skill precisa reduzir antes de escrever.
+
+### 4. Valor da entrevista como expansão da especificação
+* **Revela lacunas:** Mais do que coletar respostas, expõe pontos em que o próprio autor da demanda ainda não tinha pensado.
+* **Perguntas inesperadas:** Ajudam a descobrir requisitos, dependências e decisões ainda não formulados com clareza.
+* **Resumo final:** A skill consolida o entendimento, que serve de **ponto de alinhamento** antes da geração do PRD.
+
+### 5. Construção do PRD com uso de contexto e inferência
+* **Dois tipos de informação:** Fatos explicitamente confirmados e inferências derivadas da entrevista e do ambiente.
+* **Regra central:** Usar de forma objetiva o que foi aprendido e completar o que falta com inferências plausíveis.
+* **Consequência:** O documento fica mais completo, mas a **revisão** ganha peso, porque o texto pode conter decisões que não vieram literalmente da entrada.
+
+### 6. Estrutura em nove seções
+* **Organização:** O documento tem nove seções, todas submetidas ao mesmo processo de construção e checagem.
+* **Por que segmentar:** Garante cobertura mais consistente e evita uma especificação concentrada em descrição superficial de feature.
+* **Ponto essencial:** A geração já nasce com uma **estrutura obrigatória** (as seções não são detalhadas nesta aula).
+
+### 7. Validação interna por checklist
+* **O que verifica:** Completude, organização e integridade das fases anteriores.
+* **Quando:** Depois de gerar o PRD e antes de persistir o arquivo.
+* **Por que importa em SDD:** Um documento mal estruturado compromete tudo o que vem depois, inclusive a integração entre features.
+
+### 8. Correção automática, persistência e falha controlada
+* **Se a checklist passar:** A skill salva o documento, relê o conteúdo, verifica de novo e informa onde o arquivo foi gerado.
+* **Se falhar:** Tenta corrigir o PRD em **até três iterações** antes de reportar o problema.
+* **Autocorreção limitada:** Melhora a robustez do processo sem fingir que a geração é infalível.
+
+### 9. Integração entre features como ponto crítico
+* **Principal ponto sensível:** Não basta descrever funcionalidades isoladas; é preciso capturar como elas se conectam dentro do sistema.
+* **O que influencia:** A qualidade da entrevista, das inferências e da validação.
+* **Objetivo:** Um PRD que não quebre quando múltiplas features precisarem coexistir.
