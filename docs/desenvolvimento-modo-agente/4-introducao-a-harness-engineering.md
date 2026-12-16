@@ -12,6 +12,8 @@
 
 - [Aula 5: Harness vs Context vs Prompt Engineering](#aula-5-harness-vs-context-vs-prompt-engineering)
 
+- [Aula 6: Parênteses para artigos importantes](#aula-6-parênteses-para-artigos-importantes)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -236,3 +238,34 @@ A diferença entre as três camadas é de escopo:
 * **Sistema de suporte:** Essas decisões sustentam o comportamento do modelo, em vez de depender apenas da capacidade bruta dele.
 * **Ganhos de um bom desenho:** Melhora a previsibilidade, reduz retrabalho e torna o agente mais útil em cenários reais de desenvolvimento.
 * **Onde está a engenharia:** Na composição deliberada do ambiente.
+
+## Aula 6: Parênteses para artigos importantes
+
+Uma pausa para recomendar a **leitura direta das fontes** que embasam o capítulo: artigos de **Anthropic, OpenAI, Martin Fowler, ThoughtWorks e LangChain**. Em um campo cuja **terminologia ainda está se consolidando**, ler o original reduz a dependência de interpretações de segunda mão e permite comparar abordagens. A leitura **complementa** o conteúdo guiado e torna a formação mais crítica.
+
+---
+
+### 1. Artigos-fonte como base conceitual
+* **Onde o campo nasce:** Parte importante do vocabulário, das práticas e dos limites de Harness Engineering aparece primeiro em artigos técnicos de empresas e autores que constroem esses sistemas na prática.
+* **Ganho da leitura direta:** Reduz a dependência de interpretações de segunda mão e ajuda a entender de onde vêm as linhas de raciocínio adotadas ao longo do capítulo.
+* **Por que importa aqui:** O campo evolui rápido e a terminologia ainda está se consolidando.
+
+### 2. Por que ler diretamente Anthropic, OpenAI, Martin Fowler, ThoughtWorks e LangChain
+* **Problemas semelhantes, enquadramentos diferentes:** As fontes tratam de harness para long-running agents, desenho de sistemas agênticos e formas de estruturar o ambiente ao redor do modelo.
+* **O que a comparação revela:** Definições, prioridades arquiteturais, restrições operacionais e escolhas de implementação.
+* **Onde está o ganho:** Em observar convergências e divergências entre abordagens maduras, em vez de buscar uma formulação única e definitiva.
+
+### 3. Leitura técnica como forma de entender a evolução do campo
+* **Registro da evolução interna:** Os artigos mostram como evoluem as empresas que estão construindo seus próprios sistemas.
+* **De hipótese a padrão:** Permitem acompanhar como práticas de agent engineering deixam de ser hipóteses e viram padrões recorrentes.
+* **Benefício:** Ajuda a distinguir moda passageira de fundamento técnico.
+
+### 4. Artigos como referência para os próximos capítulos
+* **Base de raciocínio:** Os próximos tópicos se apoiam nessas leituras, não como autoridade abstrata.
+* **Origem das decisões:** Várias escolhas conceituais e terminológicas adotadas adiante derivam dessas fontes, e conhecê-las melhora a interpretação do restante do capítulo.
+* **O que o aluno ganha:** Consegue validar premissas, identificar nuances e até produzir insights próprios a partir da fonte original.
+
+### 5. Leitura complementar não substitui estudo guiado
+* **Papéis diferentes:** O conteúdo guiado organiza o percurso; a leitura direta das fontes amplia profundidade e precisão.
+* **Detalhes aparecem antes:** Em temas emergentes, costumam surgir primeiro em posts de engenharia, essays técnicos e textos de autores de referência, antes de virarem consenso didático.
+* **Resultado:** Uma formação mais crítica e menos dependente de resumos.
