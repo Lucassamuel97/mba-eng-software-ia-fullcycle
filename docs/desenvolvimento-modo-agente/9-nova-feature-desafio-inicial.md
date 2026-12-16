@@ -8,6 +8,8 @@
 
 - [Aula 3: Geração de script de assets](#aula-3-geração-de-script-de-assets)
 
+- [Aula 4: Implementando feature de upload](#aula-4-implementando-feature-de-upload)
+
 
 ## Aula 1: Organizando documentações
 
@@ -170,3 +172,55 @@ Esta aula cria o **script avulso** que gera o vídeo de 2 GB sob demanda, usando
 * **No branch da feature:** Permanecem isolados os scripts e as mudanças de implementação.
 * **Ganho:** Reduz ruído no histórico principal e deixa claro o que é especificação estável e o que ainda está em desenvolvimento.
 * **Na fixture oversized:** A ideia e o contrato podem entrar antes, mas a materialização técnica fica restrita ao branch `feature-03`.
+
+## Aula 4: Implementando feature de upload
+
+A feature de upload é implementada por agentes, e o que mais pesa é o **harness** em volta da ferramenta, não o plugin ou framework usado. O `contract.md` passa a orientar a verificação entre **subagentes** de implementação e de avaliação, com liberdade para **interromper o fluxo** quando o erro se repete. Um relatório todo aprovado indica **conformidade processual**, mas não substitui a **revisão humana** do resultado.
+
+---
+
+### 1. Harness como camada principal de execução
+* **O que define:** Como a implementação e a avaliação são orquestradas entre agentes, o que pesa mais do que o nome do plugin ou do framework.
+* **Ferramentas variam no formato:** Codex, Claude Code, Open Code ou outras; a diferença relevante está no processo montado em volta delas.
+* **Onde está o valor:** Quando o fluxo depende de contrato, fases de validação e interrupção controlada para correção, está na engenharia do processo, não na interface da ferramenta.
+
+### 2. Skills customizadas e contrato como critério de qualidade
+* **Novo papel do `contract.md`:** Deixa de ser apenas documentação e passa a orientar a verificação entre agentes.
+* **Por que customizar skills:** Fluxos genéricos não cobrem igualmente bem projetos com restrições específicas, como validações contratuais entre implementação e avaliação.
+* **Limite da automação pronta:** Se o critério principal é aderência ao contrato, ela pode ser insuficiente mesmo com recursos avançados, como workflows ou superpowers.
+
+### 3. Interromper o fluxo para corrigir o agente
+* **Pipeline não é intocável:** A implementação assistida por agentes precisa admitir interrupção quando o sistema entra em padrões repetidos de erro.
+* **O que ajustar:** Parar a execução para corrigir o agente, a skill ou o ambiente evita desperdiçar contexto, tempo e custo na mesma falha.
+* **Arquitetura aplicada ao fluxo:** Esse controle faz parte de arquitetura de software aplicada ao desenvolvimento, porque transforma tentativa e erro em aprendizado operacional.
+
+### 4. Subagentes e isolamento da janela de contexto
+* **Menos pressão no contexto:** Subagentes aliviam a janela principal e separam responsabilidades dentro do fluxo.
+* **Papéis paralelos:** Um agente pode implementar a feature enquanto outro avalia, sem misturar raciocínios, logs e artefatos no mesmo espaço de execução.
+* **Ganho:** Melhora a rastreabilidade e permite inspecionar etapas específicas, como a avaliação da parte 3, sem perder o controle do processo maior.
+
+### 5. Implementação seguida de avaliação estruturada
+* **Ciclo `implement feature`:** Produz uma primeira entrega, que só ganha valor real depois de passar por um evaluator.
+* **O que o evaluator faz:** Realiza o dispatching da etapa de verificação, confere fases, checa aderência ao contrato e consolida um relatório.
+* **Status possíveis:** `clean`, `fail`, `block` ou necessidade de revisão manual.
+* **Inspeção humana:** Itens aprovados indicam conformidade processual; ainda é preciso validar se o resultado corresponde à intenção de produto e de interface.
+
+### 6. Avaliação automatizada com arquivos temporários e Playwright CLI
+* **Como verifica o upload:** O evaluator cria arquivos temporários para confirmar o comportamento do fluxo e aciona o Playwright CLI para executar testes.
+* **Além da leitura estática:** A avaliação também observa efeitos concretos da implementação.
+* **Por que é útil em upload:** Valida a integração entre interface, envio de arquivo e resposta do sistema.
+
+### 7. Escolha do modelo no evaluator
+* **Nem sempre o mais caro:** O evaluator não precisa usar sempre o modelo mais caro ou mais inteligente disponível.
+* **Tarefas de checklist:** Em conferência de critérios e leitura de resultados, modelos mais baratos podem entregar velocidade melhor com custo menor de tokens.
+* **Decisão de engenharia operacional:** Usar capacidade máxima em toda etapa pode degradar o tempo de execução sem ganho proporcional de qualidade.
+
+### 8. Maturidade do projeto reduz atrito operacional
+* **Esforço inicial:** Não está em programar a feature, mas em estabilizar testes, assets, scripts, ambiente e CI/CD.
+* **Com a infraestrutura madura:** Os ajustes grosseiros diminuem e o fluxo com agentes fica mais previsível e fluido.
+* **Ganho de escala:** Criar o "framework em volta do Hello World" custa mais no começo, mas reduz fricção nas próximas entregas.
+
+### 9. Aprovação automática não substitui revisão de resultado
+* **O que o relatório indica:** 19 itens aprovados e atributos de qualidade em estado `clean` mostram que o processo executou corretamente os critérios definidos.
+* **O que não garante:** Que a solução final corresponda ao que se imaginava, especialmente quando a especificação foi gerada de forma mais automática ou a referência visual não foi detalhada o suficiente.
+* **Validação final:** Precisa comparar implementação, documentação, design esperado e pull request gerada.
