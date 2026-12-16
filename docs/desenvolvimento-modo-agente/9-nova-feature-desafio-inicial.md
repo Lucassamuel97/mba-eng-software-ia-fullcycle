@@ -14,6 +14,8 @@
 
 - [Aula 6: Executando simplify](#aula-6-executando-simplify)
 
+- [Aula 7: AGENTS.md improver](#aula-7-agentsmd-improver)
+
 
 ## Aula 1: Organizando documentações
 
@@ -336,3 +338,50 @@ O `simplify` entra perto do fim da implementação como etapa de **refino estrut
 * **Onde consolidar:** Em arquivos operacionais como `CLAUDE.md` e `AGENTS.md`, já usados como suporte ao trabalho dos agentes.
 * **Tipo de registro:** Ajustes finos no processo, como prompts melhores, restrições mais claras e verificações adicionais.
 * **Ciclo:** Cada rodada de simplificação alimenta a próxima com contexto mais preciso.
+
+## Aula 7: AGENTS.md improver
+
+Esta aula usa o que aconteceu na sessão para melhorar o `AGENTS.md`: onde o agente travou, **faltou alguma informação**. O plugin **Claude MD Improver** acelera essa revisão com score, problemas e diffs sugeridos, mas exige **curadoria humana**, porque sugestão automática não é instrução obrigatória. A estratégia é a **atualização incremental**, incorporando a cada feature apenas o que provou utilidade.
+
+---
+
+### 1. Artefatos do processo de avaliação
+* **O que o processo de eval pode produzir:** Screenshots por critério de aceitação, relatório de execução, quality gates e referências ao persistent state usado durante a validação.
+* **No fluxo de upload:** Permite verificar que um teste rejeitado, como o de tamanho de arquivo, foi capturado também pela interface gráfica e não apenas pelo back-end.
+* **Por que aumenta a confiança:** Conecta comportamento observado, critérios de aceitação e insumos usados pelo agente.
+
+### 2. Aprendizado operacional a partir da sessão
+* **Mais que gerar código:** Uma sessão de desenvolvimento também revela onde o agente travou e quais instruções estavam ausentes ou ambíguas.
+* **Pergunta útil:** Quando o agente "sofre", qual informação faltou para ele prosseguir com segurança?
+* **Onde registrar:** A resposta pode ser consolidada no `AGENTS.md`, para que a próxima iteração herde esse contexto e repita menos erros.
+
+### 3. Plugin `Claude MD Improver`
+* **O que faz:** Inspeciona o código e o `CLAUDE.md` da sessão para sugerir melhorias que possam prevenir falhas futuras.
+* **Camada auxiliar:** Apoia o processo manual de reflexão: identifica lacunas, propõe ajustes e apresenta um diagnóstico com score, problemas e diffs sugeridos.
+* **Valor:** Não está em decidir pelo desenvolvedor, mas em acelerar a descoberta de pontos fracos na documentação operacional.
+
+### 4. Sugestões automáticas exigem curadoria humana
+* **Não é obrigatório aceitar:** Sugestão automática não é instrução obrigatória.
+* **Tendência à verbosidade:** Esses revisores podem empurrar o arquivo para um detalhamento sem ganho proporcional, especialmente quando o projeto ainda não precisa daquela informação.
+* **Critério:** Se a ausência da instrução não causou problema real na execução, adicionar mais texto pode só aumentar ruído e custo cognitivo.
+
+### 5. Score e diagnóstico não substituem julgamento
+* **Sinalizador, não verdade:** O score do plugin, como uma grade B, não é uma medida objetiva da qualidade do `AGENTS.md`.
+* **Itens marcados como faltantes:** `npm test`, health endpoint ou descrições detalhadas de portas dinâmicas precisam ser avaliados no contexto do estágio atual do projeto.
+* **Boa documentação operacional:** Não é a que maximiza checklist, e sim a que melhora a execução do agente com o menor excesso possível.
+
+### 6. Ajustes úteis: comandos, quality checks e logs
+* **Alto valor prático:** Algumas recomendações se destacam porque reduzem ambiguidade operacional.
+* **Exemplos:** Incluir atalhos como `npm run gates`, corrigir typos, registrar checks como `tsc`, `eslint` e `depcruise` e explicitar a localização de logs.
+* **Efeito no agente:** Ele valida o sistema com menos tentativa e erro.
+* **Diferença para detalhes desnecessários:** Esses ajustes melhoram discoverability e depuração sem inflar demais o arquivo.
+
+### 7. `AGENTS.md` como memória de trabalho do sistema
+* **Guia de continuidade:** O `AGENTS.md` treina o próximo agente e a próxima iteração.
+* **Memória acumulativa:** Cada revisão bem escolhida transforma dificuldade observada em instrução reutilizável.
+* **Efeito prático:** Reduz a dependência de contexto humano implícito e torna o fluxo mais previsível quando múltiplos agentes entrarem em cena.
+
+### 8. Atualização incremental em vez de documentação total
+* **Estratégia mais eficiente:** Revisar o arquivo a cada feature e incorporar apenas o que provou utilidade, sem aceitar toda sugestão imediatamente.
+* **O que o ciclo evita:** Tanto documentação insuficiente quanto documentação inchada.
+* **Na orquestração paralela com subagentes:** Essa disciplina fica ainda mais importante, porque instruções excessivas e pouco precisas escalam confusão em vez de coordenação.
