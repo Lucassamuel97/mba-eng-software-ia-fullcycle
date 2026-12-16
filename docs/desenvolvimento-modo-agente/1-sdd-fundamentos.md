@@ -10,6 +10,8 @@
 
 - [Aula 4: Limites de SDD com Harness](#aula-4-limites-de-sdd-com-harness)
 
+- [Aula 5: Fases de desenvolvimento do projeto prático](#aula-5-fases-de-desenvolvimento-do-projeto-prático)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -217,3 +219,68 @@ Esta aula discute a **fronteira entre especificação e harness**: o que descrev
 * **O que aparece:** Os problemas que surgem quando ele depende quase exclusivamente da documentação do projeto.
 * **Próximo passo natural:** A partir das falhas, fica mais fácil identificar quais controles adicionar.
 * **Harness como resposta:** Ele deixa de ser abstração e vira solução concreta para limitações observadas.
+
+## Aula 5: Fases de desenvolvimento do projeto prático
+
+Esta aula apresenta como o projeto prático será conduzido: em **três fases incrementais**, nas quais o software evolui junto com seus artefatos de especificação. O ponto de partida é **zero guidance e sem custom harness**, com skills usadas apenas para produzir documentos. As fases vão de **PRD, especificação técnica e plano**, passam por um **documento de estado** e chegam ao **desenvolvimento paralelo com Git worktrees**.
+
+---
+
+### 1. Estrutura incremental do projeto prático
+* **Fases incrementais:** O software evolui junto com seus artefatos de especificação.
+* **Sem geração única:** Cada etapa adiciona documentos que orientam o agente de forma progressiva.
+* **O que dá para observar:** Como o comportamento de desenvolvimento muda quando a base documental amadurece.
+* **Lógica central:** A especificação é parte ativa do processo, não um anexo.
+
+### 2. Ambiente com zero guidance e sem custom harness
+* **Mínimo de instruções extras:** O agente trabalha sem scripts, automações periféricas ou apoios artificiais que facilitem a execução.
+* **Objetivo:** Isolar o efeito dos documentos e da skill de boas práticas sobre a geração do software.
+* **Resultado:** Fica mais claro o quanto a especificação, sozinha, sustenta o desenvolvimento.
+
+### 3. Uso mínimo de skills como apoio de processo
+* **Única camada adicional:** Skills que orientam a produção dos artefatos.
+* **Duas skills:** Uma atua como **PRD Writer** e outra como **Spec Writer**, cada uma especializada em gerar documentos para a feature em questão.
+* **Por que separar:** Reduz ambiguidade na autoria e mantém consistência entre requisito, especificação técnica e plano de execução.
+* **Pode mudar depois:** As responsabilidades podem ser consolidadas no futuro, mas a divisão atual explicita o papel de cada tipo de documento.
+
+### 4. Fase 1: PRD, especificação técnica e plano por fase
+* **Três saídas por etapa:** Um PRD, uma especificação técnica e um plano de desenvolvimento.
+* **Papel de cada um:** O PRD organiza o que construir em termos de produto, a especificação técnica traduz isso em decisões implementáveis e o plano ordena a execução.
+* **Por feature ou por fase:** Esses artefatos funcionam melhor assim, porque preservam contexto local e reduzem contradições.
+* **Ganho:** Mais do que documentar, cria uma base reutilizável para novas interações com o agente.
+
+### 5. Racional da skill em vez de execução cega
+* **Um comando só ensina pouco:** Gerar um PRD assim é possível, mas não mostra o que sustenta a qualidade do resultado.
+* **O que entender:** Como o prompt é estruturado e como partes da especificação se conectam às features que surgem no desenvolvimento.
+* **O que isso permite:** Adaptar skills de terceiros, criar skills próprias e diagnosticar por que um artefato ficou bom ou ruim.
+* **Sem essa leitura:** O processo vira apenas consumo de automação.
+
+### 6. Fase 2: documento de estado do desenvolvimento
+* **Controle de estado:** A segunda fase adiciona um documento voltado ao estado do processo.
+* **Não é microgerenciamento:** Pode parecer uma lista de tarefas, mas registra onde o fluxo parou, o que foi feito, o que falta e o que está ou não funcionando.
+* **Valor:** Preserva a continuidade entre sessões e reduz a perda de contexto operacional.
+* **Prioridade:** Em projetos conduzidos por agente, **estado explícito** costuma importar mais do que detalhamento excessivo.
+
+### 7. Granularidade de tarefas e capacidade do modelo
+* **Antes:** Listas extremamente granulares eram mais necessárias, porque os modelos erravam com facilidade sem instruções passo a passo.
+* **Com modelos mais fortes:** Detalhar demais pode reduzir a autonomia útil do agente e limitar soluções melhores.
+* **Tendência:** A granularidade ideal diminui conforme a capacidade do modelo aumenta.
+* **Depende do modelo:** Agentes menos capazes exigem mais decomposição e mais guia explícito.
+
+### 8. Fase 3: dependências e desenvolvimento paralelo
+* **Trabalho paralelo:** Entra entre fases que já possuem dependências suficientemente claras.
+* **Como:** Abrir múltiplas **worktrees** e desenvolver partes distintas do sistema ao mesmo tempo.
+* **Exigência:** A especificação precisa deixar explícito o que cada frente pode assumir sobre as demais.
+* **Risco:** Sem esse alinhamento, o paralelismo só desloca o problema para o merge.
+
+### 9. Git worktrees, merge e resolução de conflitos
+* **O que são:** Múltiplos diretórios de trabalho ligados ao mesmo repositório, cada um associado a uma branch ou contexto de implementação.
+* **O que viabilizam:** Features que avançam em paralelo até serem integradas na `main` por merge.
+* **Conflitos são normais:** Fazem parte da integração e podem ser resolvidos com apoio da IA.
+* **Requisito real:** Não é ausência de conflito, e sim especificações consistentes o bastante para que as mudanças conversem entre si.
+
+### 10. Especificação versus harness no controle do agente
+* **Quando a spec vira harness:** Ao detalhar demais para guiar o agente, o documento se aproxima desse papel.
+* **Por que distinguir:** Nem toda instrução documental é requisito do sistema; parte pode ser apenas mecanismo de controle de execução.
+* **Como decidir:** Equilibrar autonomia do modelo, previsibilidade desejada e maturidade do ambiente.
+* **Benefício:** Evita confundir documentação do produto com infraestrutura de condução do agente.
