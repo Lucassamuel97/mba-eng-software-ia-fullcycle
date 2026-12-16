@@ -20,6 +20,8 @@
 
 - [Aula 9: Observabilidade](#aula-9-observabilidade)
 
+- [Aula 10: Gestão de degradação](#aula-10-gestão-de-degradação)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -442,3 +444,51 @@ Coloca **logs, métricas e traces** como **insumo de avaliação** do agente já
 * **Exemplo:** Um sistema pode funcionar na máquina do desenvolvedor e falhar quando 100 mil usuários acessam simultaneamente.
 * **Embutida no harness customizado:** Permite avaliar o agente também pela capacidade de atender requisitos de qualidade em condições realistas.
 * **Ignorar isso:** Produz uma automação funcionalmente correta, mas **operacionalmente ingênua**.
+
+## Aula 10: Gestão de degradação
+
+Trata a **degradação de código** como condição normal de operação em sistemas com agentes, já que a velocidade de geração aumenta o acúmulo de resíduos, o chamado **AI slop**. A resposta combina **prevenção**, com evaluator e simplificação ao final de cada feature, e **limpeza contínua**, com agentes que atuam como **garbage collectors** e abrem PRs de refatoração. O problema não nasceu com a IA, mas a escala e a velocidade exigem um processo **intencional**.
+
+---
+
+### 1. Degradação de código em sistemas com agentes
+* **Definição:** Acúmulo progressivo de resíduos técnicos, como código morto, lógicas desnecessárias, algoritmos piores que o necessário e sobras de mudanças anteriores.
+* **Por que cresce com agentes:** A velocidade de geração aumenta muito o volume de desvios introduzidos no repositório.
+* **Premissa de projeto:** Não assumir que o modelo vai acertar sempre, mas considerar que ele vai falhar de forma recorrente.
+* **Condição normal:** Harness Engineering precisa tratar a degradação como parte da operação, não como exceção.
+
+### 2. AI slop como efeito operacional
+* **Definição:** Sujeira produzida pela geração automática de código, com trechos redundantes, estruturas desnecessárias e resíduos que continuam no sistema mesmo depois de a feature funcionar.
+* **Por que importa:** O código pode continuar funcionalmente correto e, ainda assim, piorar em clareza, desempenho e manutenção.
+* **Limite dos guardrails e da avaliação:** Reduzem o erro visível, mas não eliminam completamente esse tipo de resíduo.
+* **Consequência:** A qualidade do harness depende também de mecanismos voltados à limpeza contínua.
+
+### 3. Agentes de limpeza e refatoração contínua
+* **Garbage collectors de código:** Agentes rodam em background para escanear desvios e abrir PRs de refatoração.
+* **Objetivo:** Não é criar novas features, mas remover código morto, simplificar trechos desnecessários e corrigir resíduos de mudanças anteriores.
+* **Fluxo recorrente:** A limpeza deixa de depender de esforço manual esporádico.
+* **Resultado:** A degradação deixa de se acumular silenciosamente por semanas ou meses.
+
+### 4. Simplificação ao final de cada feature
+* **Forma mais proativa:** Executar um simplificador de código sempre que uma feature termina.
+* **Como funciona:** Compara diferenças entre commits e tenta reduzir a complexidade acidental antes que ela se estabilize no código-base.
+* **Vantagem:** Age enquanto o contexto da mudança ainda está fresco e o resíduo ainda é pequeno.
+* **Custo menor:** Limpar cedo custa menos do que organizar mutirões posteriores para remover tranqueiras espalhadas pelo sistema.
+
+### 5. Prevenção versus limpeza posterior
+* **Estratégias complementares:** Limpar depois que a sujeira aparece ou impedir que ela entre com tanta facilidade.
+* **Evaluator na prevenção:** Pode ser incorporado ao fluxo para verificar a mudança durante o desenvolvimento e minimizar a entrada de resíduos.
+* **Não substitui a limpeza:** Apenas reduz a taxa de degradação na origem.
+* **Harness mais robusto:** Combina prevenção com remoção contínua, em vez de apostar só em uma das abordagens.
+
+### 6. Degradação não é exclusiva de IA
+* **Problema antigo:** Código morto, sobras de feature e decisões locais que envelhecem mal já existiam em times humanos.
+* **O que muda:** Escala e velocidade, porque a IA produz muito código em pouco tempo.
+* **Necessidade de processo:** Não basta revisar pontualmente; é preciso manter um mecanismo ativo de inspeção e correção.
+* **Vale também sem IA:** Um agente de limpeza aplicado a um sistema sem histórico de IA ainda tende a encontrar problemas e abrir PRs relevantes.
+
+### 7. Intencionalidade no harness
+* **Gestão explícita:** A degradação precisa ser tratada de forma clara no desenho do harness.
+* **Geração, avaliação e verificação funcional não bastam:** Organizá-las não resolve se o processo permite que resíduos se acumulem a cada ciclo de entrega.
+* **Bloquear e remover:** O harness deve tentar impedir a entrada de sujeira e, quando ela passar, forçar sua remoção por meio de verificações, simplificação e refatoração assistida.
+* **Qualidade sustentável:** Depende tanto de produzir código quanto de impedir que ele se deteriore com o próprio throughput.
