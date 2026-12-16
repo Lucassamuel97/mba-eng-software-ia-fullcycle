@@ -8,6 +8,8 @@
 
 - [Aula 3: General-purpose harness](#aula-3-general-purpose-harness)
 
+- [Aula 4: User Harness](#aula-4-user-harness)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -141,3 +143,46 @@ Mostra que o harness não existe só em sistemas altamente customizados: ele já
 * **Mesma base para todos:** É um "carro igual para todo mundo", com ambiente inicial, mecanismos de execução e limites fundamentais compartilhados.
 * **Especialização posterior:** Surge quando cada desenvolvedor ajusta o ambiente ao próprio contexto e refina o uso para um tipo de problema.
 * **Limite e valor:** O harness genérico não resolve sozinho o caso específico, mas cria a base estável sobre a qual a customização acontece.
+
+## Aula 4: User Harness
+
+Apresenta o **user harness**, a camada que o próprio usuário constrói sobre o coding agent e os harnesses de propósito geral. Ele costuma começar como um **kit genérico reaproveitável** e se **especializa** conforme o projeto avança, sempre como **estrutura mutável**. Como o comportamento do agente nasce da combinação entre modelo e harness, **trocar de modelo exige revalidação**, de preferência com testes em paralelo ao fluxo principal.
+
+---
+
+### 1. User Harness como camada criada pelo usuário
+* **Definição:** Camada de ambiente construída pelo usuário sobre as capacidades já expostas pelo coding agent e pelos harnesses de propósito geral.
+* **O que inclui:** Artefatos como `AGENTS.md`, `CLAUDE.md`, custom hooks, skills, linters e MCP servers, desde que usados para moldar o comportamento do agente no contexto real de desenvolvimento.
+* **Ideia central:** Parte relevante do harness nasce da customização feita por quem usa o sistema.
+* **Valor:** Transformar capacidades genéricas em um ambiente operacional ajustado ao modo de trabalho do time ou do projeto.
+
+### 2. Harness genérico reutilizável
+* **Nem tudo é específico:** Um user harness não precisa nascer para um único repositório.
+* **O que costuma se repetir:** Instruções recorrentes no `AGENTS.md`, scripts reutilizáveis em uma linguagem específica e padrões internos da empresa presentes em vários projetos.
+* **Kit de convenções:** Não é o harness universal do agente, mas um conjunto pessoal ou organizacional de convenções reaproveitáveis.
+* **Ganho:** Acelera o setup inicial, porque reduz a necessidade de reconstruir o ambiente do zero a cada novo contexto.
+
+### 3. Evolução do genérico para o específico
+* **Especializações locais:** Com o avanço do projeto, o harness genérico tende a ser especializado.
+* **Exemplo:** Em arquivos como `CLAUDE.md`, uma regra ampla de estrutura de pastas pode deixar de servir quando um módulo exige organização ou comportamento diferente do restante do sistema.
+* **Fork conceitual:** A base continua existindo, mas passa a receber instruções específicas para partes particulares do código.
+* **Resultado:** Um ambiente progressivamente mais aderente ao projeto real do que ao template inicial.
+
+### 4. Harness como estrutura mutável
+* **Não é configuração congelada:** O harness não deve ser tratado como algo estático, definido no início do trabalho.
+* **Mudança puxa mudança:** Como ele contém e controla o ambiente em que o agente opera, qualquer mudança relevante no ambiente pode exigir ajuste correspondente.
+* **O que pode mudar:** A organização do código, as restrições do projeto e as formas desejadas de interação com o agente.
+* **Harness útil:** Acompanha a evolução do sistema, em vez de tentar impor para sempre a mesma estrutura inicial.
+
+### 5. Troca de modelo exige revalidação do harness
+* **Risco operacional:** Trocar o modelo sem revisar o harness não é necessariamente um erro, mas introduz risco.
+* **O que pode mudar:** Um modelo novo pode interpretar instruções de outra forma, respeitar menos certos limites ou agir com mais iniciativa do que o fluxo anterior tolerava.
+* **Sistema efetivo:** O comportamento emerge da combinação entre modelo e harness; mudar o modelo altera o sistema, mesmo com os arquivos de configuração iguais.
+* **Conclusão:** A compatibilidade prática precisa ser **validada, não presumida**.
+
+### 6. Estratégia segura para adoção de novos modelos
+* **Custo da troca imediata:** Com o projeto estável e pressão de entrega, migrar na hora para um modelo novo tende a custar produtividade.
+* **Abordagem segura:** Manter o fluxo atual no caminho principal e testar o novo modelo em paralelo.
+* **O que observar:** Regressões, desvios de comportamento e mudanças de iniciativa indesejadas.
+* **Quando redobrar o cuidado:** Quando o agente começa a executar ações antes da confirmação esperada ou passa a responder de forma mais ousada.
+* **Critério de migração:** Estabilidade operacional, não apenas novidade tecnológica.
