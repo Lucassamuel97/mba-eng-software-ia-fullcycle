@@ -10,6 +10,8 @@
 
 - [Aula 4: Implementando feature de upload](#aula-4-implementando-feature-de-upload)
 
+- [Aula 5: Validando implementação](#aula-5-validando-implementação)
+
 
 ## Aula 1: Organizando documentações
 
@@ -224,3 +226,57 @@ A feature de upload é implementada por agentes, e o que mais pesa é o **harnes
 * **O que o relatório indica:** 19 itens aprovados e atributos de qualidade em estado `clean` mostram que o processo executou corretamente os critérios definidos.
 * **O que não garante:** Que a solução final corresponda ao que se imaginava, especialmente quando a especificação foi gerada de forma mais automática ou a referência visual não foi detalhada o suficiente.
 * **Validação final:** Precisa comparar implementação, documentação, design esperado e pull request gerada.
+
+## Aula 5: Validando implementação
+
+A validação de uma **entrega parcial** parte do **contrato**: nesta etapa, o upload deve permanecer em `validando`, e isso é o resultado esperado, não uma falha. A aula percorre o **teste manual** no sistema em execução e mostra que a evidência mais forte é a **persistência dos artefatos** na pasta `uploads`. A **PR** reúne essas evidências, e a decisão de merge continua sendo **humana**.
+
+---
+
+### 1. Contrato como critério de verdade
+* **Ponto de partida:** A validação de uma entrega parcial começa pelo contrato, não pela interface.
+* **Comportamento correto nesta etapa:** Não é concluir todo o processamento, mas permanecer em `validando`, conforme definido anteriormente.
+* **O que isso evita:** Interpretar como falha o resultado esperado para um recorte incompleto da feature.
+* **Regra:** Quando a implementação corresponde ao escopo combinado, o contrato vale mais do que a expectativa intuitiva de "ver tudo pronto".
+
+### 2. Validação em ambiente publicado
+* **O que significa:** Conferir a entrega no sistema em execução, usando a URL real exposta pelo processo.
+* **Fluxo operacional:** Identificar a porta da web, abrir a tela de login, autenticar com um usuário válido e acessar a área de upload em `/app`.
+* **Por que importa:** Confirma a integração real entre front-end e back-end, em vez de apenas sugerir que o código parece correto localmente.
+* **Evidência comportamental:** O sistema aceita a navegação, autentica e permite iniciar o upload.
+
+### 3. Upload manual como prova funcional
+* **Para que serve:** Verificar se a feature entregue realmente aceita um arquivo e registra o estado correspondente.
+* **O que observar:** Ao arrastar um arquivo para a interface, o ponto principal é confirmar que o item entra no sistema e passa a exibir `validando`, não observar um fluxo completo de mídia.
+* **Sucesso parcial:** Se o contrato prevê a permanência nesse estado, o resultado não é pendência acidental.
+* **Leitura correta:** Depende de comparar o que apareceu na tela com o que foi prometido no escopo.
+
+### 4. Evidência visual não substitui persistência
+* **Sinais úteis, mas insuficientes:** Um thumbnail que aparece ou desaparece após atualizar a página não encerra a validação.
+* **Por quê:** A interface pode refletir estados transitórios, cache, comportamento incompleto ou integração ainda parcial com etapas futuras.
+* **Confirmação mais forte:** Vem da persistência real dos artefatos gerados.
+* **Indício × evidência:** Em uma feature de upload, ver algo na tela é indício; encontrar os arquivos corretos no disco é evidência operacional.
+
+### 5. Inspeção manual da pasta `uploads`
+* **Prova concreta:** A pasta `uploads` mostra que o sistema persistiu os artefatos esperados.
+* **O que procurar:** Pelo menos dois resultados: o arquivo de vídeo enviado, como o `.mkv`, e o thumbnail correspondente ao upload realizado.
+* **Atenção a resíduos:** Pode existir um thumbnail de teste produzido por automações anteriores, como o evaluator; é preciso distinguir os artefatos do teste atual.
+* **Objetivo:** Não é apenas "ver arquivos", mas relacionar cada arquivo ao comportamento observado na interface.
+
+### 6. Artefatos persistidos e interpretação correta
+* **O que são:** Resultados materiais da execução da feature: arquivos gravados, thumbnails gerados e demais saídas que permanecem após a interação do usuário.
+* **Por que importam:** Sobrevivem à atualização da página e permitem validar que houve efeito real no sistema.
+* **Coerência entre tela e disco:** Existe quando o upload aparece como `validando` e os arquivos correspondentes estão em `uploads`.
+* **Conclusão sustentada:** Essa combinação mostra que a entrega aderiu ao escopo parcial implementado.
+
+### 7. PR como pacote de validação
+* **Mais que juntar commits:** A pull request consolida as evidências da entrega.
+* **O que uma PR bem formada reúne:** Critérios de aceitação, processo de implementação, artefatos utilizados e histórico de commits.
+* **O que permite revisar:** Não só o código, mas também a justificativa da solução, em um pacote rastreável para a revisão humana final antes do merge.
+* **Efeito no merge:** Deixa de ser um ato de confiança cega e passa a ser uma decisão baseada em evidências.
+
+### 8. Revisão humana final e fechamento da entrega
+* **Decisão humana:** Continua necessária mesmo com automação, ambiente funcional e PR pronta.
+* **O que verificar:** Se o comportamento corresponde exatamente ao recorte prometido: upload funcionando, status em `validando` e arquivos persistidos em disco.
+* **Fechamento:** Se as evidências batem com o contrato, a entrega está correta para esta fase e a branch pode ser encerrada após o merge.
+* **O que isso evita:** Cobrar da implementação atual responsabilidades que pertencem a features futuras.
