@@ -6,6 +6,8 @@
 
 - [Aula 2: O que é Agent Harness](#aula-2-o-que-é-agent-harness)
 
+- [Aula 3: General-purpose harness](#aula-3-general-purpose-harness)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -90,3 +92,52 @@ Define **Agent Harness** como a camada que envolve o modelo e o torna útil para
 * **Campo em evolução rápida:** Acompanhar essas fontes ajuda a entender por que certos limites funcionam, quando devem ser removidos e como adaptar o ambiente à evolução dos modelos.
 * **O que o hábito evita:** Decisões baseadas apenas em tentativa e erro local.
 * **Parte da prática:** Em engenharia de agentes, leitura técnica faz parte da implementação.
+
+## Aula 3: General-purpose harness
+
+Mostra que o harness não existe só em sistemas altamente customizados: ele já está em ferramentas amplamente usadas, que oferecem um **ambiente base** para o agente operar. O que caracteriza esse **general-purpose harness** são mecanismos como **agent loop, contexto persistente, permissões, hooks, sandboxing e tools**. Ele é **neutro**, igual para todos os usuários, e serve de base estável para a customização posterior.
+
+---
+
+### 1. General-purpose harness
+* **Definição:** Ambiente base que permite a um agente operar de forma útil dentro de uma ferramenta de desenvolvimento.
+* **Já existe em produtos conhecidos:** O papel de harness aparece em Claude Code, Codex, Gemini, GitHub Copilot e Cursor, e não apenas em sistemas altamente customizados.
+* **Quando a ferramenta é harness:** Quando conversa com o agente, mantém um loop de execução e oferece meios para ele agir ao longo do tempo.
+* **Por que "general-purpose":** O ambiente foi desenhado para servir a muitos projetos, não a um caso específico.
+
+### 2. Ferramentas de desenvolvimento como harness
+* **Descrições compatíveis:** Uma plataforma agêntica pode ser chamada de ambiente de desenvolvimento e de harness ao mesmo tempo.
+* **Diferença de ênfase:** "Plataforma" enfatiza a experiência de uso; "harness" enfatiza os mecanismos que enquadram o comportamento do agente.
+* **O que entra na categoria:** SDKs, CLIs e IDEs, quando fornecem agent loop, contexto persistente, permissões, hooks, sandboxing e acesso a tools.
+* **Efeito combinado:** A presença conjunta desses elementos transforma a ferramenta em um **corpo operacional** para o modelo.
+
+### 3. Mecanismos que caracterizam o harness
+* **Mais que interface:** O harness não se resume a uma interface bonita ou a um chat acoplado ao modelo; exige infraestrutura para execução contínua, isolamento e interação controlada com o ambiente.
+* **Persistência de contexto:** Mantém a continuidade entre passos.
+* **Sistema de permissão:** Restringe ações.
+* **Hooks:** Permitem pontos de extensão.
+* **Sandboxing:** Reduz o risco operacional.
+* **Resultado:** A ferramenta deixa de ser apenas um frontend e passa a coordenar como o agente trabalha.
+
+### 4. Harness em diferentes níveis de abstração
+* **Baixo nível:** Claude SDK e Codex Core, mesmo mais próximos da infraestrutura, já possuem mecanismos de harness.
+* **Aplicações prontas:** Claude Code, Codex App, Codex CLI, Gemini CLI, GitHub Copilot e Cursor expõem isso em formatos mais acessíveis ao desenvolvedor.
+* **O que muda:** O nível de abstração e o grau de acabamento da experiência, não a presença do harness.
+* **Consequência:** Uma CLI também pode ser harness, assim como uma IDE.
+
+### 5. Claude Code como exemplo de desacoplamento entre modelo e ambiente
+* **O modelo não opera sozinho:** No Claude Code, ele atua dentro de um ambiente que fornece isolamento, orquestração e integração com componentes externos.
+* **"Cérebro" e "corpo":** O modelo responde pela capacidade inferencial; o harness organiza sessões, tools, MCP e os demais recursos necessários para executar tarefas.
+* **Resultado prático:** O modelo age em um sistema controlado, em vez de interagir diretamente com o mundo sem mediação.
+* **Ganho:** O desacoplamento torna o comportamento mais administrável.
+
+### 6. Controle do modelo e comunicação com o entorno
+* **O que "controlar o modelo" significa:** Enquadrar como a inteligência do modelo é aplicada, não substituí-la.
+* **Mediação:** O harness media a comunicação com arquivos, ferramentas, sessões e outros componentes para produzir resultados úteis no fluxo de programação.
+* **Espaço definido:** Em vez de deixar o agente agir solto, a plataforma define por onde ele pode operar e quais recursos pode usar.
+* **Efeito:** Transforma capacidade probabilística em **comportamento operacional consistente**.
+
+### 7. Neutralidade do harness genérico
+* **Mesma base para todos:** É um "carro igual para todo mundo", com ambiente inicial, mecanismos de execução e limites fundamentais compartilhados.
+* **Especialização posterior:** Surge quando cada desenvolvedor ajusta o ambiente ao próprio contexto e refina o uso para um tipo de problema.
+* **Limite e valor:** O harness genérico não resolve sozinho o caso específico, mas cria a base estável sobre a qual a customização acontece.
