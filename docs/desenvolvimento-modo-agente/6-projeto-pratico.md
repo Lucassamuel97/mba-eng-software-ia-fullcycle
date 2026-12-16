@@ -16,6 +16,8 @@
 
 - [Aula 7: Guidelines de UI](#aula-7-guidelines-de-ui)
 
+- [Aula 8: Tokens e Design System](#aula-8-tokens-e-design-system)
+
 
 ## Aula 1: Criação da Skill e Entrevista
 
@@ -412,3 +414,45 @@ Esta aula trata do que os gates determinísticos não conseguem validar: a **con
 * **Ponto central:** A capacidade de transmitir conceitos visuais de forma utilizável, não a plataforma adotada.
 * **Com referências suficientes:** Ao receber telas-base, o agente opera com menos inferência e mais aderência ao produto.
 * **Formato variável:** A escolha pode mudar entre empresas sem alterar esse princípio.
+
+## Aula 8: Tokens e Design System
+
+Esta aula mostra como transformar identidade visual em **artefatos consumíveis pela IA**. Telas de referência servem de alvo visual, o **design system** funciona como documentação executável e os **tokens** tornam cores, fontes, espaçamentos e estados parâmetros reaplicáveis. Screenshots ajudam na comparação, mas os tokens são preferíveis como base principal, e o `AGENTS.md` deve **instruir o agente a usá-los** em toda tela criada ou alterada.
+
+---
+
+### 1. Referência visual como insumo operacional
+* **Mais consistência:** A IA produz interfaces melhores quando recebe referências visuais explícitas, em vez de depender apenas de descrições textuais vagas.
+* **Forma prática:** Importar uma versão anterior da aplicação em uma ferramenta de design e gerar variações das telas principais.
+* **Telas citadas:** Landing page, login, registro, biblioteca, upload, listagem, detalhes do vídeo e notificações.
+* **Alvo visual:** Essas telas orientam a implementação e reduzem ambiguidade na geração do front-end.
+
+### 2. Design system como documentação executável
+* **Guia de decisões visuais:** O design system segue a ideia de documentação operacional já usada em `skill.md` e `AGENTS.md`.
+* **Além da consulta humana:** Ele vira uma fonte estruturada de regras sobre aparência e composição de interface.
+* **Onde fica:** Colocar o arquivo na pasta de documentação do projeto permite que o agente use a referência durante a construção de novas telas.
+
+### 3. Tokens de design
+* **O que são:** A representação estruturada da identidade visual em elementos reutilizáveis, como cores, tons, fontes, estados, espaçamentos, botões e ícones.
+* **Para que existem:** Transformar decisões de design em parâmetros consistentes, legíveis e reaplicáveis pelo agente.
+* **Efeito:** Com valores explícitos, a IA não precisa inferir estilos a cada tela e tende a produzir resultados mais uniformes.
+
+### 4. Componentização dos elementos visuais
+* **Separação visual:** Isolar os componentes e seus detalhes ajuda a IA a entender como cada parte da interface deve se comportar.
+* **O que inclui:** A aparência de botões e estados, variações de layout, posições e elementos auxiliares, como ícones.
+* **Ganho:** Quanto mais organizada a decomposição, maior a precisão do agente ao recombinar essas peças em novas páginas.
+
+### 5. Screenshots versus tokens
+* **Screenshots funcionam:** Modelos multimodais conseguem comparar a imagem esperada com a interface gerada e iterar até chegar mais perto de um resultado pixel perfect.
+* **Tokens são preferíveis como base principal:** São mais estruturados, mais fáceis de versionar e mais claros para orientar implementação repetível.
+* **Papéis complementares:** A imagem ajuda na comparação visual; os tokens ajudam na execução consistente.
+
+### 6. Instruções de uso no `AGENTS.md`
+* **Orientação explícita para o front-end:** Sempre que criar ou alterar telas, o agente deve usar os tokens e consultar as páginas de referência.
+* **Efeito:** Reduz a liberdade excessiva na camada visual e alinha o comportamento do agente ao padrão do produto.
+* **Resultado:** Documentação, design system e implementação trabalham como uma única fonte de verdade.
+
+### 7. Independência de ferramenta
+* **Mesmo papel:** Claude Design, Figma ou qualquer outra ferramenta servem, se conseguirem gerar referências de tela e extrair tokens de forma utilizável.
+* **Onde está o valor:** Na capacidade de transformar identidade visual em artefatos consumíveis pela IA, não na plataforma específica.
+* **Quem produz:** Em ambientes reais, o insumo pode vir de um designer da equipe ou do próprio desenvolvedor, desde que o resultado final esteja estruturado e acessível.
