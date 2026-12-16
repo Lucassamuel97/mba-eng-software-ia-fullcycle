@@ -14,6 +14,8 @@
 
 - [Aula 6: Guidance mínima no CLAUDE.md](#aula-6-guidance-mínima-no-claudemd)
 
+- [Aula 7: Skill de implementação](#aula-7-skill-de-implementação)
+
 
 ## Aula 1: Integração entre features
 
@@ -355,3 +357,68 @@ Um `CLAUDE.md` **mínimo** não descreve todo o processo: ele antecipa apenas o 
 * **Automação possível:** Grande parte das instruções poderia ser condensada em scripts de inicialização, como um comando `init` que prepara ambiente, banco e configuração automaticamente.
 * **Escolha atual:** Manter a guidance explícita para tornar visíveis as decisões operacionais do desenvolvimento paralelo com SDD.
 * **Troca:** O texto aumenta no curto prazo, mas fica claro quais invariantes podem ser automatizados depois com segurança.
+
+## Aula 7: Skill de implementação
+
+A skill `implement` **padroniza** a forma de pedir execução a agentes em paralelo, com **entradas obrigatórias**, **overrides opcionais** e uma sequência previsível: ler contexto, checar dependências, implementar, validar e relatar. O **Git** funciona como **memória operacional** por meio de commits por grupo de fases. No fim, o relatório registra **desvios** e separa **hard fail** de **soft fail**.
+
+---
+
+### 1. Padronização da skill de implementação
+* **Forma estável de pedir execução:** É uma exigência do trabalho com agentes em paralelo.
+* **O que a skill `implement` define:** Entradas obrigatórias e uma sequência operacional previsível.
+* **Ganhos:** Reduz prompts improvisados, evita variações desnecessárias entre execuções e torna o comportamento do agente mais auditável.
+* **Flexibilidade controlada:** Ela continua existindo, mas dentro de um formato definido.
+
+### 2. Entradas obrigatórias e overrides opcionais
+* **Mínimo necessário:** O ID da feature e o folder onde ela será executada.
+* **Por que são obrigatórias:** Conectam a execução ao escopo correto e evitam que o agente implemente algo fora do contexto esperado.
+* **Overrides opcionais:** Sobrescrevem o comportamento padrão em casos específicos, como pedir uma credencial durante a execução ou alterar a forma de testar uma feature.
+* **Equilíbrio:** O comando não fica engessado e a consistência é mantida.
+
+### 3. Leitura de contexto antes de implementar
+* **O que localizar:** Antes de gerar código, o agente precisa encontrar `spec.md`, `plan.md` e `prd`.
+* **O que interpretar:** O contexto do sistema e os overrides recebidos, que devem ser aplicados.
+* **Objetivo:** Não é apenas "ler arquivos", mas transformar a especificação em instrução operacional e alinhar a implementação ao plano real daquela feature.
+* **Sem essa preparação:** O agente tende a agir com contexto incompleto.
+
+### 4. Preflight dependency check
+* **O que verifica:** As dependências da feature em relação ao que já existe no projeto e às demais features ao redor.
+* **Uso prático do grafo:** O conhecimento do grafo de dependências e das waves vira uma checagem antes de codificar.
+* **Ganho:** Aumenta a awareness do agente sobre o ambiente e reduz o risco de implementar algo incompatível com o estado atual do sistema.
+
+### 5. Loop de implementação e validação
+* **Ciclo:** Implementar, validar e repetir se necessário.
+* **Validação disponível:** Usa os mecanismos do ambiente, como linter, type check e testes, sem acoplar a skill a uma stack específica.
+* **Reutilização:** A skill serve a projetos diferentes, desde que o ambiente exponha formas objetivas de verificação.
+* **Condição de avanço:** O loop só segue quando a etapa atual produz um resultado validado.
+
+### 6. Commits por grupo de fases
+* **Regra:** Cada grupo de fases concluído no plano deve gerar um commit, seguindo o stage breakdown definido no planejamento.
+* **Checkpoint operacional:** O commit deixa de ser apenas versionamento.
+* **O que preserva:** O progresso bom quando uma etapa posterior degrada a implementação, além de melhorar a capacidade de rollback.
+* **Mecanismo de segurança:** Em fluxos com agentes, granularidade lógica de commit não é detalhe de higiene.
+
+### 7. Git como estado operacional do agente
+* **Principal fonte de estado:** Neste ponto do workflow, o estado explícito da execução ainda não é mantido fora do repositório.
+* **O que o Git mostra:** Histórico, descrição dos commits e diffs indicam o que já foi feito e o que mudou por último.
+* **Retomada de contexto:** Como os modelos conseguem inspecionar essas alterações, commits frequentes ajudam o próprio agente entre iterações.
+* **Memória operacional:** O repositório deixa de ser só armazenamento de código.
+
+### 8. Verificação final e critérios de aceitação
+* **O que rodar:** Depois da implementação, a suíte inteira de testes e a revalidação dos critérios de aceitação.
+* **O que impede:** Que uma feature "aparentemente pronta" seja entregue sem confirmação global de integridade.
+* **Condição de fechamento:** Pela lógica de cross-feature validation, a implementação só fecha quando o comportamento esperado continua verdadeiro no sistema como um todo.
+* **Alcance:** Validar apenas a etapa local não é suficiente.
+
+### 9. Relatório final e registro de desvios
+* **Conteúdo:** O que foi concluído, o que não foi concluído e quais desvios ocorreram em relação à especificação.
+* **O que é desvio:** A diferença entre o que foi pedido e a forma como a solução acabou sendo implementada, mesmo quando a feature funciona.
+* **Por que registrar:** Pequenas divergências acumuladas degradam a arquitetura ao longo do tempo.
+* **Sem registro:** A erosão arquitetural acontece de forma silenciosa.
+
+### 10. Hard fail e soft fail
+* **Hard fail:** A execução é bloqueada por ausência real de informação, acesso ou ferramenta, como falta de chave da OpenAI ou impossibilidade de conexão com um CRM.
+* **Natureza do hard fail:** O agente não falha por incapacidade técnica de implementação, mas por impossibilidade objetiva do ambiente.
+* **Soft fail:** A implementação avança, mas alguma parte do processo, como um modo específico de teste, não pôde ser concluída.
+* **Por que distinguir:** Melhora o diagnóstico do resultado e evita tratar impedimento absoluto e limitação parcial como o mesmo problema.
