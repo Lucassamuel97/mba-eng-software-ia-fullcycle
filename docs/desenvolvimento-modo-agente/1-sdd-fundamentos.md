@@ -16,6 +16,8 @@
 
 - [Aula 7: Entendendo Skill mais de perto](#aula-7-entendendo-skill-mais-de-perto)
 
+- [Aula 8: Desafio de Integração entre Features](#aula-8-desafio-de-integração-entre-features)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -396,3 +398,42 @@ Esta aula abre o `PRD Writer` por dentro e mostra como as instruções da skill 
 * **O que expressa:** Dependências — uma feature **fornece** informação e outra a **consome**.
 * **Rede conectada:** `F01`, `F02` e as demais deixam de ser itens isolados, o que é essencial para o desenvolvimento paralelo sem perda de coerência.
 * **Ponto difícil do SDD:** Exige modelar explicitamente como as partes do produto se alimentam mutuamente.
+
+## Aula 8: Desafio de Integração entre Features
+
+Esta aula trata do ponto mais frágil em SDD: a **ligação entre as features**, não a definição de cada uma. Features coerentes no documento podem funcionar isoladamente e ainda assim **quebrar a experiência de ponta a ponta**, sobretudo quando são construídas em sessões separadas ou em paralelo. A saída é tratar conexões como **requisito estrutural**, com contratos explícitos entre as partes.
+
+---
+
+### 1. O problema central da integração entre features
+* **Onde está a fragilidade:** Na ligação entre as features ao longo da implementação, mais do que na definição isolada de cada uma.
+* **Como surge:** O PRD descreve partes coerentes, mas cada uma é construída em um momento diferente, sem preservar os pontos de contato.
+* **Resultado:** Cada feature funciona sozinha, mas a experiência completa quebra nas transições.
+* **Quando piora:** Em desenvolvimento por sessões separadas ou em paralelo.
+
+### 2. Especificação coerente não garante fluxo integrado
+* **Fazer sentido no documento não basta:** A implementação pode não conectar as features corretamente.
+* **Exemplo:** A spec diz que a landing page leva ao login e o login ao dashboard, mas isso só vira comportamento real se as passagens forem **explicitadas como vínculos**.
+* **Sem essa amarração:** O agente tende a tratar cada parte como uma tarefa local.
+
+### 3. Exemplo: landing page, criação de conta, login e dashboard
+* **A primeira feature prepara a segunda:** Se a landing page oferece criação de conta ou acesso, precisa apontar para o fluxo real de autenticação que virá depois.
+* **O login tem continuação:** Não termina em "usuário autenticado"; precisa conhecer o próximo destino, como o dashboard.
+* **O elo:** É o **fluxo do usuário** que obriga features separadas a se comportarem como partes do mesmo sistema.
+
+### 4. Como a desconexão aparece na prática
+* **Link ausente:** O agente gera a rota `/login` ao implementar a autenticação, mas a landing page anterior não contém o link correto.
+* **Redirecionamento ausente:** O login valida credenciais e registra o usuário como autenticado, mas não leva ao dashboard.
+* **Diagnóstico:** Cada feature cumpre seu objetivo local; o defeito está na ausência de **contratos explícitos** entre elas.
+
+### 5. Conexões claras como requisito de implementação
+* **Declarar a entrega:** Cada feature diz o que faz internamente e também como entrega contexto para as próximas.
+* **O que incluir:** Links, rotas de transição, redirecionamentos, estados esperados após ações do usuário e dependências funcionais entre fluxos.
+* **Se ficar implícito:** A IA preenche lacunas com inferência local, o que aumenta a chance de incompatibilidade.
+* **Regra:** Integração entre features é **requisito estrutural**, não acabamento posterior.
+
+### 6. Relação com desenvolvimento paralelo
+* **Condição de segurança:** Implementar em paralelo só é seguro quando os pontos de integração estão bem definidos.
+* **Sem acordo explícito:** Se entradas, saídas e transições não estão combinadas, o merge produz funcionalidades isoladas em vez de um fluxo unificado.
+* **Risco principal:** Não é apenas conflito de código, mas **conflito de comportamento** entre partes que deveriam cooperar.
+* **Ganho:** Minimizar esse risco reduz a necessidade de voltar ao modo manual para orientar a IA passo a passo.
