@@ -16,6 +16,8 @@
 
 - [Aula 7: Skill de implementação](#aula-7-skill-de-implementação)
 
+- [Aula 8: Entendendo o prompt da Skill](#aula-8-entendendo-o-prompt-da-skill)
+
 
 ## Aula 1: Integração entre features
 
@@ -422,3 +424,82 @@ A skill `implement` **padroniza** a forma de pedir execução a agentes em paral
 * **Natureza do hard fail:** O agente não falha por incapacidade técnica de implementação, mas por impossibilidade objetiva do ambiente.
 * **Soft fail:** A implementação avança, mas alguma parte do processo, como um modo específico de teste, não pôde ser concluída.
 * **Por que distinguir:** Melhora o diagnóstico do resultado e evita tratar impedimento absoluto e limitação parcial como o mesmo problema.
+
+## Aula 8: Entendendo o prompt da Skill
+
+A aula abre o **prompt da skill de implementação** e explica o racional de cada parte: descoberta de inputs, leitura integral dos documentos, **exploração lazy**, **overrides**, **núcleo imutável**, **pre-flight**, execução incremental e verificação final. O prompt também define uma **taxonomia de falhas** (`hard fail`, `soft fail` e `pre-existing failure`) e uma política de continuidade. O equilíbrio buscado é dar **especificidade suficiente** sem limitar demais o modelo.
+
+---
+
+### 1. Resolução de inputs e descoberta de contexto
+* **Primeira etapa do prompt:** Localizar `spec.plan.md`, identificar padrões de feature, descobrir a `feature ID` e encontrar referências de PRD em `docs` ou em arquivos apontados diretamente.
+* **Por que existe:** Evita execução sem contexto mínimo e permite que o agente saiba exatamente qual feature implementar.
+* **Sem especificação, aborta:** Seguir sem esse artefato compromete todo o restante do fluxo.
+
+### 2. Leitura integral de plano, especificação e critérios de aceitação
+* **Leitura completa:** O agente precisa ler por inteiro o arquivo de plano e o de especificação, em vez de inferir parcialmente o conteúdo.
+* **Formas de critério no PRD:** Ele deve reconhecer seções nomeadas, siglas como `AC` e estruturas em checklist.
+* **Por que a flexibilidade importa:** Documentos reais raramente seguem um único formato rígido, e a validação posterior depende de identificar corretamente esses critérios.
+
+### 3. Critérios ausentes e uso de `soft fail`
+* **Prosseguir com registro:** Quando o PRD não traz critérios de aceitação claros, a implementação ainda pode seguir, mas a ausência deve ser registrada como `soft fail`.
+* **Separação:** Falta de completude documental é diferente de impossibilidade real de execução.
+* **Resultado:** O agente continua produtivo sem mascarar que a validação ficou incompleta.
+
+### 4. Exploração lazy da codebase
+* **`lazy` e `on demand`:** O agente abre arquivos da `codebase` apenas quando a fase atual realmente precisa deles.
+* **Ganho:** Reduz leitura desnecessária e ajuda a conter o consumo de tokens, preocupação já presente no trabalho com subagentes.
+* **Limite:** Não garante eficiência perfeita, mas impõe uma disciplina operacional útil em prompts longos.
+
+### 5. Overrides como camada de controle operacional
+* **Função:** `Overrides` substituem comportamentos padrão sem reescrever a skill inteira.
+* **Tentativas e autonomia:** Controlam o número máximo de tentativas antes de declarar `hard fail` e o modo `full autônomo` ou pausado por fase.
+* **Validação e escopo:** Controlam também a obrigatoriedade de testes e `linter` e a seleção de fases específicas para implementação.
+* **Prompt reutilizável:** O núcleo permanece estável, enquanto o operador ajusta a execução conforme o cenário.
+
+### 6. Núcleo imutável e checklist rastreada pelo PRD
+* **`Immutable Core`:** Concentra regras que não devem ser alteradas casualmente durante a execução, especialmente a checklist derivada do PRD.
+* **Referência persistente:** A checklist permite saber o que foi implementado, validado, pulado ou desviado, retomando a lógica de contrato e critérios.
+* **O que impede:** Que o agente perca o alvo original ao longo de múltiplas fases.
+
+### 7. `Pre-flight` com verificação de dependências
+* **`dependency check`:** Antes de implementar, a skill verifica o grafo de dependências da feature.
+* **Quando abortar:** Imediatamente, se a feature depende de outra ainda não concluída, porque o estado atual do software não suporta aquela entrega.
+* **Conexão com as waves:** O modelo de waves e dependências vira comportamento operacional do agente.
+
+### 8. Execução incremental com `skip` por estado já concluído
+* **Seguir o plano:** Na fase de execução, o agente segue o `plan.md` e pode dar `skip` em etapas já feitas ou já commitadas, usando o ID como referência.
+* **Ganho:** Evita retrabalho e permite retomar execuções interrompidas sem reiniciar tudo do zero.
+* **Sensível ao estado:** A implementação deixa de ser um fluxo linear cego e passa a considerar o estado atual do repositório.
+
+### 9. Taxonomia de falhas: `hard fail`, `soft fail` e `pre-existing failure`
+* **`Hard fail`:** Impede o trabalho de continuar, seja por ausência de dependência, impossibilidade real de executar uma etapa ou estouro do limite de tentativas.
+* **`Soft fail`:** A implementação avança, mas a validação não consegue comprovar completamente o resultado; um exemplo é a indisponibilidade de uma `OpenAI API` necessária apenas para certos testes.
+* **`Pre-existing failure`:** Identifica falhas já existentes no sistema e não causadas pelo código alterado, evitando atribuir regressões ao agente de forma incorreta.
+
+### 10. Política de continuidade diante de limitações externas
+* **Nem tudo interrompe:** Nem toda indisponibilidade externa deve parar a execução.
+* **Como seguir:** Se faltar uma credencial ou serviço usado apenas em validações secundárias, a skill pode continuar a implementação e registrar o impacto como `soft fail` afetando testes.
+* **Por que distinguir:** Separa bloqueios estruturais de limitações ambientais temporárias.
+
+### 11. Estratégia de commit e cautela com `feature ID`
+* **Padrão do repositório primeiro:** A convenção de commit deve tentar seguir o padrão dos últimos 10 commits.
+* **Fallback:** Sem padrão detectável, o prompt pode incluir a `feature ID`, o que é uma decisão didática, não uma recomendação universal para produção.
+* **Risco do acoplamento:** Ligar mensagens de commit, comentários ou rastreamento interno ao identificador do PRD pode gerar ruído e perda de significado para humanos, especialmente em projetos com múltiplas frentes paralelas.
+
+### 12. Verificação final e relatório estruturado
+* **Validação final:** Combina execução de suíte, navegação por componentes, rotas e `schemas`, `recheck` dos critérios de aceitação e um `smoke check` do ambiente em execução.
+* **Objetivo:** Não é apenas saber se o código compila, mas detectar regressões e medir aderência à especificação e às integrações `cross-feature`.
+* **Resultado no `final report`:** Status de conclusão, branch usada, critérios aprovados e regressões encontradas.
+* **Ressalvas no `final report`:** Desvios adotados, problemas pré-existentes, instruções reaplicadas, itens ignorados e, se houver aborto, a razão exata.
+
+### 13. Recap final, redundância útil e casos de borda
+* **`Recap` de comportamento:** As últimas instruções do prompt cumprem esse papel porque modelos tendem a dar mais peso ao trecho final.
+* **Regras a reforçar:** Nunca declarar sucesso com regressão e nunca pular verificações obrigatórias; a redundância é deliberada, não descuido.
+* **`Edge cases` explícitos:** O fim do prompt deve trazer respostas claras para ausência de PRD, `spec` ou dependências.
+* **Por que explicitar:** Comportamento indefinido em bordas costuma produzir decisões inconsistentes.
+
+### 14. Especificidade suficiente sem limitar demais o modelo
+* **Dois lados:** Prompts detalhados ajudam a estabilizar comportamento, mas excesso de prescrição pode reduzir a capacidade do modelo de encontrar soluções melhores.
+* **Ponto de equilíbrio:** Descrever restrições, critérios e abort conditions sem microgerenciar cada passo desnecessariamente.
+* **Tendência:** À medida que os modelos evoluem, parte dessas instruções tende a ser removida para preservar autonomia útil em vez de impor obediência cega.
