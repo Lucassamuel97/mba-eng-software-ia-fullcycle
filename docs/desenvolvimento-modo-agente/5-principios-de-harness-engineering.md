@@ -6,6 +6,8 @@
 
 - [Aula 2: Orquestração de subagentes](#aula-2-orquestração-de-subagentes)
 
+- [Aula 3: Artefatos e estado](#aula-3-artefatos-e-estado)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -113,3 +115,57 @@ Defende começar pelo **harness padrão**, que já coordena subagentes, em vez d
 * **Regime de cobrança:** Se o ambiente cobra por tokens, assinatura ou outro regime operacional, o desenho da execução precisa considerar esse custo.
 * **Escolha madura:** Não reinventar a roda, mas identificar onde o processo falha e aplicar coordenação adicional apenas onde ela produz ganho concreto.
 * **O que define o resultado:** O tipo de trabalho delegado aos subagentes determina se haverá aceleração ou apenas complexidade extra.
+
+## Aula 3: Artefatos e estado
+
+Trata os **artefatos** como a **memória operacional** do projeto: preservam decisões e progresso fora da sessão do agente. Além de documentos de contexto, o projeto precisa de um **artefato central de estado** que mostre o que foi feito, o que funciona e o que falta, servindo de **ponto de retomada** e de **contrato para avaliação**. Esse estado deve ficar **no repositório**, e o formato importa menos do que a clareza.
+
+---
+
+### 1. Artefatos como memória operacional do projeto
+* **Definição:** Documentos, arquivos e estruturas de dados que preservam decisões e progresso fora da sessão do agente.
+* **Função:** Manter o estado do projeto acessível, legível e reutilizável entre execuções.
+* **Sem artefatos:** Cada nova sessão precisa reconstruir contexto, o que aumenta custo, tempo e risco de erro.
+* **Valor:** Não está só em documentar, mas em permitir **continuidade confiável** do trabalho.
+
+### 2. Contexto além de padrões genéricos
+* **O que registra o contexto:** Design docs, especificações, planos de execução e ADRs fornecem o que o agente não consegue inferir apenas por reconhecimento de padrões.
+* **De onde vêm as decisões:** Muitas não vêm da "melhor prática" abstrata, mas de restrições de negócio, histórico de migração e dependências legadas.
+* **Efeito do registro:** O agente deixa de decidir como se todo problema fosse genérico.
+* **O que se evita:** Respostas tecnicamente plausíveis, mas incompatíveis com a realidade do sistema.
+
+### 3. CLAUDE.md e AGENTS.md como índice, não como enciclopédia
+* **Pontos de entrada:** À medida que o projeto evolui de Greenfield para Brownfield, `CLAUDE.md` e `AGENTS.md` funcionam melhor assim do que como depósitos completos de regras.
+* **Uso ideal:** Apontar para pastas, arquivos e recursos especializados que o agente consulta sob demanda.
+* **Progressive disclosure:** Evita sobrecarga de contexto e melhora a navegação em projetos grandes.
+* **Complemento:** Quando necessário, uma skill pode complementar esse acesso estruturado.
+
+### 4. Artefato central de estado
+* **O que marca:** O que já foi feito, o que está funcionando e o que ainda não está funcionando.
+* **Ponto de retomada:** O agente precisa saber de onde continuar sem depender da memória da sessão anterior.
+* **Função invariável:** O formato pode variar, mas o artefato sempre representa o estado atual de forma objetiva.
+* **Sem essa referência:** A continuidade vira inferência.
+
+### 5. Granularidade orientada pelo Harness
+* **Utilidade do arquivo de tarefas:** Não depende de listar tudo no menor nível possível, mas de tornar visível o que foi concluído e o que está pendente.
+* **O que define a granularidade:** O harness e o modelo utilizados, porque fluxos diferentes exigem níveis diferentes de detalhamento para coordenação e avaliação.
+* **Fino demais × amplo demais:** O primeiro pode gerar custo operacional desnecessário; o segundo pode impedir uma retomada precisa.
+* **Critério correto:** Capacidade de continuidade e verificação, não preferência estética.
+
+### 6. Estado como contrato para avaliação
+* **Contrato:** O artefato central de estado funciona como acordo entre quem executa e quem verifica.
+* **Unidades verificáveis na prática:** É nesse ponto que a necessidade delas se concretiza.
+* **Como é usado:** Outro agente, ou outra fase do processo, usa o estado para validar se algo passou, falhou ou ainda não foi concluído.
+* **Mudança de papel:** O registro deixa de ser apenas organizacional e passa a sustentar avaliação objetiva.
+
+### 7. Estado persistente no repositório
+* **Onde fica:** No repositório, não preso à sessão do agente.
+* **Por quê:** Sessões terminam, janelas de contexto são limitadas e novas execuções podem começar a qualquer momento, então a persistência precisa ser externa e compartilhável.
+* **Acesso:** Qualquer sistema ou agente que entre no fluxo deve localizar o estado sem depender de memória implícita.
+* **Resultado:** A continuidade se torna propriedade do processo, não da conversa.
+
+### 8. Formato do mecanismo de estado
+* **Opções:** Markdown, SQLite ou outra estrutura simples.
+* **Duas funções obrigatórias:** Indicar onde o processo parou e registrar critérios de passagem ou falha.
+* **Clareza acima do formato:** O formato é secundário diante da clareza operacional que oferece.
+* **Onboarding rápido:** Acontece quando o agente consegue ler a documentação, identificar o próximo passo e entender o status atual; em ambientes com contexto limitado, essa rapidez é parte do próprio design do harness.
