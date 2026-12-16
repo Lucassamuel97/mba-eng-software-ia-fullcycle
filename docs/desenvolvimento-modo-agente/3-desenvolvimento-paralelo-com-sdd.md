@@ -28,6 +28,8 @@
 
 - [Aula 13: Finalizando wave 3](#aula-13-finalizando-wave-3)
 
+- [Aula 14: Considerações finais](#aula-14-considerações-finais)
+
 
 ## Aula 1: Integração entre features
 
@@ -795,3 +797,56 @@ O fechamento da wave 3 usa **rebase** para alinhar a feature com a `main` e trat
 * **Mesmos pressupostos:** Um agente que implementa e testa a própria feature tende a validar o sistema com as premissas usadas durante a construção, o que reduz a confiabilidade da revisão.
 * **Próximo nível de maturidade:** Além de gerar código a partir de especificação, controlar janela de contexto, usar harness externo e fazer um agente revisar o trabalho do outro.
 * **Verificação independente:** A automação continua útil, mas precisa desses mecanismos para ganhar robustez.
+
+## Aula 14: Considerações finais
+
+SDD aparece como **continuidade da engenharia baseada em especificações**, com mais rigor e com specs que se conectam entre si. A aula destaca a **lacuna entre especificação e código**: o agente precisa de **ambiente**, não só de instrução, e esse ambiente é o **harness**. O próximo passo é a **Harness Engineering**, que define como o código será gerado, validado e restringido em um ecossistema controlado.
+
+---
+
+### 1. SDD como continuidade da engenharia baseada em especificações
+* **Não substitui, eleva:** Spec-driven development mantém a ideia tradicional de desenvolver a partir de requisitos e aumenta o nível de rigor exigido das especificações.
+* **O que o processo pede:** Em vez de documentos isolados, specs mais robustas, coerentes entre si e capazes de orientar a integração entre partes do software.
+* **Ganho real:** Não está no nome da abordagem, mas na capacidade de produzir artefatos que se conectam e reduzem atrito durante implementação, validação e merge.
+
+### 2. Especificações conectadas, não features isoladas
+* **Specs que "grudam":** Uma especificação útil não descreve apenas uma feature localmente; ela precisa se ligar às demais para que o sistema evolua como conjunto.
+* **Consistência entre specs:** É a exigência que se soma ao fluxo de waves, PRD e geração paralela, para evitar ilhas de implementação.
+* **Efeito:** Quando cada pedaço conversa com os outros desde a definição, a integração deixa de ser um remendo tardio e passa a ser uma propriedade do processo.
+
+### 3. Autonomia vale mais que prompts prontos
+* **Não são soluções finais:** Prompts e skills não devem ser tratados como definitivos ou universais.
+* **Base customizável:** O valor prático está em adaptar o workflow ao contexto do projeto, da equipe e da stack.
+* **Referências:** SpecKit, GSS/Get It Done e outras iniciativas servem como ponto de consulta.
+* **Maturidade:** Aparece quando você consegue ajustar a execução em vez de depender de receitas fixas.
+
+### 4. A distância entre especificação e código
+* **Não são equivalentes:** Existe uma lacuna operacional entre dizer o que deve ser feito e conseguir que um agente execute isso bem.
+* **O que a spec não resolve sozinha:** Ela informa o objetivo, mas não o método, as limitações do ambiente, o custo de execução nem a estratégia de validação.
+* **Controle explícito:** Quanto maior a ambição da automação, mais importante se torna controlar como o agente trabalha.
+
+### 5. O agente precisa de ambiente, não só de instrução
+* **Além dos documentos:** Um agente não opera apenas com PRD, `spec.md` ou `plan.md`; ele depende de ferramentas, restrições e contexto operacional para executar com eficiência.
+* **Camada maior:** Controle de portas, bancos por feature, worktrees e validações fazem parte dela.
+* **Por que desenhar o ambiente:** Evitar desperdício, reduzir erro e sustentar tarefas longas sem depender apenas de contexto bruto.
+
+### 6. Harness como camada de execução
+* **Definição:** Harness é o conjunto de condições em volta do agente: ferramentas disponíveis, limites, automações, integrações e regras de operação.
+* **O que já vem pronto:** Plataformas como Claude Code, Codex, Open Code e Gemini entregam parte dessa estrutura.
+* **Quando ampliar:** Projetos mais exigentes precisam estender esse controle com mecanismos próprios.
+* **Efeito:** O harness transforma uma especificação estática em um processo executável com previsibilidade maior.
+
+### 7. Controle além da geração de código
+* **Escopo ampliado:** Com o processo maduro, a especificação deixa de mirar apenas o código final e passa a incluir qualidade, comportamento esperado, escolha de modelo, custo e estratégia de execução.
+* **O que definir:** Não só "o que implementar", mas também "em que condições implementar" e "com quais garantias validar".
+* **Deslocamento central:** É o que permite sair de automação pontual e chegar a engenharia de agentes.
+
+### 8. Eficiência operacional: tokens, iteração e automação
+* **Requisitos, não cosmética:** Economia de tokens, divisão em iterações e automação de verificações são necessárias para escalar tarefas longas com confiabilidade.
+* **Parte do design:** As restrições de janela de contexto e exploração redundante passam a ser tratadas no desenho do processo.
+* **Resultado:** Um workflow bem estruturado reduz sofrimento do agente, melhora qualidade e evita depender de contextos gigantescos para produzir resultado consistente.
+
+### 9. Harness Engineering como próximo nível
+* **O que concentra:** O trabalho de definir como o código será gerado, validado e restringido dentro de um ecossistema controlado.
+* **Papel das guidelines:** Deixam de ser apenas instruções soltas e passam a compor uma arquitetura operacional para agentes.
+* **Complexidade e sustentabilidade:** A complexidade cresce porque o desenho depende do projeto, mas é essa adaptação contextual que torna a automação sustentável.
