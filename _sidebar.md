@@ -38,6 +38,7 @@
   - [Módulo 2 — SDD em um projeto prático](docs/desenvolvimento-modo-agente/2-sdd-em-um-projeto-pratico.md)
   - [Módulo 3 — Desenvolvimento paralelo com SDD](docs/desenvolvimento-modo-agente/3-desenvolvimento-paralelo-com-sdd.md)
   - [Módulo 4 — Introdução a Harness Engineering](docs/desenvolvimento-modo-agente/4-introducao-a-harness-engineering.md)
+  - [Módulo 5 — Princípios de Harness Engineering](docs/desenvolvimento-modo-agente/5-principios-de-harness-engineering.md)
 
 - **Referências**
   - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)
