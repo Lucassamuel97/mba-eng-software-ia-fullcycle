@@ -22,6 +22,8 @@
 
 - [Aula 10: PR e próximos passos](#aula-10-pr-e-próximos-passos)
 
+- [Aula 11: Finalizando feature bloqueante](#aula-11-finalizando-feature-bloqueante)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -582,3 +584,51 @@ Encerrar uma feature vai além do **merge da PR**: exige sincronizar a `main`, r
 * **Escolha de throughput:** Pedir ao agente que implemente a feature 3 até deixá-la pronta reduz o tempo de observação manual e concentra a atenção humana na mudança de estratégia do projeto.
 * **Quando faz sentido:** Quando a feature é necessária como fundação para ondas paralelas de desenvolvimento.
 * **Mudança de foco:** Sai da execução detalhada de uma única entrega e vai para a preparação do sistema de trabalho.
+
+## Aula 11: Finalizando feature bloqueante
+
+Esta aula conclui a feature de **upload**, a **fundação bloqueante** do produto, e explica como organizar o backlog em **waves** a partir de um **gráfico de dependências**. O PRD aparece como **instrumento de raciocínio** sobre precedência e bloqueios, não como template a copiar. Com a feature validada na prática e integrada à `main`, a base fica pronta para o desenvolvimento paralelo.
+
+---
+
+### 1. Classificação por waves
+* **Viabilidade de execução:** Features com dependências explícitas não devem ser implementadas apenas por ordem intuitiva; precisam ser agrupadas pelo que é viável executar.
+* **O que são waves:** Rodadas nas quais cada feature pode ser desenvolvida sem bloquear outra indevidamente.
+* **Regra de agrupamento:** Features sem dependência entre si podem ficar na mesma wave; quando uma exige a base da outra, entra em uma wave posterior.
+* **Ganho:** Reduz retrabalho e dá previsibilidade ao uso de agentes em paralelo.
+
+### 2. Gráfico de dependências entre features
+* **Do implícito ao operacional:** O gráfico transforma relações implícitas em estrutura de trabalho.
+* **Itens não isolados:** Em vez de tratar cada item do PRD separadamente, explicita quais capacidades precisam existir antes que outras façam sentido técnico.
+* **Ganho:** Evita integrações improvisadas e ajuda a construir features que já "conversem" entre si desde a origem.
+* **Limite:** Não elimina ajustes posteriores; apenas reduz o acoplamento acidental e a necessidade de gambiarra.
+
+### 3. Feature de upload como fundação bloqueante
+* **Base do produto:** A feature de upload sustenta várias capacidades posteriores.
+* **O que depende dela:** Sem enviar um vídeo, não faz sentido implementar cadastro completo do conteúdo, categorização, tags ou processamento com OpenAI e Whisper para transcrição.
+* **Dependência funcional:** Não é organizacional; as features seguintes precisam de um artefato já persistido e disponível no sistema.
+* **Gargalo do roadmap:** Uma feature aparentemente isolada pode se tornar o principal deles.
+
+### 4. Integração entre features sem remendos
+* **Menos atrito:** As features tendem a se integrar melhor quando a especificação define corretamente contratos, responsabilidades e ordem de entrega.
+* **Objetivo:** Não é garantir compatibilidade perfeita em todos os cenários, mas preparar o terreno para que cada entrega futura reutilize a anterior sem remendos estruturais.
+* **Importância em SDD:** O agente executa melhor quando as fronteiras entre as features já estão claras.
+* **De onde vem a qualidade:** Mais do desenho das dependências do que de correções manuais posteriores.
+
+### 5. PRD como instrumento de raciocínio, não como template fixo
+* **Onde está o valor:** Não em copiar um documento específico, mas em entender a lógica usada para decompor o sistema.
+* **Ponto central:** Modelar precedência, bloqueios e preparação entre features, de forma que uma implementação habilite a próxima.
+* **Raciocínio arquitetural:** O PRD não é apenas um checklist de requisitos.
+* **Efeito:** Com essa lógica bem construída, fica mais fácil decidir o que pode rodar em paralelo e o que precisa esperar.
+
+### 6. Validação prática da feature de upload
+* **Além do diff:** A implementação exige validação que vá além do diff e da revisão de código.
+* **Teste realizado:** Com as ferramentas já estabelecidas, incluiu interação real com a drop zone e um arquivo de vídeo de amostra, disponibilizado para o agente e para testes manuais.
+* **Menos ambiguidade operacional:** O agente não precisa inventar insumos de teste nem simular um fluxo incompleto.
+* **Especificação executável:** Em features que manipulam arquivos, fornecer artefatos concretos de entrada faz parte dela.
+
+### 7. Fechamento da feature antes da próxima fase
+* **Incorporar à linha principal:** Antes do desenvolvimento paralelo, a feature concluída precisa entrar na linha principal do projeto.
+* **Passos:** O merge da pull request, a remoção da branch e a sincronização com `main` consolidam a base sobre a qual as próximas waves serão planejadas.
+* **O que evita:** Começar a próxima etapa sobre um estado divergente do repositório.
+* **Com agentes:** O cuidado é ainda mais importante, porque o contexto de execução depende fortemente do estado real da branch.
