@@ -10,6 +10,8 @@
 
 - [Aula 4: Unidades pequenas e verificáveis](#aula-4-unidades-pequenas-e-verificáveis)
 
+- [Aula 5: Guardrails e enforcements mecânicos](#aula-5-guardrails-e-enforcements-mecânicos)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -212,3 +214,46 @@ Define a **unidade pequena e verificável** como um pedaço de trabalho delimita
 * **Commit como evidência:** Cada um indica progresso dentro de um bloco delimitado, desde que o bloco tenha critério claro de conclusão.
 * **Conexão:** Une decomposição, estado e persistência no repositório.
 * **O que importa para o harness:** Que a execução deixe rastros verificáveis e compatíveis com a estrutura das tarefas.
+
+## Aula 5: Guardrails e enforcements mecânicos
+
+Mostra como passar da orientação para a **restrição mecânica**. **Guardrails e constraints** reforçam a arquitetura contra desvios graduais, e **linters customizados** transformam convenções em verificações executáveis. Quando a regra é **binária**, a validação **determinística** é mais barata, rápida e confiável do que pedir julgamento à IA, e deve rodar **automaticamente** no fluxo do agente.
+
+---
+
+### 1. Guardrails e constraints como reforço estrutural
+* **Definição:** Mecanismos usados para reforçar como o sistema deve evoluir durante a execução de agentes.
+* **Por que existem:** Mesmo com uma arquitetura bem definida, a geração contínua de código tende a introduzir desvios graduais de padrão, dependência e organização.
+* **Complemento ao ambiente e aos artefatos:** Além de orientar o agente, restringem mecanicamente o espaço de erro.
+
+### 2. Desvios arquiteturais que surgem durante o desenvolvimento
+* **Regras implícitas:** Uma arquitetura em camadas embute regras de dependência.
+* **Exemplo de constraint verificável:** A UI pode consumir um service, mas o service não pode depender da UI; essa direção de importação já pode ser verificada.
+* **Outros casos:** Configurações acessíveis por várias camadas e types que não devem depender de nada.
+* **Sem fiscalização:** A IA pode degradar a arquitetura aos poucos sem perceber.
+
+### 3. Linters customizados como enforcement mecânico
+* **O que são:** Programas que analisam o código gerado para detectar violações objetivas, como quebra de hierarquia entre camadas.
+* **Convenção executável:** Em uma arquitetura com config, repositório, service, runtime e UI, o linter transforma as convenções em verificações executáveis.
+* **Sem interpretação de intenção:** Ao encontrar uma violação, apenas sinaliza que a regra foi quebrada.
+
+### 4. Validação determinística versus validação probabilística
+* **Nem tudo precisa de modelo:** Algumas checagens podem ser feitas sem passar pela IA.
+* **Regra binária:** Quando algo é permitido ou proibido, a validação determinística é mais barata, mais rápida e mais confiável do que o julgamento probabilístico.
+* **Ganhos:** Reduz o consumo de tokens e aumenta a previsibilidade do harness, porque certas decisões deixam de depender da interpretação do modelo.
+
+### 5. Execução automática no fluxo do agente
+* **Acoplamento:** O enforcement mecânico produz resultado quando faz parte do fluxo de trabalho.
+* **Quando rodar:** Antes de um commit, ao final de uma tarefa declarada como concluída ou em hooks que forcem a execução sempre que o agente tentar avançar.
+* **Mudança de natureza:** A regra deixa de ser uma recomendação textual e passa a ser uma **condição operacional para continuar**.
+
+### 6. Regras binárias de arquitetura
+* **Boas candidatas à automação:** Restrições que não admitem ambiguidade.
+* **Exemplos:** O controller não pode conter regra de negócio nem chamar o repositório diretamente.
+* **Política verificável:** Essas regras podem ser expressas e verificadas por script.
+* **Papel do guardrail:** Não "aconselha" o agente; impede ou denuncia uma violação concreta.
+
+### 7. Guardrails além do prompt
+* **Prompting não basta:** Continua útil, mas não deve ser o único mecanismo de controle.
+* **Erro recorrente vira checagem:** Quando um erro da IA pode ser detectado por script, a melhor resposta costuma ser transformá-lo em verificação automática.
+* **Ambiente bem especificado:** Quanto mais partes críticas forem protegidas por regras determinísticas, mais claro fica que o agente é guiado pelo ambiente, e não apenas por instruções textuais.
