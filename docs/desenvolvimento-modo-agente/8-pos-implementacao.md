@@ -12,6 +12,8 @@
 
 - [Aula 5: Seeds e atualizando init.sh](#aula-5-seeds-e-atualizando-initsh)
 
+- [Aula 6: Revisando AGENTS.md e criando PR](#aula-6-revisando-agentsmd-e-criando-pr)
+
 
 ## Aula 1: Especificando login para implementação
 
@@ -298,3 +300,57 @@ Aula prática em que a **seed** é integrada ao `init.sh` e passa a rodar **por 
 * **Dois usos diferentes:** Usar IA como parceira em ajustes curtos não é o mesmo que deixá-la operar de forma autônoma em tarefas longas.
 * **Mudanças pequenas:** Interação direta, confirmação de plano e pedidos pontuais de teste costumam ser suficientes e eficientes.
 * **Implementações maiores:** Depender de supervisão constante indica que o processo, o escopo ou o nível de especificação provavelmente não estão adequados.
+
+## Aula 6: Revisando AGENTS.md e criando PR
+
+Esta aula trata o `AGENTS.md` como documentação **operacional**, que deve crescer aos poucos, a partir de **gargalos observados** no uso real. Discute o **nível adequado de detalhe**, o registro da arquitetura e do monorepo como **pista de navegação** e a validação da instrução com o **ambiente reiniciado do zero**. Fecha com a entrega via **pull request** e a **limpeza de branches**.
+
+---
+
+### 1. Enriquecimento incremental do `AGENTS.md`
+* **Foco do arquivo:** Funciona melhor quando concentra instruções operacionais que reduzem atrito recorrente.
+* **Exemplo:** Se validar uma feature exige autenticação, vale registrar usuário padrão, senha e URL de login, o que elimina trabalho repetitivo para agentes e desenvolvedores.
+* **Objetivo:** Não é documentar tudo, mas antecipar informações já conhecidas que aceleram a execução.
+* **Origem de cada ajuste:** Deve nascer de um gargalo observado no uso real do projeto.
+
+### 2. Nível adequado de detalhe nas instruções
+* **Excesso piora:** Instruções muito prescritivas podem piorar o arquivo em vez de melhorá-lo.
+* **Quando detalhar:** Informações como "extraia a porta" ou descrições verbosas do fluxo de login só fazem sentido quando o agente falha de forma recorrente nesse ponto; antes disso, bastam `url`, credenciais e o caminho `/login`.
+* **Porta fixa em worktrees:** Definir a porta 3000 como regra tende a induzir erro, porque múltiplos ambientes frequentemente usam portas diferentes.
+* **Regra prática:** Documentar o mínimo que remove ambiguidade, sem engessar o processo.
+
+### 3. Contexto arquitetural como pista de navegação
+* **O que explicitar:** A organização arquitetural do projeto no `AGENTS.md`.
+* **No backend:** `apps/backend` implementa uma `Clean Architecture API`, com `src` dividido em `config`, `domain`, `use case` e `infra`, e ponto de entrada em `src/main.ts`.
+* **Ganho:** O agente localiza responsabilidades sem precisar inferir tudo por exploração.
+* **Limite:** Não substitui uma documentação de arquitetura dedicada; o arquivo orienta onde procurar, sem reproduzir a árvore completa do repositório.
+
+### 4. Clareza estrutural no monorepo
+* **Diretório e papel:** Referenciar diretórios como `apps/web` e associá-los ao papel que exercem no monorepo melhora a legibilidade operacional.
+* **Onde está o benefício:** Não em repetir que existe um `package.json` ou que o frontend usa Next.js, mas em tornar explícito onde cada parte relevante vive.
+* **Efeito:** O ajuste é pequeno, porém reduz hesitação em tarefas automatizadas e revisões rápidas.
+* **Múltiplos apps:** Nesses projetos, localização clara economiza mais tempo do que descrição extensa.
+
+### 5. Validação por reinicialização completa do ambiente
+* **Quando a mudança se prova útil:** Quando um novo ciclo começa do zero e o agente consegue operar com base no `AGENTS.md`.
+* **Verificação correta:** Derrubar o ambiente, limpar o estado anterior e iniciar novamente em uma nova sessão.
+* **Sinal de sucesso:** O sistema sobe e já informa porta, usuário, senha e tela de login sem intervenção adicional.
+* **Complemento:** Essa validação se soma ao processo de reinicialização e seed já estabelecido.
+
+### 6. Teste funcional da informação documentada
+* **Documentar credenciais não basta:** É preciso confirmar que elas permitem completar o fluxo esperado.
+* **Teste prático:** Usar o usuário padrão, como `admin@admin.com`, realizar login e verificar que o agente descobriu a porta correta sem depender de um valor fixo.
+* **De descritiva a operacional:** É o que acontece com a documentação quando isso funciona após a limpeza completa do ambiente.
+* **Critério:** Utilidade executável, não completude textual.
+
+### 7. Fechamento da alteração com pull request
+* **Fluxo correto:** Depois de validar, registrar a mudança em commit, publicar o branch e abrir uma pull request para merge em `main`.
+* **Também para documentação:** O processo se aplica a ajustes de documentação operacional, não apenas a features de produto.
+* **Ganhos:** Preserva rastreabilidade, mantém revisão consistente e evita o hábito de empurrar alterações diretamente para o branch principal.
+* **Sem CI/CD:** Mesmo sem pipeline, o PR continua sendo a unidade adequada de integração.
+
+### 8. Limpeza de branches locais e remotos
+* **Após o merge:** O branch remoto pode ser removido e o repositório local deve ser sincronizado com `main`.
+* **Branches `gone`:** Ferramentas ou plugins que usam essa marcação ajudam a identificar referências remotas já excluídas e a apagar cópias locais obsoletas.
+* **Ganho:** Evita acúmulo de branches mesclados, reduz confusão em worktrees e mantém o ambiente pronto para a próxima feature.
+* **Parte do processo:** Higiene de repositório também faz parte do pós-implementação.
