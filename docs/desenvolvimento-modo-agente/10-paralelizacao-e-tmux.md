@@ -16,6 +16,8 @@
 
 - [Aula 7: Resultado da execução](#aula-7-resultado-da-execução)
 
+- [Aula 8: Considerações finais](#aula-8-considerações-finais)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -359,3 +361,51 @@ Esta aula ensina a ler o **resultado consolidado da wave**: ciclos por feature, 
 * **O erro não some:** A execução paralela não elimina erro de IA, apenas muda o ponto onde o trabalho humano se concentra.
 * **Novo foco:** Em vez de microgerenciar cada implementação, o fluxo favorece revisar resultados, identificar onde a IA falhou e ajustar o processo iterativamente.
 * **Base da estratégia:** Continua sendo um harness forte, porque consistência operacional só aparece quando validação, automação e observabilidade sustentam o paralelismo.
+
+## Aula 8: Considerações finais
+
+O fechamento reforça que **Harness Engineering não se resume à skill**: o valor duradouro está no **sistema que cerca a automação**, com regras, artefatos, scripts e validações. O harness precisa **evoluir junto com os modelos**, equilibrando **controle e autonomia** sem excesso de detalhe. A confiança no processo vem da **maturidade**, construída por ciclos repetidos e revisão contínua, tanto em projetos **greenfield** quanto em codebases existentes.
+
+---
+
+### 1. Harness Engineering além da skill
+* **Skill é só uma parte:** Ela é um mecanismo operacional dentro de um ambiente maior.
+* **O que compõe o ambiente:** Regras, artefatos, scripts, validações e convenções que mantêm a execução dentro de um comportamento esperado.
+* **Por que focar no ambiente:** Ferramentas específicas podem ser substituídas com o tempo, enquanto a necessidade de estruturar o trabalho do agente continua existindo.
+* **Valor duradouro:** Está no sistema que cerca a automação, não no nome da ferramenta atual.
+
+### 2. O harness como conjunto de artefatos e restrições
+* **Elementos em conjunto:** O harness ganha consistência quando `AGENTS.md`, scripts, avaliação e PRD trabalham juntos.
+* **Não é documentação acessória:** Contrato, especificação, plano e PRD delimitam escopo, reduzem ambiguidade e orientam a tomada de decisão do agente.
+* **Coerência entre artefatos:** Quanto maior, menor a chance de desvio durante a implementação.
+* **Moldura operacional:** O harness transforma intenção de produto em execução controlável.
+
+### 3. Determinismo e gates como mecanismos de contenção
+* **Função:** Scripts determinísticos e gates bloqueiam saídas claramente inadequadas antes que se propaguem pelo fluxo.
+* **Limites verificáveis:** Não substituem a capacidade do modelo, mas impedem erros grosseiros e forçam correções quando o resultado foge do padrão esperado.
+* **Importância em pipelines com agentes:** A velocidade de execução aumenta o custo de deixar desvios passarem.
+* **Papel do harness:** Atua como uma camada de contenção e realinhamento.
+
+### 4. Evolução conjunta entre modelo e harness
+* **Nada é estático:** O harness muda porque os modelos também mudam.
+* **Risco da rigidez:** Quando um modelo melhora, instruções excessivamente rígidas podem deixar de ajudar e passar a limitar decisões que o agente já tomaria com qualidade.
+* **Consequência prática:** Skills, planos e regras precisam ser recalibrados periodicamente para equilibrar controle e autonomia.
+* **Harness maduro:** Não é o mais detalhista possível, e sim o que impõe estrutura suficiente sem sufocar a capacidade do modelo.
+
+### 5. Maturidade do projeto com IA
+* **O que é:** O estágio em que regras, convenções e expectativas já estão claras o bastante para reduzir desvios recorrentes.
+* **Como aparece:** O `AGENTS.md` fica mais sólido, o processo se estabiliza e os resultados da IA se tornam mais previsíveis.
+* **De onde vem a confiança:** Não do otimismo, mas da repetição de ciclos em que o sistema produz saídas aceitáveis com menos correções.
+* **Objetivo:** Transformar experimentação em processo confiável.
+
+### 6. Greenfield versus codebase existente
+* **Greenfield:** O caos inicial é maior, porque o harness e os padrões do sistema ainda precisam ser construídos quase do zero.
+* **Codebase existente:** Mesmo sem um harness maduro, o código costuma carregar convenções, estruturas e decisões anteriores que servem como base para padronização.
+* **Mudança do problema:** Em vez de inventar tudo, o trabalho passa a ser ler o sistema, identificar padrões úteis e incorporá-los ao harness.
+* **Conclusão:** Começar com software já existente pode parecer mais complexo, mas frequentemente oferece mais apoio estrutural para orientar agentes.
+
+### 7. Evolução contínua do processo
+* **Revisão, não configuração definitiva:** É disso que depende a estabilidade do desenvolvimento com agentes.
+* **O que o harness deve refletir:** Novas capacidades dos modelos, novos padrões da codebase e novos critérios de qualidade.
+* **Ganho do processo incremental:** Reduz erro, aumenta previsibilidade e melhora a relação entre autonomia do agente e governança técnica.
+* **Objetivo final:** Um ambiente em que a IA opere com liberdade suficiente para produzir bem, mas dentro de limites que preservem consistência.
