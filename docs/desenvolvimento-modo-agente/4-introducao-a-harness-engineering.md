@@ -10,6 +10,8 @@
 
 - [Aula 4: User Harness](#aula-4-user-harness)
 
+- [Aula 5: Harness vs Context vs Prompt Engineering](#aula-5-harness-vs-context-vs-prompt-engineering)
+
 
 ## Aula 1: Introdução e o que esperar
 
@@ -186,3 +188,51 @@ Apresenta o **user harness**, a camada que o próprio usuário constrói sobre o
 * **O que observar:** Regressões, desvios de comportamento e mudanças de iniciativa indesejadas.
 * **Quando redobrar o cuidado:** Quando o agente começa a executar ações antes da confirmação esperada ou passa a responder de forma mais ousada.
 * **Critério de migração:** Estabilidade operacional, não apenas novidade tecnológica.
+
+## Aula 5: Harness vs Context vs Prompt Engineering
+
+Separa três disciplinas que costumam ser confundidas: **Prompt Engineering** cuida da **instrução**, **Context Engineering** cuida do que o agente **pode ver** e **Harness Engineering** cuida das **condições operacionais** em que ele trabalha. O harness não substitui as outras camadas; ele as **envolve e coordena**. Essa camada se torna indispensável quando o agente precisa programar de forma **autônoma por horas**.
+
+---
+
+### 1. Harness Engineering
+* **Definição:** Disciplina de projetar e operar o ambiente em que o agente trabalha.
+* **Foco:** Como construir o harness de forma sistemática para reduzir erros recorrentes e sustentar a execução autônoma.
+* **Lógica iterativa:** Quando o agente falha de um jeito previsível, o ambiente é ajustado para impedir que a mesma falha volte a ocorrer.
+* **Efeito:** Transforma improviso em engenharia.
+
+### 2. Prompt Engineering
+* **Definição:** Trata da forma de comunicação com o agente.
+* **O que organiza:** Como a instrução é formulada, quais técnicas de prompting são usadas e como a pergunta influencia a qualidade da resposta.
+* **Técnicas:** Chain-of-thought e few-shot entram nessa camada porque alteram a estrutura da interação, não o ambiente de execução.
+* **Objetivo:** Melhorar a troca de informação entre humano, agente e os demais componentes com os quais ele interage.
+
+### 3. Context Engineering
+* **Definição:** Define o que o agente pode ver para executar a tarefa.
+* **O que inclui:** Dados, documentos, histórico e o controle da janela de contexto, ou seja, o que entra, o que sai e quanto da tarefa cabe naquele espaço.
+* **Em sessões de codificação:** Afeta diretamente o tamanho adequado da tarefa e a quantidade de informação fornecida.
+* **Critério:** Não é "dar o máximo possível", mas fornecer o **mínimo necessário** para que o agente trabalhe bem.
+
+### 4. Relação entre prompt, contexto e harness
+* **Harness engloba:** O que será pedido ao agente, o contexto que será disponibilizado e o ambiente em que ele vai operar.
+* **Envolve, não substitui:** O harness coordena as outras camadas, e essa distinção evita tratar termos diferentes como sinônimos.
+
+A diferença entre as três camadas é de escopo:
+
+| Camada | Do que cuida |
+| --- | --- |
+| **Prompt** | Da instrução |
+| **Contexto** | Da visibilidade |
+| **Harness** | Das condições operacionais que tornam a execução confiável por longos períodos |
+
+### 5. Autonomia prolongada exige ambiente
+* **Prompt e contexto não bastam:** Isoladamente, deixam de ser suficientes quando o agente precisa programar de forma autônoma por horas.
+* **O que o ambiente precisa ter:** Ferramentas, validações, arquitetura bem definida, restrições e guidance operacional.
+* **Disciplina de design:** A estrutura do harness genérico passa a ser usada para sustentar autonomia contínua.
+* **Resultado esperado:** Não apenas uma boa resposta pontual, mas um fluxo de trabalho estável.
+
+### 6. Harness Engineering como processo de design
+* **O que se decide:** Quais ferramentas o agente pode usar, quais validações bloqueiam saídas ruins, quais consultas contextuais são permitidas e como o agente será guiado passo a passo.
+* **Sistema de suporte:** Essas decisões sustentam o comportamento do modelo, em vez de depender apenas da capacidade bruta dele.
+* **Ganhos de um bom desenho:** Melhora a previsibilidade, reduz retrabalho e torna o agente mais útil em cenários reais de desenvolvimento.
+* **Onde está a engenharia:** Na composição deliberada do ambiente.
