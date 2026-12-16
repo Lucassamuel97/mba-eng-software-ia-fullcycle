@@ -16,6 +16,8 @@
 
 - [Aula 7: Claude Desktop e Testes E2E com preview](#aula-7-claude-desktop-e-testes-e2e-com-preview)
 
+- [Aula 8: Codex App - Avaliando critérios](#aula-8-codex-app---avaliando-critérios)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -430,3 +432,55 @@ O trabalho com agentes sai da IDE única e passa para **consoles de orquestraç�
 * **Inspeção sob demanda:** Com o fluxo bem configurado, o preview é usado quando há dúvida, bug ou necessidade de auditoria do comportamento.
 * **Foco operacional:** Definir bem o que deve ser testado e interpretar corretamente os resultados produzidos.
 * **O principal:** A interface visual ajuda, mas o que mais conta é a qualidade do guidance e da especificação.
+
+## Aula 8: Codex App - Avaliando critérios
+
+O mesmo pedido de **verificar critérios de aceitação** é feito agora no **Codex App**, que se comporta de forma diferente do Claude Desktop. Sem guidance específico, o agente amplia o escopo, **gasta mais tokens** e valida por análise de código, sem abrir o navegador. A aula reforça que **harness e guidance** contêm a variação entre ferramentas e modelos, e que é preciso separar **limitação da plataforma** de **instrução incompleta**.
+
+---
+
+### 1. Codex App como ambiente alternativo de execução agentiva
+* **Ambiente semelhante:** Assim como o Claude Desktop e outras plataformas assistidas, opera sobre um projeto, uma branch e um conjunto de instruções.
+* **Diferença relevante:** Não está apenas na interface, mas no comportamento emergente do agente ao interpretar o pedido.
+* **Capacidade equivalente, conduta diferente:** Duas ferramentas parecidas podem divergir na forma de explorar o código, validar critérios e consumir recursos.
+
+### 2. Avaliação de critérios sem guidance específico
+* **Pedido genérico:** Com apenas "verifique se os critérios de aceitação das features 01 e 02 estão sendo atendidos", o agente precisa inferir sozinho o método de validação.
+* **Escopo aberto:** Mesmo com PRD, docs e critérios definidos, a ausência de guidance operacional abre espaço para interpretações diferentes.
+* **Expansão da tarefa:** Em vez de apenas navegar e validar comportamento, o agente pode auditar código, cruzar testes com especificação e investigar além do solicitado.
+
+### 3. Proatividade do agente versus custo de tokens
+* **Nem sempre desejável:** A proatividade pode atrapalhar em fluxos agentivos.
+* **Custo maior:** Inspecionar rotas, módulos de autenticação e consistência entre testes e PRD sem pedido amplia o custo computacional e consome tokens em tarefas de baixo valor para o objetivo imediato.
+* **O problema real:** Não é o agente encontrar mais coisas, e sim fazer trabalho extra quando o operador precisava de uma verificação mais restrita e previsível.
+
+### 4. Variação entre modelos e ferramentas
+* **Vieses distintos:** Agentes diferentes, ou o mesmo agente sobre modelos diferentes, tendem a enviesar a execução de maneiras próprias.
+* **Exemplo:** Um ambiente pode privilegiar a validação por navegação e outro aprofundar a análise estrutural do código, mesmo com prompts muito parecidos.
+* **Contenção:** Harness e guidance não são acessórios; reduzem a variação comportamental entre ferramentas e versões de modelo.
+
+### 5. Harness como controle evolutivo do comportamento
+* **Evolui com o modelo:** Como camada de automação e controle, o harness precisa acompanhar o modelo usado pelo agente.
+* **Por quê:** Mudanças de modelo alteram heurísticas implícitas de execução, profundidade de análise e escolha de ferramentas.
+* **Sem ajuste contínuo:** O mesmo prompt deixa de produzir resultados comparáveis ao longo do tempo.
+
+### 6. Limite da validação sem navegador
+* **Como foi feita:** A resposta do agente deixa claro que a verificação ocorreu via Shell, com análise estática de código, testes automatizados e build estático, mas sem Playwright.
+* **O que foi validado:** A implementação e a consistência estrutural.
+* **O que faltou:** Uma confirmação comportamental no navegador.
+* **Impacto na confiança:** Para critérios que dependem de fluxo real de interface, redirect e navegação, essa diferença de método afeta diretamente o grau de confiança do resultado.
+
+### 7. Critérios parcialmente atendidos por ausência da rota `/app`
+* **Critério em questão:** Na feature de autenticação, "lands on app" depende da existência funcional da rota `/app`.
+* **Destino inexistente:** Se há redirect após login ou registro, mas o destino ainda não foi implementado, o critério não pode ser marcado como totalmente atendido.
+* **Avaliação correta:** Parcial, porque o fluxo aponta para um estado esperado cuja superfície final ainda não existe.
+
+### 8. Diferença entre capacidade da ferramenta e instrução dada
+* **Ausência não é incapacidade:** O Playwright não ter sido usado na execução não significa que a ferramenta não consiga usá-lo.
+* **Instrução explícita:** Com um guidance como "valide os critérios com Playwright", o agente pode mudar a estratégia e incluir navegação automatizada.
+* **Lição prática:** Separar a limitação real da plataforma da limitação induzida por instrução ambígua ou incompleta.
+
+### 9. Observabilidade do processo no Codex App
+* **O que o painel expõe:** Diffs, arquivos staged, terminal, árvore de arquivos, skills carregadas e sumário da execução.
+* **Auditoria do caminho:** Permite examinar não apenas o resultado final, mas também o percurso escolhido pelo agente.
+* **Em fluxos de SDD:** Ajuda a revisar se o agente executou exatamente o tipo de validação solicitado ou se desviou para uma investigação mais ampla.
