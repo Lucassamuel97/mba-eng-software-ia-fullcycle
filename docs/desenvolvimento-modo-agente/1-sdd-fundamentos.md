@@ -14,6 +14,8 @@
 
 - [Aula 6: Entendimento da estrutura da Skill de PRD](#aula-6-entendimento-da-estrutura-da-skill-de-prd)
 
+- [Aula 7: Entendendo Skill mais de perto](#aula-7-entendendo-skill-mais-de-perto)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -337,3 +339,60 @@ Esta aula percorre a estrutura do **PRD Writer**, a skill que transforma uma int
 * **Principal ponto sensível:** Não basta descrever funcionalidades isoladas; é preciso capturar como elas se conectam dentro do sistema.
 * **O que influencia:** A qualidade da entrevista, das inferências e da validação.
 * **Objetivo:** Um PRD que não quebre quando múltiplas features precisarem coexistir.
+
+## Aula 7: Entendendo Skill mais de perto
+
+Esta aula abre o `PRD Writer` por dentro e mostra como as instruções da skill se traduzem em um PRD. Passa pelos **inputs**, pela **clarificação obrigatória** e pela **inferência controlada**, até chegar à organização do documento em **features com ID**, histórias de usuário e funcionalidades. O conceito mais importante é **`Consumes and Provides`**, que conecta as features entre si e viabiliza o desenvolvimento paralelo.
+
+---
+
+### 1. Skill de PRD Writer
+* **Processo reutilizável:** Encapsula a geração de um PRD independentemente da ferramenta usada, como uma pasta `.claude` ou um ambiente com Codex.
+* **Artefato portátil:** O que importa não é onde a skill está armazenada, mas o comportamento definido em um arquivo `.md`.
+* **Manutenção:** Separar depois o template de output do corpo da skill isola a instrução de processo do formato de saída.
+
+### 2. Inputs necessários para gerar o PRD
+* **Conjunto mínimo:** Nome do projeto, pasta de output, caminho do PRD e descrição combinada com contexto.
+* **Função:** Delimitar o escopo e evitar um documento genérico ou desalinhado com o repositório.
+* **Sem esse contexto:** O agente tende a preencher lacunas de forma arbitrária.
+
+### 3. Entendimento inicial e exploração de contexto
+* **Antes de escrever:** A skill confirma o que será feito e verifica se interpretou corretamente a solicitação.
+* **Exploração:** Percorre pastas, lê documentos e identifica se o projeto já existe ou é um esforço novo.
+* **Ganho:** Reduz ambiguidade antes da construção do artefato.
+
+### 4. Clarificação obrigatória como entrevista guiada
+* **Entrevista estruturada:** É conduzida pelo próprio prompt da skill.
+* **Profundidade configurável:** Prompts mais exigentes prolongam a iteração; prompts mais objetivos reduzem o ciclo de perguntas.
+* **Apoio:** A skill `Grilled Me` ajuda a formular melhor esse processo de extração de contexto.
+
+### 5. Construção com respostas explícitas e inferência controlada
+* **Duas fontes:** Respostas já fornecidas pelo usuário e inferências feitas a partir dos detalhes disponíveis.
+* **Regra simples:** Usar primeiro o que foi respondido explicitamente e inferir **apenas o que faltar**.
+* **Equilíbrio:** Preserva a fidelidade ao contexto real sem bloquear a geração quando ainda há lacunas.
+
+### 6. Features como unidade de organização
+* **ID por feature:** Cada item relevante vira uma feature identificada como `F01`, `F02` e assim por diante.
+* **Rastreabilidade:** Liga o documento ao desenvolvimento posterior, especialmente em fases ou em paralelo.
+* **Unidades manipuláveis:** O PRD deixa de ser texto solto.
+
+### 7. Seções do PRD e papel da audiência
+* **Seções citadas:** Sumário executivo, problema e oportunidade, audiência, objetivos e métricas.
+* **Impacto da audiência:** Explicita quem usa o produto, quais são suas necessidades e que experiência espera, o que melhora as histórias de usuário.
+* **Sem esse recorte:** As histórias tendem a descrever funcionalidades sem vínculo claro com o uso real.
+
+### 8. Histórias de usuário derivadas de features
+* **Origem:** Surgem a partir das possibilidades de cada feature.
+* **Exemplos:** Registrar e-mail e senha, resetar password por e-mail ou enviar vídeo por uma drop zone.
+* **O que descrevem:** A intenção do usuário e o resultado esperado.
+* **Papel do PRD:** Não apenas lista desejos; transforma essas intenções nas features necessárias para viabilizá-las.
+
+### 9. Funcionalidades e experiência esperada
+* **O que detalham:** O que cada feature faz e qual experiência o usuário deve ter ao interagir com ela.
+* **Por que importa:** Impede que a feature fique reduzida a um nome genérico, sem comportamento observável.
+* **Efeito adiante:** Uma funcionalidade bem descrita orienta melhor a especificação técnica e a implementação.
+
+### 10. Relação `Consumes and Provides` entre features
+* **O que expressa:** Dependências — uma feature **fornece** informação e outra a **consome**.
+* **Rede conectada:** `F01`, `F02` e as demais deixam de ser itens isolados, o que é essencial para o desenvolvimento paralelo sem perda de coerência.
+* **Ponto difícil do SDD:** Exige modelar explicitamente como as partes do produto se alimentam mutuamente.
