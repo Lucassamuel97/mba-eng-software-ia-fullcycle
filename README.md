@@ -37,6 +37,7 @@ Este repositório reúne os materiais, resumos e exemplos de código do MBA em E
 
 - [Módulo 1 — SDD - Fundamentos](docs/desenvolvimento-modo-agente/1-sdd-fundamentos.md)
 - [Módulo 2 — SDD em um projeto prático](docs/desenvolvimento-modo-agente/2-sdd-em-um-projeto-pratico.md)
+- [Módulo 3 — Desenvolvimento paralelo com SDD](docs/desenvolvimento-modo-agente/3-desenvolvimento-paralelo-com-sdd.md)
 
 ## Referências
 
