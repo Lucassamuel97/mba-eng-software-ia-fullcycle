@@ -35,6 +35,7 @@
 
 - **Desenvolvimento em modo agente**
   - [Módulo 1 — SDD - Fundamentos](docs/desenvolvimento-modo-agente/1-sdd-fundamentos.md)
+  - [Módulo 2 — SDD em um projeto prático](docs/desenvolvimento-modo-agente/2-sdd-em-um-projeto-pratico.md)
 
 - **Referências**
   - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)
