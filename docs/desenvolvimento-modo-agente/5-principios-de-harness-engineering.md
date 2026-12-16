@@ -18,6 +18,8 @@
 
 - [Aula 8: Verificação funcional](#aula-8-verificação-funcional)
 
+- [Aula 9: Observabilidade](#aula-9-observabilidade)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -398,3 +400,45 @@ Trata da validação do **comportamento real da aplicação no browser**, porque
 * **Visão do todo:** Testes de engenharia não devem olhar apenas para uma feature isolada ou um pedaço pequeno do sistema.
 * **Clareza necessária:** O que precisa ser testado e como isso será validado de forma consistente.
 * **Papel do harness:** Organizar um mapa de ações que garanta cobertura dos pontos essenciais do sistema, em vez de deixar a IA sair navegando sem direção.
+
+## Aula 9: Observabilidade
+
+Coloca **logs, métricas e traces** como **insumo de avaliação** do agente já durante o desenvolvimento, e não apenas em produção. É assim que **requisitos não funcionais**, como latência e comportamento sob carga, se tornam verificáveis. A ferramenta é secundária: o essencial é que o agente consiga **acessar e consultar** esses dados durante a execução do harness.
+
+---
+
+### 1. Observabilidade como entrada do harness
+* **Definição:** Reúne sinais operacionais como logs, métricas e traces para tornar o comportamento do sistema inspecionável.
+* **Além da produção:** Em sistemas com agentes, passa a ser insumo de avaliação durante o desenvolvimento.
+* **Papel do harness:** Expor esses dados ao agente para que ele verifique se a aplicação realmente funciona sob os critérios exigidos.
+* **Sem visibilidade:** A validação fica restrita ao comportamento funcional aparente.
+
+### 2. Requisitos não funcionais precisam ser verificáveis
+* **Parte do ciclo de verificação:** Requisitos não funcionais também precisam ser avaliados pelo agente.
+* **O que testes locais não mostram:** Latência, comportamento sob carga e conformidade com limites operacionais não podem ser inferidos apenas pelo sucesso deles.
+* **Evidências observáveis:** O ambiente deve produzi-las para que o agente possa confirmar ou reprovar o resultado.
+* **Efeito:** A qualidade operacional vira dado consumível, e não julgamento tardio.
+
+### 3. Teste de carga como fonte de evidência
+* **Desperdício:** Em uma aplicação crítica, rodar um teste de carga sem tornar os resultados acessíveis ao agente joga fora informação valiosa.
+* **Fluxo correto:** Executar o teste, registrar os sinais gerados e permitir que o agente consulte logs e métricas para verificar se o sistema permaneceu dentro dos parâmetros esperados.
+* **O que permite detectar:** Casos em que a aplicação funciona em ambiente local, mas degrada sob concorrência elevada.
+* **Questão real:** Não é o código "rodar", e sim sustentar o comportamento exigido.
+
+### 4. Tracing distribuído e OpenTelemetry
+* **Inspeção de traces:** Com OpenTelemetry, o agente pode verificar o percurso de uma transação por diferentes partes da aplicação.
+* **Spans no código:** Mostram onde a operação passou e ajudam a confirmar se a instrumentação esperada está presente.
+* **Utilidade:** Diagnosticar gargalos e validar se o comportamento observado corresponde ao desenho operacional pretendido.
+* **Evidência rastreável:** O fluxo antes tratado apenas como execução também passa a servir de prova.
+
+### 5. Stack de observabilidade acessível ao agente
+* **Requisito principal:** O agente precisa acessar os dados de observabilidade; a escolha da ferramenta é secundária.
+* **Formas de fazer:** Uma Elastic Stack disponível no ambiente, com componentes subidos em Docker, ou integrações diretas com OpenTelemetry.
+* **O que importa:** Métricas, logs e traces coletados e consultáveis durante a execução do harness.
+* **Risco:** Observabilidade desconectada do processo automatizado não ajuda o agente a decidir.
+
+### 6. Observabilidade como parte do processo de desenvolvimento
+* **Restrições clássicas permanecem:** Desenvolver com agentes não as elimina; apenas aumenta a necessidade de torná-las explícitas no ambiente.
+* **Exemplo:** Um sistema pode funcionar na máquina do desenvolvedor e falhar quando 100 mil usuários acessam simultaneamente.
+* **Embutida no harness customizado:** Permite avaliar o agente também pela capacidade de atender requisitos de qualidade em condições realistas.
+* **Ignorar isso:** Produz uma automação funcionalmente correta, mas **operacionalmente ingênua**.
