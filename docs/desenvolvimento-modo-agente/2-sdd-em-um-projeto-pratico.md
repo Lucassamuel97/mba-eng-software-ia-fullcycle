@@ -18,6 +18,8 @@
 
 - [Aula 8: Codex App - Avaliando critérios](#aula-8-codex-app---avaliando-critérios)
 
+- [Aula 9: Agentes com Cursor](#aula-9-agentes-com-cursor)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -484,3 +486,57 @@ O mesmo pedido de **verificar critérios de aceitação** é feito agora no **Co
 * **O que o painel expõe:** Diffs, arquivos staged, terminal, árvore de arquivos, skills carregadas e sumário da execução.
 * **Auditoria do caminho:** Permite examinar não apenas o resultado final, mas também o percurso escolhido pelo agente.
 * **Em fluxos de SDD:** Ajuda a revisar se o agente executou exatamente o tipo de validação solicitado ou se desviou para uma investigação mais ampla.
+
+## Aula 9: Agentes com Cursor
+
+O **Cursor** reúne IDE e superfície agentiva no mesmo workspace, e o resultado depende também do **modelo ativo**. A aula mostra que referências explícitas ao PRD e às features melhoram o pedido, mas **pedir testes E2E não garante** o uso da ferramenta esperada. Leitura ampla do repositório, instalações improvisadas e mudanças não solicitadas reforçam o **harness** como requisito de confiabilidade.
+
+---
+
+### 1. Cursor como ambiente agentivo dentro da IDE
+* **Duas camadas:** Uma IDE tradicional e uma superfície agentiva capaz de ler contexto, executar tarefas e operar sobre o projeto.
+* **Diferença relevante:** Em comparação com Claude Desktop e Codex App, a orquestração acontece dentro do workspace da própria ferramenta.
+* **Fluxo único:** Aproxima edição, contexto de branch, seleção de modelo e execução automatizada.
+* **Efeito prático:** Reduz a troca de contexto, mas aumenta a necessidade de controlar explicitamente como o agente deve agir.
+
+### 2. Seleção automática e manual de modelos
+* **Modo Auto:** A ferramenta tenta balancear custo, velocidade e qualidade, escolhendo o modelo que considera mais adequado para a tarefa.
+* **Seleção manual:** O operador força um perfil específico, como um modelo premium ou mais capaz.
+* **Por que importa:** Velocidade, profundidade de leitura do repositório e tipo de decisão tomada dependem diretamente do modelo.
+* **Não é configuração única:** Em fluxos agentivos, o resultado de "usar Cursor" também é função do modelo ativo.
+
+### 3. Prompt com referências explícitas ao contexto do projeto
+* **Tarefa ancorada:** Referenciar `@PRD`, `@01` e `@02` liga o pedido à especificação e às features já existentes.
+* **Vínculo com critérios:** Em vez de solicitar apenas "faça testes", o comando aponta os critérios de aceitação que devem ser validados.
+* **"Testes end-to-end":** Incluir a expressão reduz ambiguidade e força uma interpretação mais operacional do pedido.
+* **Objetividade:** Quanto mais objetivo o prompt, menor a chance de uma validação superficial ou apenas declarativa.
+
+### 4. Validação real depende do mecanismo de teste usado
+* **Pedir E2E não basta:** Considerada a distinção entre validação interna e Playwright, o pedido não garante, por si só, que o agente usará o mecanismo esperado.
+* **Sem guidance para Playwright CLI:** O Cursor pode instalar o Playwright padrão com Chromium e montar seu próprio caminho de execução no ambiente local.
+* **Resultado:** Um teste funcional em algum grau, mas não necessariamente alinhado ao harness desejado.
+* **O problema:** Não é só "testar", e sim testar com a ferramenta, o fluxo e os artefatos de observabilidade corretos.
+
+### 5. Leitura ampla do repositório e efeitos colaterais no ambiente
+* **Antes de agir:** O agente percorre arquivos do projeto para inferir estrutura, dependências e pontos de integração.
+* **Dois lados:** Melhora a capacidade de decisão, mas aumenta o custo de execução e pode levar a mudanças não solicitadas, como alterações em `globalsetup.ts`.
+* **Sem limites claros:** O agente passa de executor para reconfigurador do projeto.
+* **Sinal de alerta:** A autonomia precisa de fronteiras operacionais.
+
+### 6. Velocidade de execução e modelos proprietários
+* **TPS elevado:** Uma taxa alta de processamento sugere que a ferramenta pode estar usando modelos próprios ou uma rota de inferência diferente dos modelos mais lentos e deliberativos.
+* **Fluidez não é aderência:** Respostas rápidas dão sensação de fluidez, mas não garantem melhor aderência ao processo definido.
+* **Risco na validação:** Velocidade sem controle pode apenas acelerar decisões erradas ou instalações desnecessárias.
+* **Critério relevante:** A confiabilidade do fluxo, não apenas o throughput.
+
+### 7. Múltiplas sessões e orquestração de agentes
+* **Mais capacidade, mais concorrência:** Várias sessões do Cursor em paralelo ampliam a capacidade operacional, mas disputam arquivos, dependências e estado do workspace.
+* **Orquestração × desenvolvimento:** Mesmo quando as duas ferramentas coexistem na mesma interface, ainda existe um problema de coordenação entre agentes.
+* **Sem convenções claras:** Duas sessões podem competir por setup, testes ou mudanças estruturais.
+* **Exigência:** O paralelismo agentivo pede disciplina de contexto, isolamento e regras de execução.
+
+### 8. Harness como camada de controle
+* **O que padroniza:** Ambiente, comandos, dependências e critérios de validação, para que agentes diferentes produzam resultados comparáveis.
+* **Peça que falta:** Evita instalações improvisadas, mudanças colaterais e escolhas implícitas de ferramenta.
+* **Menos variabilidade:** Cada plataforma e cada modelo têm peculiaridades; o harness transforma expectativas em execução reproduzível.
+* **De conveniência a requisito:** Quando o agente recebe liberdade demais, o harness passa a ser condição de confiabilidade.
