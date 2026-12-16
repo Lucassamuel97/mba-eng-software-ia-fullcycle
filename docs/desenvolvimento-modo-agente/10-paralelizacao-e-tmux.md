@@ -12,6 +12,8 @@
 
 - [Aula 5: Tmux combinado com a skill](#aula-5-tmux-combinado-com-a-skill)
 
+- [Aula 6: Trabalhando com multi-sessão na prática](#aula-6-trabalhando-com-multi-sessão-na-prática)
+
 
 ## Aula 1: Skill para paralelização independente
 
@@ -229,3 +231,73 @@ Esta aula mostra como a skill organiza a sessão do tmux: a **janela zero** é o
 * **Organização visual:** Estrutura as execuções, indo além de apenas abrir vários terminais.
 * **Suporte operacional:** Mantém o ambiente interativo e persistente de cada time.
 * **Efeito da combinação:** Torna viável acompanhar implementações paralelas sem perder o controle do estado de cada feature.
+
+## Aula 6: Trabalhando com multi-sessão na prática
+
+Na prática, a **wave 3** é disparada como uma unidade, com F04, F07 e F12 iniciadas juntas em **worktrees** e janelas próprias. Antes do disparo, há a preparação da **branch** e um **preflight**; durante a execução, o **dashboard** e a sessão tmux concentram a observação. A aula destaca o **"paralelo do paralelo"**, com agentes dentro de cada feature, e reforça que a confiabilidade vem do **harness** e do seu **ajuste contínuo**.
+
+---
+
+### 1. Execução de uma wave como unidade operacional
+* **Wave como disparo único:** Na execução prática, a wave é a unidade que inicia várias features de uma vez.
+* **Skill `implement with teammates`:** Opera em nível de wave e delega cada feature para um fluxo isolado, em vez de exigir coordenação manual feature por feature.
+* **Ganho:** Reduz o trabalho operacional do agente principal e concentra a atenção no lote que realmente pode ser executado naquele momento.
+* **Exemplo:** O fluxo fica mais previsível para waves como a 3, com F04, F07 e F12 iniciadas juntas.
+
+### 2. Princípios operacionais da skill
+* **Um time por feature:** Cada trilha de execução recebe seu próprio contexto operacional, sem compartilhar o mesmo terminal ou o mesmo estado de trabalho.
+* **Reuso do que já existe:** Evita duplicar a lógica encapsulada no `implement and evaluate`, que continua sendo o motor de implementação e avaliação.
+* **Coordenação independente:** Elimina a necessidade de um orquestrador acompanhando manualmente todos os ciclos internos de cada execução.
+
+### 3. Parâmetros de seleção da wave
+* **O que a seleção define:** Exatamente quais features entram no lote, com refinamento por filtros como `only` e `except`.
+* **Controle de escopo:** Muda-se apenas a entrada operacional, sem alterar o mecanismo de execução.
+* **Na prática:** Em vez de disparar tudo indiscriminadamente, escolhe-se a wave correta no PRD e executa-se o fluxo sobre ela.
+* **Por que importa:** O paralelismo útil depende mais de recorte correto do que de volume de tarefas.
+
+### 4. Preparação da branch antes do disparo
+* **Branch específica:** Criar uma branch como `wave-3` evita usar a `main` como base de operação interativa durante o disparo.
+* **Ganho:** Organiza o contexto da execução e reduz o risco de misturar o acompanhamento da wave com trabalho direto na branch principal.
+* **Onde está o valor:** Não na branch em si, mas no isolamento mental e operacional do lote em andamento.
+* **Wave explícita no Git:** O acompanhamento fica mais claro.
+
+### 5. Preflight e descoberta de contexto
+* **Verificações prévias:** Antes das execuções paralelas, o fluxo localiza o PRD, valida dependências já concluídas e checa a integração com GitHub.
+* **Por que existe:** Impede que a wave seja disparada sobre um ambiente inconsistente, sem repositório válido ou sem base correta de dependências.
+* **`Run ID`:** Identifica a execução atual e serve como nome da sessão isolada.
+* **Ligação:** Esse identificador conecta o disparo lógico ao ambiente observável no tmux.
+
+### 6. Criação de worktrees e despacho em batch
+* **Isolamento em lote:** Cada feature da wave recebe sua própria worktree e é despachada em batch para uma window dedicada.
+* **O que se preserva:** A separação de arquivos, branch e processo.
+* **Com `max-parallel=3`:** As três features da wave podem iniciar ao mesmo tempo, cada uma em seu espaço isolado.
+* **Resultado:** O paralelismo se torna observável e administrável, não apenas várias execuções soltas.
+
+### 7. Dashboard e sessão tmux como centro de observação
+* **Ponto central:** O `dashboard.sh` e a sessão tmux concentram a observação da wave em execução.
+* **Como entrar:** Com `tmux attach -t <sessão>`, navega-se por um ambiente já estruturado, com dashboard e trilhas por feature, sem abrir várias janelas manuais na máquina.
+* **Dashboard e windows:** O dashboard mostra quais features estão ativas e em que estado se encontram; as windows permitem inspecionar cada fluxo individualmente.
+* **Ganho:** Concentra o monitoramento e reduz a fragmentação operacional.
+
+### 8. Navegação entre features e inspeção do trabalho do agente
+* **Trilhas separadas:** É possível alternar rapidamente entre F04, F07 e F12 para inspecionar progresso e comportamento.
+* **Ganho prático:** Verificar análise, implementação e avaliação sem perder o contexto das outras execuções.
+* **Sessão própria do Claude:** Quando a feature usa uma, a separação fica ainda mais forte, porque o agente principal e seus subagentes também podem ser observados.
+* **Auditável em tempo real:** O paralelismo deixa de ser uma caixa-preta.
+
+### 9. Paralelo do paralelo: agentes e subagentes
+* **Múltiplos níveis:** Além de várias features em paralelo, cada feature pode conter uma sessão própria do Claude com agente principal, agente de implementação e agente de avaliação.
+* **"Paralelo do paralelo":** A wave distribui features, e cada feature distribui subtarefas internas entre agentes.
+* **Resultado:** Uma hierarquia de execução que amplia throughput sem exigir supervisão manual contínua.
+
+### 10. Harness como camada de confiabilidade
+* **Ferramentas mais sofisticadas não bastam:** Codex, Claude e Gemini tendem a incorporar workflows cada vez mais avançados, mas isso não elimina a necessidade de harness.
+* **O que não é garantido:** Especificação gerada automaticamente, execução e validação padrão não asseguram que o resultado corresponda ao critério real do projeto.
+* **Como o harness atua:** Reforça o comportamento esperado por meio de regras, documentação e validações explícitas, inclusive em arquivos como `CLAUDE.md`.
+* **Sem essa camada:** O workflow pode ser automatizado, mas continua desalinhado com o que precisa ser entregue.
+
+### 11. Ajuste contínuo do processo
+* **Revisão dos ciclos:** A confiabilidade do fluxo depende de revisar continuamente os resultados.
+* **Onde ajustar:** Quando uma execução falha, valida mal ou interpreta incorretamente a especificação, a correção deve acontecer nas instruções, na documentação e no próprio harness, não apenas na tentativa seguinte.
+* **Mudança de mentalidade:** Em vez de agir como "babá de IA" em cada feature, melhora-se o sistema que orienta todas elas.
+* **Efeito cumulativo:** Separar em waves, consolidar a observação no tmux e revisar o harness cria um processo cada vez mais forte.
