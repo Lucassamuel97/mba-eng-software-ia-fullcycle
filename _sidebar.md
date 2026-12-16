@@ -41,6 +41,7 @@
   - [Módulo 5 — Princípios de Harness Engineering](docs/desenvolvimento-modo-agente/5-principios-de-harness-engineering.md)
   - [Módulo 6 — Projeto prático](docs/desenvolvimento-modo-agente/6-projeto-pratico.md)
   - [Módulo 7 — Desenvolvendo projeto prático](docs/desenvolvimento-modo-agente/7-desenvolvendo-projeto-pratico.md)
+  - [Módulo 8 — Pós implementação](docs/desenvolvimento-modo-agente/8-pos-implementacao.md)
 
 - **Referências**
   - [Atalhos do GitHub Copilot no VS Code](docs/referencias/atalhos-vscode-copilot.md)
