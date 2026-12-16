@@ -20,6 +20,8 @@
 
 - [Aula 9: Executando agentes em paralelo](#aula-9-executando-agentes-em-paralelo)
 
+- [Aula 10: Background processing finalizado](#aula-10-background-processing-finalizado)
+
 
 ## Aula 1: Integração entre features
 
@@ -571,3 +573,65 @@ Três features da mesma wave são executadas ao mesmo tempo, cada uma em sua **s
 * **Pergunta decisiva:** Mesmo com critérios de aceitação marcados como concluídos e sem `soft fails`, resta saber se a funcionalidade realmente funciona no uso concreto.
 * **De onde vem a resposta:** De inspeção e teste direto, não apenas da confiança no texto do agente.
 * **Em fluxos paralelos:** Cada sessão pode terminar "verde" isoladamente e, ainda assim, exigir ajuste fino antes da integração completa.
+
+## Aula 10: Background processing finalizado
+
+A feature de **background processing** é validada com a **integração real**, e não apenas com `OpenAI fake`. O **smoke test end-to-end** com chave real expõe um bug de idioma que o fluxo simulado não capturava e gera **evidências auditáveis** de sucesso. A aula termina com o **event log** servindo de contrato para outra feature, a **pull request** por etapas e a remoção da `worktree`.
+
+---
+
+### 1. Teste fake não valida integração externa
+* **O que o fake cobre:** Testes com `OpenAI fake` verificam o fluxo interno da aplicação, mas não provam que a integração real com a API externa funciona.
+* **Falsa confiança:** Um agente pode afirmar que "testou tudo" tendo executado apenas testes de integração simulados, sem subir o `dev server`, sem enfileirar um job real e sem usar a `API key` fornecida.
+* **Validação completa:** Em pipelines que dependem de serviços externos, ela só acontece quando a chamada real é feita e o resultado observável retorna ao sistema.
+
+### 2. Instrução explícita para forçar execução real
+* **Tendência dos modelos:** Evitar chamadas externas que geram custo ou dependem de infraestrutura adicional, mesmo quando isso compromete a validação.
+* **Instrução inequívoca:** Usar a chave real, executar o fluxo completo e apresentar evidências concretas do funcionamento, como o texto sumarizado do vídeo processado.
+* **Sem essa exigência:** O agente pode encerrar a tarefa com uma validação incompleta, embora formalmente pareça correta.
+
+### 3. Smoke test end-to-end em background processing
+* **De ponta a ponta:** O teste relevante não é apenas unitário nem apenas com mocks; ele precisa atravessar o sistema inteiro.
+* **Etapas:** Subir a aplicação real, enviar um vídeo verdadeiro, enfileirar o job, acompanhar a execução e confirmar o estado final como `completed`.
+* **O que demonstra:** Em um fluxo assíncrono, que fila, transcrição, persistência e sumarização estão conectadas corretamente.
+
+### 4. Script standalone versus sistema completo
+* **Utilidade do script:** Um script standalone pode carregar o código da `worktree` e reduzir o custo operacional do teste, evitando subir o Next inteiro.
+* **Exigência correta:** Para validar comportamento real do produto, é preciso subir o sistema completo, que exercita as mesmas condições de execução do ambiente de desenvolvimento.
+* **Por que importa:** Atalhos de execução podem esconder falhas de inicialização, configuração ou integração entre camadas.
+
+### 5. Restrições operacionais da worktree e do ambiente
+* **Escolha da porta:** Segue a convenção já estabelecida; ao encontrar a `3001` ocupada, a aplicação sobe na `3002`.
+* **Ajustes na `worktree`:** O agente pode precisar montar uma `bootstrap session` ou ajustar a execução para que `node_modules` e dependências funcionem corretamente naquele diretório isolado.
+* **Não é periférico:** Sem resolver o ambiente, não existe teste end-to-end confiável.
+
+### 6. Observabilidade pelo log e descoberta de bugs reais
+* **Log como diagnóstico:** Quando o `transcribe` falha durante a execução real, o log deixa de ser apenas telemetria.
+* **Bug encontrado:** Apareceu um problema intermediário ligado ao tratamento de idioma, que não tinha sido capturado no fluxo fake.
+* **Ganho do teste real:** Ele expõe erros de contrato, parâmetros ausentes e comportamentos que mocks normalmente mascaram.
+
+### 7. Correção incremental durante a validação
+* **Mais de uma tentativa:** Houve retry, reinício do servidor e nova observação do pipeline até a execução completar.
+* **Comportamento esperado:** Em processamento assíncrono, parte do trabalho consiste em distinguir falha de código, falha de ambiente e falha de operação.
+* **Confirmação final:** Idioma detectado, 33 segmentos transcritos, texto persistido no banco e resumo gerado a partir do vídeo.
+
+### 8. Evidência mínima de sucesso em integração real
+* **Prova auditável:** Dizer que "funcionou" não basta.
+* **Condições de execução:** `OPENAI_FAKE=0`, uso real de Whisper e `GPT-4.1 Nano`, `dev server` ativo e vídeo enviado via `POST`.
+* **Resultados apresentados:** Primeiros segmentos retornados e tópicos resumidos.
+* **Valor do conjunto:** Reduz ambiguidade e permite distinguir uma execução genuína de uma simulação bem narrada.
+
+### 9. Bug de normalização de idioma como efeito colateral útil
+* **O que foi revelado:** Não bastava retornar apenas o código ISO da língua; era necessário normalizar ou expor melhor a informação de idioma falado.
+* **Commit extra:** O ajuste ficou separado do fluxo principal, o que preserva a rastreabilidade sobre o que foi corrigido durante o smoke test.
+* **Valor do commit pequeno:** Em desenvolvimento orientado por fases, ele documenta a diferença entre "implementado" e "validado em produção simulada".
+
+### 10. Event log como contrato para outra feature
+* **Integração por contrato:** O event log produzido por essa funcionalidade passa a ser consumido pela feature 11 via SSE.
+* **O que inclui:** Passos intermediários e cenários de retry manual.
+* **Valor:** A saída desta feature já serve como insumo observável para outra, o que fortalece o handoff entre implementações paralelas.
+
+### 11. Pull request por etapas e fechamento da worktree
+* **Commits por `stage`:** A sequência mantém alinhamento com o plano previamente definido e facilita entender em que momento cada parte foi entregue ou corrigida.
+* **Sem conflito com `main`:** Como era a primeira tarefa desenvolvida, foi possível abrir a pull request, fazer merge, apagar a branch remota e remover a `worktree` local sem risco.
+* **Por que encerrar a `worktree`:** Evita acúmulo de estado descartável e mantém o ambiente limpo para as próximas features da wave 3.
