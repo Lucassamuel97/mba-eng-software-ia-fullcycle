@@ -4,6 +4,8 @@
 
 - [Aula 1: Iniciando desenvolvimento](#aula-1-iniciando-desenvolvimento)
 
+- [Aula 2: Instalando Skill para Next.js](#aula-2-instalando-skill-para-nextjs)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -64,3 +66,57 @@ Esta aula prepara a **base do projeto** antes da primeira feature. O ponto de pa
 * **Mais que texto:** O agente não recebe apenas instruções textuais; também observa mudanças operacionais, como troca de branch ou criação de arquivos.
 * **Menos desencontro:** Reduz a distância entre o estado real do repositório e o estado assumido pelo agente.
 * **Qualidade da execução:** Em ferramentas orientadas por contexto, a visibilidade do ambiente faz parte da qualidade da execução.
+
+## Aula 2: Instalando Skill para Next.js
+
+Pedir uma feature apenas em **linguagem natural**, com referência ao PRD, funciona, mas deixa quase toda a interpretação com o agente. Esta aula complementa o pedido com a skill **`Next Best Practice`**, mostrando como identificá-la, instalá-la via `npx` e escolher o **escopo** da instalação. O resultado é um **guidance mínimo**: um meio-termo entre liberdade total e execução roteirizada.
+
+---
+
+### 1. Implementação por linguagem natural com referência ao PRD
+* **Pedido simples:** O agente pode receber apenas uma instrução em linguagem natural, como usar `@PRD` e a identificação de uma feature específica, por exemplo `EN01`.
+* **Inferência do agente:** Ele decide sozinho como organizar a implementação, quais arquivos alterar e quais decisões técnicas tomar.
+* **Custo da facilidade:** Há menos atrito para começar, mas quase toda a responsabilidade de interpretação passa para o agente.
+* **Complemento recomendado:** Quando o objetivo é mais consistência técnica, vale acrescentar guidance explícito ao pedido.
+
+### 2. Skill de boas práticas para Next.js
+* **Orientação adicional:** A skill `Next Best Practice` funciona como uma fonte extra de orientação durante a implementação.
+* **Além do PRD:** Em vez de o agente decidir tudo só com base no PRD, informa-se que a execução deve seguir boas práticas específicas de desenvolvimento com Next.js.
+* **Menor espaço de decisão:** A skill restringe as escolhas do agente e aumenta a chance de o resultado seguir convenções adequadas do ecossistema.
+* **Mesmo objetivo funcional:** No pedido da landing page, ela adiciona critérios técnicos sem mudar o que a tarefa deve entregar.
+
+### 3. Localização e identificação da skill
+* **Nome exato:** A referência usada pelo agente é o nome da skill registrado no catálogo, neste caso `Next Best Practice`.
+* **Onde aparece:** Está no `skills.sh` como uma skill criada pela Vercel e associada a boas práticas de Next.js.
+* **Ponto importante:** Não basta saber que a skill existe; é preciso identificar corretamente o nome que será usado para instruir o agente.
+* **Sem referência precisa:** O guidance não consegue ser aplicado de forma confiável.
+
+### 4. Instalação via NPX
+* **Comando da página:** A instalação pode ser feita com `npx`, executando no terminal o comando fornecido pela página da skill.
+* **Processo interativo:** O fluxo baixa o pacote, confirma a instalação e pergunta onde a skill deve ser registrada.
+* **Padronização:** O `npx` evita configuração manual de arquivos e padroniza a instalação no ambiente local.
+* **Ganho:** Para quem trabalha com ferramentas orientadas por agente, acelera a preparação do projeto sem exigir integração artesanal.
+
+### 5. Escopo da instalação: projeto ou global
+* **Escopo do projeto:** A skill fica disponível apenas naquele repositório.
+* **Escopo global:** A skill passa a ser reutilizável em todos os projetos da máquina do usuário.
+* **O que a escolha afeta:** A portabilidade e o reaproveitamento da configuração.
+* **Quando usar global:** Se a mesma orientação de Next.js será usada repetidamente, a instalação global reduz trabalho operacional.
+
+### 6. Link simbólico e organização dos arquivos
+* **Referência em vez de cópia:** Ao instalar com link simbólico, a ferramenta aponta para a origem instalada e não duplica os arquivos da skill em vários locais.
+* **Vantagens:** Simplifica a manutenção e economiza espaço.
+* **Quando importa:** Quando a mesma skill será compartilhada entre vários projetos no mesmo ambiente.
+* **Consequência prática:** Uma estrutura mais limpa e menos sujeita a divergências entre cópias.
+
+### 7. Convenções de diretório para agentes
+* **Origem do atrito:** Parte dele vem das convenções de diretório adotadas por cada ecossistema.
+* **Caminhos diferentes:** `.agents/skills` sugere uma convenção mais universal, enquanto o Claude adota estruturas próprias, como `.claude`.
+* **Impacto:** A diferença não impede o uso, mas afeta interoperabilidade e previsibilidade para quem trabalha com múltiplas ferramentas de agente.
+* **Ambientes padronizados:** Convenções comuns reduzem a fricção de configuração.
+
+### 8. Guidance mínimo antes de usar skills mais prescritivas
+* **O que muda:** Com `Next Best Practice`, o agente continua recebendo a tarefa em linguagem natural, mas opera com um conjunto explícito de boas práticas.
+* **Meio-termo:** Fica entre a liberdade total e a execução rigidamente roteirizada.
+* **Evolução natural:** Usar uma skill de implementação mais prescritiva, com passos mais claros e maior controle sobre como o agente executa a tarefa.
+* **Quando avançar:** Esse passo aumenta a previsibilidade quando a complexidade da implementação cresce.
