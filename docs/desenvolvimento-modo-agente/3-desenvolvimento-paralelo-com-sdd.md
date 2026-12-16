@@ -22,6 +22,8 @@
 
 - [Aula 10: Background processing finalizado](#aula-10-background-processing-finalizado)
 
+- [Aula 11: Video library implementada](#aula-11-video-library-implementada)
+
 
 ## Aula 1: Integração entre features
 
@@ -635,3 +637,68 @@ A feature de **background processing** é validada com a **integração real**, 
 * **Commits por `stage`:** A sequência mantém alinhamento com o plano previamente definido e facilita entender em que momento cada parte foi entregue ou corrigida.
 * **Sem conflito com `main`:** Como era a primeira tarefa desenvolvida, foi possível abrir a pull request, fazer merge, apagar a branch remota e remover a `worktree` local sem risco.
 * **Por que encerrar a `worktree`:** Evita acúmulo de estado descartável e mantém o ambiente limpo para as próximas features da wave 3.
+
+## Aula 11: Video library implementada
+
+A **Video Library** é validada dentro de uma **WorkTree isolada**, com um relatório orientado por **critérios de aceitação** e verificação da integração com metadata e thumbnail. A aula mostra casos concretos de **desvio** por exigência do framework, de `soft fail` e de `pre-existing failure`, e por que o **Playwright CLI** tende a ser mais estável. Fecha com a relação entre **limite de contexto** e controle do trabalho por step.
+
+---
+
+### 1. Execução da feature em WorkTree
+* **Isolamento:** A Video Library foi implementada em uma WorkTree própria, o que permite desenvolver e validar sem interferir no trabalho paralelo de outras branches.
+* **Validação no ambiente isolado:** A entrega é verificada ali mesmo, com branch própria e histórico de commits separado.
+* **Unidade fechada:** O isolamento ajuda a inspecionar o resultado final da feature como um todo.
+* **Origem dos problemas:** Fica mais claro quais pertencem à implementação e quais pertencem ao ambiente de execução.
+
+### 2. Relatório de execução orientado por critérios de aceitação
+* **Conteúdo:** Critérios de aceitação atendidos, testes executados, integrações entre features, desvios arquiteturais e falhas não bloqueantes.
+* **Evidência auditável:** Não basta dizer que terminou; é preciso mostrar o que foi validado e onde houve limitação.
+* **Valor prático:** Permite revisão rápida da feature sem reabrir todo o contexto da implementação.
+* **Em desenvolvimento paralelo:** O relatório também reduz ambiguidade no handoff.
+
+### 3. Cross-feature integration na Video Library
+* **Além da interface:** A biblioteca também foi verificada em integração com capacidades já produzidas por outras features, como metadata e thumbnail.
+* **Regra de ouro aplicada:** O que importa é confirmar que ela consome corretamente os contratos já disponíveis e renderiza os dados esperados.
+* **Como aparece:** Os vídeos são listados com thumbnail e estado coerente.
+* **Critério de avaliação:** Conta o comportamento integrado, não só a renderização estática.
+
+### 4. Deviations por mudança de framework
+* **O desvio:** A `server action` `submitLibraryPreference` passou a aceitar um único argumento por causa de uma exigência específica do Next 16.
+* **Desvio não é erro:** É uma alteração consciente em relação ao plano original para acomodar restrições reais do framework.
+* **Por que registrar:** Evita que a diferença pareça arbitrária durante revisão ou merge e preserva o raciocínio técnico que justificou a mudança.
+
+### 5. Soft fail e pre-existing failure em validação de browser
+* **O problema:** Houve falhas de sessão e limpeza de cookie ao acessar `/app`, classificadas como `soft fail` e, em outro momento, como `pre-existing failure`.
+* **Aplicação concreta:** As classificações já definidas são usadas aqui em testes de interface com autenticação.
+* **Falha sem defeito na feature:** O teste pode falhar quando o browser não consegue limpar ou reaproveitar corretamente a sessão.
+* **Por que separar:** Distinguir falha de ambiente de falha de implementação evita bloquear a entrega por um diagnóstico incorreto.
+
+### 6. Playwright CLI como estratégia mais estável
+* **Mais previsível:** Executar testes pelo Playwright CLI tende a ser mais confiável do que depender de interação visual em preview ou browser acoplado ao ambiente.
+* **Onde está o ganho:** Não apenas na automação, mas na redução de estados persistentes difíceis de controlar manualmente.
+* **Menos falsos negativos:** A previsibilidade ajuda em cenários com login, redirecionamento e cookies.
+* **Papel da validação manual:** Continua útil, mas não deve ser a única fonte de confiança.
+
+### 7. Regeneração do Prisma Client no ciclo de execução
+* **Passo recorrente:** Foi preciso regenerar o Prisma Client sempre que o ambiente era refeito.
+* **O que isso indica:** Existe uma dependência operacional entre a aplicação, a versão usada de Next e a camada de acesso a dados.
+* **Efeito prático:** Parte da validação depende de um passo de preparação do ambiente, não apenas do código da feature.
+* **Risco de ignorar:** Surgem erros que parecem funcionais, mas são apenas consequência de build ou geração incompleta.
+
+### 8. Fluxo funcional validado na interface da biblioteca
+* **Caminho real de uso:** Registro, entrada em `/app`, visualização da biblioteca, presença da drop zone, listagem dos vídeos e ações por card.
+* **O que a biblioteca exibiu:** Thumbnail por item, opções como `Open`, `Rename` e `Edit description`, além de modos de visualização como grid, list e vídeos recentes.
+* **Persistência:** Foi checada com refresh da página, o que confirma que o estado não era apenas transitório em memória.
+* **Alcance:** Esse tipo de validação cobre comportamento de produto, não só renderização inicial.
+
+### 9. Upload com processamento parcial
+* **Validação antecipada:** O upload do vídeo foi validado mesmo sem a feature de background processing concluída.
+* **Comportamento esperado:** O vídeo aparece na biblioteca, tem a thumbnail extraída e permanece em estado de validação, sem avançar para etapas posteriores.
+* **Correta dentro do contrato atual:** Uma feature pode ser considerada certa mesmo quando depende de capacidades futuras para completar o fluxo.
+* **O importante:** A interface deve refletir honestamente o estado parcial do processamento.
+
+### 10. Limites de contexto e controle por step
+* **Recurso crítico:** Quando o agente entra em loop de tentativa e correção, a janela de contexto passa a ser um recurso operacional crítico.
+* **Relação direta:** O limite de tokens leva à necessidade de restringir o trabalho por step, retomando a discussão de orquestração e Harness.
+* **Escopo difuso:** Quanto mais vago o escopo de cada etapa, maior a chance de desperdício de contexto e degradação da execução.
+* **Ganho de limitar por fase:** Melhora a rastreabilidade, reduz repetição e facilita validar onde um problema realmente surgiu.
