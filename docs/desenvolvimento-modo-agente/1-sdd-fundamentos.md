@@ -20,6 +20,8 @@
 
 - [Aula 9: Detalhes finais da Skill](#aula-9-detalhes-finais-da-skill)
 
+- [Aula 10: Interagindo com a Skill](#aula-10-interagindo-com-a-skill)
+
 
 ## Aula 1: Introdução a SDD
 
@@ -486,3 +488,49 @@ Esta aula fecha a leitura da skill de PRD com as partes que transformam a especi
 * **Base prática do SDD:** A geração estruturada concentra contexto, ordem de construção, restrições e critérios de coerência em um artefato reutilizável.
 * **O valor não é só o texto:** Está em entender as estruturas por trás dele — autovalidação, integração entre features, delimitação de escopo e planejamento por dependências.
 * **O que isso permite:** Usar a skill existente ou adaptar o padrão para soluções próprias ou de terceiros sem perder rigor.
+
+## Aula 10: Interagindo com a Skill
+
+Esta aula mostra a **PRD Writer em uso**, com o projeto **VideoMax** como exemplo. A partir de uma descrição curta, a skill explora o contexto, reescreve o que entendeu e conduz uma **entrevista com perguntas sequenciais**, que transformam ideias soltas em requisitos e decisões de **MVP**. Interagir com a skill não é executar um prompt, e sim sustentar um **ciclo de esclarecimento**.
+
+---
+
+### 1. Chamada da skill por comando ou linguagem natural
+* **Por comando:** Funciona em ferramentas que suportam esse modo de invocação, como o Claude Code, mas não é requisito da skill.
+* **Por linguagem natural:** A skill continua utilizável desde que receba os insumos que espera.
+* **Portabilidade:** A lógica não depende de um modelo específico, embora qualidade, latência e consumo de tokens variem entre Codex, Gemini e outros.
+
+### 2. Input mínimo para iniciar a geração
+* **Descrição curta, mas suficiente:** Precisa ancorar o problema do produto.
+* **Exemplo do VideoMax:** A entrada já define domínio, capacidades principais e a instrução de saída: gerar um PRD e salvá-lo em `docs`.
+* **Sem parâmetros formais:** Uma descrição textual basta se contiver escopo, funcionalidades centrais e destino esperado do artefato.
+
+### 3. Exploração inicial de contexto em projeto Greenfield
+* **O que confirma:** A ausência de código, documentação e PRDs prévios.
+* **Para que serve:** Calibra o quanto a skill pode inferir do repositório e evita assumir contexto inexistente.
+* **Pasta `docs` vazia:** Já é um dado útil, porque indica onde salvar o artefato sem conflito com documentação anterior.
+
+### 4. Reescrita do entendimento do produto
+* **Síntese antes de aprofundar:** A skill resume o produto a partir da descrição fornecida.
+* **Espelho semântico:** Confirma se upload, biblioteca de vídeos, categorias, tags e transcrição sincronizada foram interpretados corretamente.
+* **Erro barato:** Corrigir nessa fase evita contaminar toda a especificação posterior.
+
+### 5. Entrevista de clarificação em perguntas sequenciais
+* **Fase 2:** Transforma uma descrição ampla em decisões explícitas, com perguntas **uma a uma**.
+* **O que define:** Público-alvo, contexto de uso, natureza dos vídeos e restrições operacionais.
+* **Por que funciona:** Cada resposta fecha uma dimensão do produto antes da próxima, em vez de gerar o PRD com lacunas.
+
+### 6. Decisões de produto capturadas durante a entrevista
+* **Requisitos utilizáveis:** Biblioteca privada individual, suporte a aulas e reuniões e limite de upload de **2 GB**.
+* **Decisões técnicas com impacto funcional:** Usar Whisper da OpenAI, suportar múltiplos idiomas e aplicar detecção automática.
+* **Por que entram aqui:** Parecem implementação, mas alteram capacidades percebidas do produto e o escopo do MVP.
+
+### 7. Priorização de MVP durante a clarificação
+* **Pergunta típica de escopo:** A busca dentro da transcrição entra no MVP ou fica para uma versão posterior?
+* **O que evita:** Um PRD que trata tudo como igualmente prioritário.
+* **Decisão no exemplo:** A busca existe **desde o MVP**, então deixa de ser opcional e influencia a definição do valor mínimo entregável.
+
+### 8. Iteração controlada pela granularidade desejada
+* **Duração variável:** A entrevista pode se estender, porque a profundidade do PRD depende da granularidade aceita pelo autor.
+* **Novas rodadas:** Categorias, tags, regras mistas e outros detalhes abrem refinamentos enquanto houver ambiguidade relevante.
+* **Na prática:** É um ciclo de esclarecimento até o documento ter precisão suficiente para orientar o desenvolvimento.
