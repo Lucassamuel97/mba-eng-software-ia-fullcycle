@@ -4,6 +4,8 @@
 
 - [Aula 1: Organizando documentações](#aula-1-organizando-documentações)
 
+- [Aula 2: Assets estáticos e problemas relacionados no contrato](#aula-2-assets-estáticos-e-problemas-relacionados-no-contrato)
+
 
 ## Aula 1: Organizando documentações
 
@@ -62,3 +64,57 @@ A nova feature, o **upload de vídeo**, começa pela **documentação como artef
 * **O que o agente acelera:** A produção inicial dos artefatos, sem substituir validação técnica e alinhamento coletivo.
 * **Ponto de partida:** Especificações geradas automaticamente nunca devem ser aceitas cegamente como verdade final.
 * **O que continua necessário:** Revisão, iteração e eventualmente code review sobre os artefatos, para confirmar que a feature realmente deve ser construída daquele jeito.
+
+## Aula 2: Assets estáticos e problemas relacionados no contrato
+
+O `contract.md` também descreve a **infraestrutura mínima de teste**, e a dificuldade muda quando ele passa a exigir **arquivos reais no disco**, os **Static Inputs**. A aula usa o caso do vídeo **acima de 2 GB** para mostrar que nem todo requisito pode ser resolvido pela IA ou versionado no Git. A saída é **gerar o asset por script** e manter o binário no `.gitignore`.
+
+---
+
+### 1. Contrato como fonte de infraestrutura de teste
+* **Além do comportamento funcional:** O `contract.md` explicita a infraestrutura mínima necessária para desenvolver e validar a feature.
+* **`persistent state`:** Usuários, tokens de sessão e vídeos já cadastrados costumam ser simples de preparar, porque são registros persistidos no banco.
+* **Onde o problema muda:** Quando o contrato passa a exigir arquivos reais no disco.
+* **Nova dependência:** O contrato deixa de depender só de dados estruturados e passa a depender de assets estáticos reproduzíveis.
+
+### 2. Static Inputs e o papel das fixtures de arquivo
+* **O que são `Static Inputs`:** Arquivos concretos exigidos pelos testes e fluxos da feature.
+* **Exemplos:** Um MP4 válido, um arquivo com formato não suportado, um vídeo com codec inválido e um arquivo acima do limite permitido.
+* **Por que existem:** Certas validações só fazem sentido sobre artefatos reais: duração inspecionada por `ffprobe`, codec efetivo, extensão, estrutura do contêiner e tamanho em bytes.
+* **Condição para executar o contrato:** Os arquivos precisam existir de forma previsível; sem isso, a feature fica especificada, mas não testável.
+
+### 3. Nem todo requisito do contrato pode ser resolvido automaticamente pela IA
+* **Onde a IA ajuda:** Na geração de alguns arquivos pequenos, como um MP4 válido usado como exemplo de upload, desde que o contrato deixe claro o que o arquivo precisa satisfazer.
+* **Quando funciona melhor:** Quando o asset é barato de produzir e tem critérios objetivos, como formato e tamanho aproximado.
+* **Limitação:** Aparece quando o arquivo é caro, grande demais ou sensível demais para ser criado de forma ingênua.
+* **Risco:** Nesses casos, depender apenas da geração automática introduz incerteza operacional.
+
+### 4. O caso crítico do arquivo acima de 2 GB
+* **Exigência do teste:** Verificar o limite máximo de upload pede um arquivo que realmente ultrapasse o valor configurado, por exemplo mais de 2 GB.
+* **Não commitar:** Esse asset aumenta drasticamente o custo de versionamento, clonagem e armazenamento.
+* **Solução prática:** Tratar o arquivo grande como artefato gerado, não como artefato versionado.
+* **Divisão de papéis:** O contrato continua exigindo o input, mas a equipe decide como materializá-lo durante o `test setup`.
+
+### 5. Gerar assets grandes por script
+* **Estratégia mais segura:** Um script de geração é indicado quando o arquivo é grande ou inconveniente para versionar.
+* **O que o script oferece:** Documenta como produzir o asset e permite recriá-lo sempre que o ambiente for montado, com reprodutibilidade e sem binários pesados no repositório.
+* **No vídeo `oversized`:** O script gera o arquivo localmente, e o resultado fica fora do versionamento.
+* **Efeito:** O contrato continua atendido sem transformar o repositório em depósito de mídia.
+
+### 6. Git ignore e fronteira entre código e artefato
+* **Separação clara:** Colocar o vídeo gerado no `.gitignore` distingue código-fonte de artefato temporário de teste.
+* **O que fica versionado:** O script, porque expressa a regra de construção; o binário final não precisa permanecer no histórico.
+* **Ganho:** Reduz ruído no repositório e evita commits acidentais de arquivos enormes.
+* **Manutenção do ambiente:** A equipe sabe exatamente o que deve ser recriado e o que deve ser compartilhado.
+
+### 7. Dependências externas já disponíveis não são o foco do problema
+* **`ffmpeg` e `ffprobe`:** Entram como dependências externas do fluxo, mas o ponto central não é instalá-las nem explicá-las novamente.
+* **Problema real:** Fornecer inputs compatíveis com o contrato para que essas ferramentas possam validar duração, codec e estrutura do vídeo.
+* **Ordem de dependência:** A ferramenta externa só se torna útil quando os assets estáticos corretos já existem.
+* **Dificuldade prática:** Está menos na ferramenta e mais na preparação dos arquivos certos.
+
+### 8. Não existe "almoço grátis" em features dependentes de arquivos reais
+* **Decisões obrigatórias:** Features que operam sobre mídia, datasets ou outros binários exigem definir origem, geração, armazenamento e versionamento dos insumos.
+* **Em software de IA:** Não é aceitável pedir que a IA crie datasets aleatórios sem critérios, porque o teste deixa de ser confiável e reproduzível.
+* **No upload de vídeo:** Validar formato, codec e limite de tamanho exige exemplos concretos que satisfaçam essas condições.
+* **Síntese:** O contrato define a necessidade; a engenharia define a estratégia operacional para cumpri-la.
