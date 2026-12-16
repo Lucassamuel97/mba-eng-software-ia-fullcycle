@@ -12,6 +12,8 @@
 
 - [Aula 5: Validando implementação](#aula-5-validando-implementação)
 
+- [Aula 6: Executando simplify](#aula-6-executando-simplify)
+
 
 ## Aula 1: Organizando documentações
 
@@ -280,3 +282,57 @@ A validação de uma **entrega parcial** parte do **contrato**: nesta etapa, o u
 * **O que verificar:** Se o comportamento corresponde exatamente ao recorte prometido: upload funcionando, status em `validando` e arquivos persistidos em disco.
 * **Fechamento:** Se as evidências batem com o contrato, a entrega está correta para esta fase e a branch pode ser encerrada após o merge.
 * **O que isso evita:** Cobrar da implementação atual responsabilidades que pertencem a features futuras.
+
+## Aula 6: Executando simplify
+
+O `simplify` entra perto do fim da implementação como etapa de **refino estrutural**: melhora a qualidade interna do código sem alterar o objetivo funcional da feature. A revisão é feita por **agentes especializados** sobre o diff, dentro dos limites impostos pelos **gates**, que são **determinísticos**. A aula recomenda **sessão nova** para essa etapa, valoriza a decisão de **não mudar** e fecha com o registro do **aprendizado operacional**.
+
+---
+
+### 1. Papel do `simplify` no fluxo de entrega
+* **Quando rodar:** Perto do fim da implementação, antes do fechamento da branch.
+* **O que procura:** Oportunidades de simplificação, extração, agrupamento e redução de duplicação, sem alterar o objetivo funcional da feature.
+* **Mudança de foco:** No fluxo de upload já validado, a atenção sai do comportamento de negócio e vai para a qualidade interna do código.
+* **Passo recorrente:** Funciona como acabamento técnico antes de novos commits finais ou da consolidação da pull request.
+
+### 2. Revisão automatizada por múltiplos agentes
+* **Agentes especializados:** A simplificação pode ser precedida por uma revisão distribuída, em que cada agente observa aspectos como eficiência, reuso e simplificação.
+* **Foco no diff:** Em vez de analisar o código de forma genérica, os agentes procuram melhorias localizadas no que acabou de ser alterado.
+* **Ganho:** Reduz o escopo da revisão e aumenta a chance de encontrar ajustes concretos, como código duplicado ou métodos sem utilidade.
+* **Exemplo:** A detecção de um `dead update method` no `video repository` sinaliza código potencialmente removível ou refatorável.
+
+### 3. `Simplify` como etapa acoplável ao agente de desenvolvimento
+* **Instrução de fechamento:** O `simplify` pode ser incorporado ao próprio agente que implementa a feature.
+* **Sem depender de plugin:** A decisão automatiza o hábito de revisar a estrutura do código, mas não precisa ficar presa a um plugin específico.
+* **Ponto central:** É o comportamento esperado do agente: depois de implementar, ele também tenta melhorar a forma do código.
+* **Efeito:** O processo fica mais previsível e depende menos de revisão manual para ajustes mecânicos.
+
+### 4. Gates como limite arquitetural
+* **Função:** Impedem que a simplificação ultrapasse os limites arquiteturais aceitos pelo projeto.
+* **Por que são necessários:** Um simplificador pode propor mudanças que alteram a organização do código além do desejado; testes e validações automáticas são barreiras objetivas contra desvios.
+* **Quando o gate falha:** A refatoração deixa de ser apenas "mais elegante" e passa a ser inválida para aquele contexto.
+* **Resultado:** É possível aceitar agressividade na busca por simplificação sem perder controle sobre o padrão da base.
+
+### 5. Determinismo e amadurecimento das convenções
+* **Com o amadurecimento:** As convenções internas ficam mais explícitas e o agente tende a se desviar menos.
+* **Valor do gate:** Pequenos desvios ainda podem surgir, e o gate é determinístico: não negocia com interpretações subjetivas sobre estilo ou intenção.
+* **Regra simples:** Se a mudança fere uma restrição codificada, ela é barrada.
+* **Estabilidade:** A decisão final deixa de depender apenas do julgamento do modelo.
+
+### 6. Isolamento de contexto para simplificação
+* **Nova sessão:** Criar uma sessão própria para a simplificação melhora a qualidade do contexto fornecido ao agente.
+* **Risco de herdar sessão:** Mesmo com subagentes em janelas separadas, uma sessão anterior pode carregar ruído, instruções antigas ou decisões que já não são relevantes.
+* **Ganho da limpeza:** Concentra o agente no diff atual e nas regras vigentes.
+* **Quando ajuda mais:** Quando a implementação passou por várias interações longas.
+
+### 7. Refatorar também inclui decidir não mudar
+* **Justificar o que fica:** Uma boa etapa de simplificação não apenas altera código; também explica o que não vale a pena alterar.
+* **Resultado útil:** Não é "mudar o máximo possível", mas deduplicar, reutilizar e simplificar apenas onde o ganho compensa.
+* **Parte da revisão técnica:** Quando o agente encontra um ponto e decide não mexer, a justificativa entra na revisão.
+* **Efeito:** Evita refatorações cosméticas e preserva mudanças proporcionais ao benefício real.
+
+### 8. Aprendizado operacional e atualização de `CLAUDE.md` e `AGENTS.md`
+* **O que capturar:** O que o agente aprendeu, onde teve dificuldade e quais instruções poderiam evitar problemas futuros.
+* **Onde consolidar:** Em arquivos operacionais como `CLAUDE.md` e `AGENTS.md`, já usados como suporte ao trabalho dos agentes.
+* **Tipo de registro:** Ajustes finos no processo, como prompts melhores, restrições mais claras e verificações adicionais.
+* **Ciclo:** Cada rodada de simplificação alimenta a próxima com contexto mais preciso.
