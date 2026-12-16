@@ -12,6 +12,8 @@
 
 - [Aula 5: Desafios do desenvolvimento paralelo](#aula-5-desafios-do-desenvolvimento-paralelo)
 
+- [Aula 6: Guidance mínima no CLAUDE.md](#aula-6-guidance-mínima-no-claudemd)
+
 
 ## Aula 1: Integração entre features
 
@@ -280,3 +282,76 @@ Com dependências e contratos organizados, o problema passa a ser **operacional*
 * **Para que serve o relatório:** Identificar o que deu certo, o que falhou e em que ponto o ambiente interferiu no desenvolvimento da feature.
 * **Sem microgerenciar:** A ideia não é controlar cada passo, mas tornar o processo observável o suficiente para corrigir desvios.
 * **Peso em paralelo:** Visibilidade operacional vale tanto quanto capacidade de geração.
+
+## Aula 6: Guidance mínima no CLAUDE.md
+
+Um `CLAUDE.md` **mínimo** não descreve todo o processo: ele antecipa apenas o que tende a quebrar quando várias features rodam em paralelo. A aula define convenções para **portas**, **banco por feature**, `.env.local`, `launch.json` e **testes E2E**, além de limites claros para **remoção de dados**. As instruções ficam **manuais e explícitas** agora, para deixar claro quais invariantes podem ser automatizados depois.
+
+---
+
+### 1. Guidance mínima para paralelismo
+* **Escopo enxuto:** Um `CLAUDE.md` mínimo antecipa apenas os pontos que tendem a quebrar quando várias features rodam em paralelo.
+* **Objetivo:** Reduzir ambiguidade operacional em recursos compartilhados, como portas, banco de dados, variáveis de ambiente e execução de testes.
+* **Restrições suficientes:** Em vez de maximizar detalhamento, a guidance define o necessário para o agente trabalhar com segurança.
+
+### 2. Reserva de portas para branches e ambiente principal
+* **Porta `3000`:** Pode ser reservada para a aplicação executada a partir do `main`, tratada como referência do estado principal.
+* **Porta `3001` em diante:** É a faixa usada pelas features, o que evita colisão entre instâncias locais do Next.js.
+* **Convenção arbitrária, mas útil:** Transforma um conflito frequente em uma regra simples e previsível.
+
+### 3. Reutilização do Postgres compartilhado
+* **Porta única:** O Postgres pode continuar centralizado na `5432`, mesmo com múltiplas features em desenvolvimento.
+* **Onde fica o isolamento:** Não na porta, e sim no banco criado para cada contexto.
+* **Reuso do container:** O agente aproveita o container já em execução e só inicializa o `docker-compose.yml` quando o serviço ainda não estiver disponível.
+* **Vantagem:** Evita multiplicar containers sem abrir mão da separação lógica entre os trabalhos paralelos.
+
+### 4. Banco de dados por feature
+* **Banco dedicado:** O isolamento real acontece ao criar um banco para cada feature, com nome padronizado como `VideoMaxCloud-<slug>`.
+* **O que impede:** Que migrações de uma feature alterem o estado persistido de outra, reduzindo interferência cruzada durante implementação e teste.
+* **Consequência prática:** O agente só pode aplicar migrações no banco que ele próprio criou para aquela sessão.
+
+### 5. Restrição de remoção de dados
+* **Regra explícita:** Só podem ser removidos databases e schemas criados pela própria sessão, identificados pelo prefixo acordado.
+* **O que protege:** Os bancos já existentes do usuário, evitando que uma automação destrutiva ultrapasse o escopo da feature atual.
+* **Segurança operacional:** Em ambientes compartilhados localmente, essa limitação é mais do que uma convenção de organização.
+
+### 6. Sincronização do `.env.local`
+* **Ponto de acoplamento:** O `.env.local` liga a instância da feature à sua infraestrutura local.
+* **Procedimento:** Copiar o `.env.example` antes de iniciar o ambiente e ajustar porta, nome do banco e URL do banco.
+* **Garantia:** A execução usa os recursos isolados definidos para aquela feature.
+* **Sem sincronização:** A convenção de portas e bancos existe no documento, mas não se materializa na execução.
+
+### 7. `launch.json` alinhado ao ambiente local
+* **Mesma porta:** Quando o fluxo usa Claude Desktop, o `launch.json` em `.claude` precisa repetir a porta configurada no `.env.local`, porque o preview depende dessa consistência.
+* **Não commitar:** O arquivo representa configuração operacional local e já está coberto pelo `.gitignore`.
+* **Regra específica:** Fora desse ambiente, ela perde relevância e não precisa contaminar o restante da configuração.
+
+### 8. Skills como guidance complementar
+* **`next.js.bestpractice`:** Essa skill concentra guidance técnica que não precisa ser duplicada no arquivo principal.
+* **Por que delegar:** O ecossistema do Next evolui rapidamente (no caso citado, com referências ao Next 16 e ao uso de `progressive disclosure`), então faz sentido deixar boas práticas mutáveis em uma skill especializada.
+* **Ganho:** Reduz contradições entre instruções locais e convenções atualizadas do framework.
+
+### 9. Critério para obrigar testes E2E
+* **Quando é E2E de front-end:** Sempre que o critério de aceitação exigir navegação, interação com DOM, formulários, clique, submit ou qualquer comportamento visual.
+* **Por que a regra existe:** Um agente pode "concluir" uma feature sem sequer subir o servidor, validando apenas código estático ou testes insuficientes.
+* **Efeito:** Vincular esse tipo de aceitação à navegação real força o uso do ambiente executável.
+
+### 10. Execução de E2E com fallback operacional
+* **Primeira opção:** Se o preview baseado em `launch.json` estiver disponível, ele pode ser usado para rodar os testes no ambiente integrado ao Claude Desktop.
+* **Fallback:** Quando o preview não estiver acessível ou falhar, carregar a skill do Playwright CLI e executar em `headless mode`, no qual o browser roda sem interface gráfica.
+* **O que importa:** Não é a ferramenta visual em si, mas garantir que a interação automatizada com a aplicação realmente aconteça.
+
+### 11. Pré-condições de teste e fixture de vídeo
+* **Três pré-condições:** Banco existente, migrações aplicadas e servidor ativo na porta correta.
+* **Fixture de vídeo:** Um arquivo de exemplo como `sample/videoteste.mkv` é usado em upload, simulação e fluxos que dependem de mídia real.
+* **Sem as pré-condições:** O teste falha por setup incorreto, e não por defeito da feature.
+
+### 12. Reexecução de testes após merge e conflito
+* **Rodar de novo:** Ao resolver merge ou conflito, os testes afetados pela área alterada precisam ser executados novamente.
+* **Motivo:** A resolução pode quebrar comportamento previamente válido, e os contratos entre features precisam ser validados após mudanças concorrentes.
+* **Com front-end envolvido:** Se o conflito impactar um critério com interação de front-end, a revalidação deve incluir E2E antes de encerrar o trabalho.
+
+### 13. Manual agora, automação depois
+* **Automação possível:** Grande parte das instruções poderia ser condensada em scripts de inicialização, como um comando `init` que prepara ambiente, banco e configuração automaticamente.
+* **Escolha atual:** Manter a guidance explícita para tornar visíveis as decisões operacionais do desenvolvimento paralelo com SDD.
+* **Troca:** O texto aumenta no curto prazo, mas fica claro quais invariantes podem ser automatizados depois com segurança.
