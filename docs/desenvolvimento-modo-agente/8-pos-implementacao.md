@@ -6,6 +6,8 @@
 
 - [Aula 2: Realizando ciclo completo de implementação](#aula-2-realizando-ciclo-completo-de-implementação)
 
+- [Aula 3: Entendendo Workflow](#aula-3-entendendo-workflow)
+
 
 ## Aula 1: Especificando login para implementação
 
@@ -120,3 +122,63 @@ Esta aula mostra a skill **Implement and evaluate** levando uma feature do contr
 * **Duas proteções:** O lock protege a tarefa; a worktree protege o espaço de trabalho.
 * **Ciclos autônomos em paralelo:** Fica mais fácil operar vários ciclos, inclusive com ferramentas de multiplexação como Tmux.
 * **Resultado:** Um pipeline em que cada feature evolui com isolamento, rastreabilidade e validação contínua.
+
+## Aula 3: Entendendo Workflow
+
+Esta aula detalha o **workflow com orquestrador** que planeja, delega para subagentes, consolida resultados e decide o próximo passo. Apresenta os **status do evaluator** (`ok`, `fail`, `pending` e `aborted`), o loop de correção com o `fixrunner` e os artefatos que tornam a execução **auditável**. A ideia central é que o `contract.md` dá **referência objetiva** à avaliação, e que o **harness** precisa ser adaptado a cada projeto.
+
+---
+
+### 1. Orquestração do ciclo de implementação e avaliação
+* **Papel do orquestrador:** Centraliza o ciclo inteiro de mudança: planeja a execução, delega para subagentes, consolida resultados e decide o próximo passo.
+* **Base da execução:** `spec.md`, `plan.md` e `contract.md` continuam sendo a base, mas passam a operar dentro de um fluxo iterativo controlado.
+* **Diferencial:** Não é apenas "implementar e testar", e sim fazer isso com estados explícitos, rastreabilidade e critérios de avaliação ancorados em contrato.
+
+### 2. Skill `Implement Evaluate`
+* **O que faz:** Executa a feature, atualiza os testes, respeita o `contract.md` e produz os artefatos necessários para a próxima etapa.
+* **Encaminhamento:** O orquestrador recebe essa saída e a envia ao evaluator, em vez de tratar implementação e validação como ações isoladas.
+* **Repetição controlada:** O ciclo pode se repetir quantas vezes forem necessárias, com retries configuráveis, até aprovação ou encerramento do processo.
+
+### 3. Papel do `prdprogress.json`
+* **Rastreador de progresso:** Registra em que etapa a feature está.
+* **Status e transições:** Organiza o acompanhamento do ciclo por esses dois elementos.
+* **Por que importa:** O agente precisa manter contexto operacional do que já aconteceu, do que mudou e do que ainda precisa ser feito.
+
+### 4. Loop entre evaluator e `fixrunner`
+* **Correção especializada:** Quando a avaliação encontra problemas, o fluxo não volta genericamente para "implementar de novo"; ele aciona o subagente `fixrunner`.
+* **Como atua:** Tem foco maior em bugs e ajustes, prepara uma nova versão e a devolve ao orquestrador para nova avaliação.
+* **Resultado:** Um loop explícito de correção e revalidação, em vez de uma sequência opaca de tentativas.
+
+### 5. Status do evaluator
+* **`ok`:** Indica aprovação.
+* **`fail`:** Encerra a execução por não conformidade.
+* **`pending`:** Sinaliza necessidade de reavaliação, muitas vezes por depender de validação manual.
+* **`aborted`:** Interrompe o processo quando não há condições de continuar, como ambiente indisponível para teste.
+* **Por que distinguir:** Nem toda não aprovação significa a mesma coisa; a taxonomia melhora a decisão do orquestrador e evita tratar bloqueio operacional como simples erro funcional.
+
+### 6. `aborted` versus `fail`
+* **`fail`:** A feature foi testada e não atendeu ao que estava especificado.
+* **`aborted`:** A avaliação nem conseguiu prosseguir de forma válida, por exemplo porque faltou subir o ambiente ou ocorreu um hard fail.
+* **Relevância operacional:** Separar os casos preserva a qualidade do diagnóstico e impede correções equivocadas.
+
+### 7. Artefatos de execução e controle de concorrência
+* **O que é persistido:** Um arquivo de orquestração com `run ID`, relatórios de avaliação e um `orchestrate.lock`.
+* **`run ID`:** Distingue múltiplas execuções da mesma feature.
+* **Arquivo `.lock`:** Reduz problemas de concorrência ao impedir execuções simultâneas conflitantes.
+* **Efeito do conjunto:** A execução se torna um processo auditável e reproduzível.
+
+### 8. Journal, `eval report` e evidências
+* **Journal:** Registra, de forma persistida, tudo o que o orquestrador fez durante o ciclo.
+* **`eval report`:** Documenta como a avaliação ocorreu, quais testes foram executados e por que determinado resultado foi emitido.
+* **Evidências visuais:** Integrado a ferramentas como Playwright, o fluxo ainda pode anexar screenshots, fortalecendo a sustentação do relatório.
+
+### 9. `contract.md` como critério de avaliação
+* **O que muda a qualidade do workflow:** Ferramentas prontas podem implementar e até testar, mas sem contrato explícito a avaliação perde referência objetiva.
+* **O que fica obscuro sem ele:** Com base em quais requisitos, critérios de aceitação e condições de execução a decisão foi tomada.
+* **Ganho:** O `contract.md` reduz essa ambiguidade e torna a validação defensável.
+
+### 10. Harness e adaptação por projeto
+* **Encontro com a realidade:** Harness continua sendo o ponto em que o processo encontra a realidade do projeto.
+* **Sem comando universal:** Cada sistema pode exigir formas diferentes de preparar ambiente, dados de entrada, assets estáticos e condições de teste.
+* **Ajuste contínuo:** Workflows multiagente ajudam, mas ainda exigem ajuste do processo e revisão entre features.
+* **Expectativa realista:** Não se deve esperar automação perfeita em one shot.
