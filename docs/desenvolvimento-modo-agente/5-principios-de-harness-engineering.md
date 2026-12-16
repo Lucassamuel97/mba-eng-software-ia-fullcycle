@@ -14,6 +14,8 @@
 
 - [Aula 6: Evaluation](#aula-6-evaluation)
 
+- [Aula 7: Critérios de qualidade e rubrics](#aula-7-critérios-de-qualidade-e-rubrics)
+
 
 ## Aula 1: Princípios e Ambiente
 
@@ -305,3 +307,51 @@ Apresenta a **avaliação** como controle de qualidade obrigatório quando a ger
 * **Arquiteto e operador do harness:** É como o desenvolvedor precisa atuar quanto mais a implementação é automatizada.
 * **Competências centrais:** Julgar qualidade, definir fronteiras de revisão, explicitar decisões arquiteturais e organizar o processo de avaliação.
 * **Vantagem competitiva:** Deixa de estar apenas em escrever código manualmente e passa a estar em estruturar um sistema no qual a IA produz rápido sem comprometer a confiabilidade.
+
+## Aula 7: Critérios de qualidade e rubrics
+
+Passar ou falhar cobre só a parte **determinística** da avaliação; algo que funciona ainda pode ser ruim em usabilidade, clareza visual ou manutenção. A **rubrica** resolve essa lacuna ao tornar explícitos os critérios de qualidade, permitindo que um agente avaliador atribua **nota**, aplique um **gate** e dê uma **justificativa** útil para a revisão. É o padrão **LLM as judge** aplicado ao julgamento qualitativo, inclusive de **código**.
+
+---
+
+### 1. Critérios de qualidade além do binário
+* **Limite do passar ou falhar:** Resolve apenas a parte determinística da avaliação.
+* **Correto, mas ruim:** Um resultado correto ainda pode falhar em qualidade percebida, usabilidade, clareza visual ou manutenção do código.
+* **Quando aparece:** Quando o objetivo não é só "funcionar", mas produzir uma experiência melhor para o usuário ou um artefato técnico mais sustentável.
+* **O que fazer:** Sair do zero ou um e incorporar **julgamento graduado**.
+
+### 2. Rubricas como contrato de avaliação qualitativa
+* **Definição:** Conjunto explícito de critérios que orienta um agente avaliador sobre o que conta como qualidade.
+* **O que contém:** Regras claras, exemplos positivos e negativos e o padrão esperado, como "isto é bonito, isto é feio" ou "isto parece moderno, isto não", em vez de um pedido de opinião genérica.
+* **Calibração:** Ajusta o julgamento do agente e transforma preferência implícita em instrução operacional.
+* **Contrato:** Formaliza o que antes ficava subjetivo demais.
+
+### 3. Pontuação em vez de aprovação simples
+* **Nota:** O agente deixa de responder apenas "certo" ou "errado" e passa a atribuir uma nota, como de 0 a 10.
+* **Gates graduais:** Por exemplo, acima de 7 passa; abaixo disso, volta para revisão.
+* **Ganho:** Separa conformidade mínima de qualidade desejada, o que é útil quando várias soluções funcionam, mas nem todas têm o mesmo nível.
+* **Papel da nota:** É um mecanismo de decisão, não apenas um diagnóstico.
+
+### 4. Justificativa como insumo para revisão
+* **Nota sozinha é insuficiente:** O valor real aparece quando o agente explica por que deu aquela nota.
+* **Problemas concretos:** O reasoning pode apontar logo mal organizado, elementos desalinhados, navegação confusa ou sinais de complexidade excessiva no código.
+* **Crítica estruturada:** O agente executor recebe o que melhorar, em vez de um pedido de nova tentativa às cegas.
+* **Efeito:** A revisão fica mais direcionada e o ciclo de iteração ganha eficiência.
+
+### 5. Rubricas também se aplicam ao código
+* **Visão comum no back-end:** Avaliação como teste automatizado que passa ou falha, o que cobre apenas parte da qualidade.
+* **Critérios graduais para código:** Legibilidade, organização, complexidade percebida e consistência com padrões esperados.
+* **Como aplicar:** Prompts claros permitem que a IA pontue o resultado e justifique a avaliação.
+* **Complemento:** Não substitui verificações mecânicas; cobre o que não cabe bem em regra binária.
+
+### 6. LLM as judge para medições subjetivas
+* **Onde é comum:** Em sistemas com IA, especialmente fora do fluxo estrito de codificação, para avaliar resultados qualitativos.
+* **Quando serve:** Quando há métricas quantitativas, mas elas não capturam aspectos subjetivos relevantes, como qualidade de design, navegação ou comportamento percebido.
+* **Como funciona:** O modelo avaliador aplica a rubrica e produz uma medição comparável mesmo em domínios menos determinísticos.
+* **Ganho:** Trata a subjetividade de forma controlada, em vez de deixá-la totalmente informal.
+
+### 7. Aplicação em Harness Engineering
+* **Escolha por tipo de trabalho:** A decisão entre validação binária e rubrica depende do que está sendo avaliado.
+* **Quando usar rubrica:** Quando o objetivo exige julgamento qualitativo, como design de página, navegação, comportamento do sistema ou qualidade do código.
+* **Processo repetível:** O importante é transformar o julgamento em **nota, gate e justificativa**.
+* **Resultado:** A qualidade subjetiva passa a participar do pipeline de decisão e revisão.
