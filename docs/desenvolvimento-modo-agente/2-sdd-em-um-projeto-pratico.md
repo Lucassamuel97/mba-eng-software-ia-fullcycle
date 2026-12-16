@@ -6,6 +6,8 @@
 
 - [Aula 2: Instalando Skill para Next.js](#aula-2-instalando-skill-para-nextjs)
 
+- [Aula 3: Desenvolvendo primeira feature e PR](#aula-3-desenvolvendo-primeira-feature-e-pr)
+
 
 ## Aula 1: Iniciando desenvolvimento
 
@@ -120,3 +122,60 @@ Pedir uma feature apenas em **linguagem natural**, com referência ao PRD, funci
 * **Meio-termo:** Fica entre a liberdade total e a execução rigidamente roteirizada.
 * **Evolução natural:** Usar uma skill de implementação mais prescritiva, com passos mais claros e maior controle sobre como o agente executa a tarefa.
 * **Quando avançar:** Esse passo aumenta a previsibilidade quando a complexidade da implementação cresce.
+
+## Aula 3: Desenvolvendo primeira feature e PR
+
+A primeira feature, a **landing page**, é implementada a partir da **especificação** já pronta e com a skill citada explicitamente no prompt. A aula acompanha o ciclo completo: execução autônoma, **validação visual com Playwright CLI**, commit com descrição contextual e **pull request** com sumário, testes e checklist. O recado é que uma especificação detalhada não garante acerto de primeira, mas **melhora as decisões** tomadas durante a execução.
+
+---
+
+### 1. Classificação da execução guiada por skill
+* **Camada de guidance:** Uma skill ativa no ambiente funciona como orientação operacional para o agente.
+* **Uso explícito no prompt:** Com Claude Code e as skills já configurados, a novidade é citar a skill no prompt para disparar a implementação da feature.
+* **Menos ambiguidade:** O agente é forçado a operar com convenções mais próximas do stack adotado, como as boas práticas de Next.js.
+* **Ganho principal:** Não é "ensinar" o framework ao modelo, mas restringir a forma como ele toma decisões durante a geração.
+
+### 2. Geração da feature a partir da especificação
+* **Ponto de partida:** A implementação da landing page parte diretamente da especificação preparada anteriormente.
+* **Papel central do SDD:** A execução automática só se torna confiável quando a feature já tem direção clara, critérios de aceitação e limites definidos.
+* **Materializar decisões:** O agente não está "inventando produto"; está materializando uma decisão já tomada.
+* **Onde está o investimento:** O esforço maior acontece antes da codificação, e não durante o commit.
+
+### 3. Execução autônoma do ambiente e adaptação de porta
+* **Estado real da máquina:** Ao subir o projeto, o agente precisa lidar com situações como portas já ocupadas.
+* **Exemplo:** A aplicação não ficou presa à porta padrão e foi iniciada em `3005` após detectar conflito nas anteriores.
+* **Autonomia operacional mínima:** No modo agente, não basta gerar código; é preciso executar, inspecionar e continuar o fluxo sem intervenção manual a cada detalhe do ambiente.
+
+### 4. Validação visual com Playwright CLI
+* **Sem depender de MCP:** O Playwright CLI permite automatizar a inspeção visual e a interação com a aplicação sem uma integração via MCP.
+* **O que o agente faz:** Abre o browser, captura screenshots, registra snapshots e verifica a renderização das seções implementadas, em vez de apenas assumir que a interface ficou correta.
+* **Quando é especialmente útil:** Quando os critérios de aceitação incluem estrutura visual, presença de CTAs e consistência de layout.
+* **Mudança na validação:** Ela deixa de ser puramente textual e passa a observar o comportamento real da interface.
+
+### 5. Screenshots como artefato de aceitação
+* **Referência futura:** Os snapshots gerados durante a execução podem orientar evoluções futuras da mesma feature.
+* **Uma feature "grudando" na outra:** A próxima implementação pode comparar sua saída com evidências visuais já aceitas anteriormente.
+* **Em Harness Engineering:** Os screenshots podem virar parte dos critérios de aceitação e ajudar a preservar a continuidade entre entregas sucessivas.
+
+### 6. Entrega parcial com links preparados para a próxima feature
+* **Correta mesmo incompleta:** A landing page foi considerada correta sem navegação funcional em `create account` e `login`.
+* **Contrato de integração:** Os links existem para a próxima feature, mas não precisam concluir o fluxo enquanto a autenticação não foi implementada.
+* **Feature bem recortada:** Em SDD, ela entrega o que foi especificado agora e deixa pontos de extensão explícitos para o próximo passo.
+* **Resultado:** Uma sequência de incrementos conectados, em vez de uma tentativa de resolver tudo de uma vez.
+
+### 7. Commit automatizado com descrição contextual
+* **Mais que um `git commit` mecânico:** O agente usa o diff para produzir uma mensagem e uma descrição alinhadas ao que foi alterado.
+* **Rastreabilidade:** O histórico passa a refletir a intenção e o escopo da mudança, não só um texto genérico escrito às pressas.
+* **Em times com muitas entregas pequenas:** Reduz o atrito na revisão e facilita entender por que determinada alteração entrou naquela branch.
+
+### 8. Pull request com sumário, testes e checklist de revisão
+* **Três frentes:** A pull request gerada automaticamente traz o resumo da mudança, as evidências de validação e os pontos de revisão humana.
+* **No exemplo:** Aparecem `npm test`, build executado, smoke test manual no browser e a orientação para verificar se a identidade visual corresponde ao estilo minimalista definido no PRD.
+* **Limite do modo agente:** A automação acelera a produção e a documentação da mudança, mas a revisão final continua dependendo de julgamento humano.
+* **Onde o humano mais pesa:** Nos aspectos visuais e na aderência ao produto.
+
+### 9. Especificação detalhada como mecanismo de assertividade
+* **Efeito principal:** Não é garantir que tudo funcione de primeira, e sim aumentar a qualidade das decisões tomadas durante a execução.
+* **Recorte claro:** Quanto mais claro o recorte da feature, mais cedo aparecem edge cases, dependências e pontos de integração entre etapas do projeto.
+* **Antecipar incertezas:** Em vez de descobrir os problemas só no fim, o processo transforma parte deles em instruções verificáveis.
+* **Continuidade:** Essa é a base para uma feature evoluir naturalmente para a próxima sem perder coerência arquitetural ou funcional.
